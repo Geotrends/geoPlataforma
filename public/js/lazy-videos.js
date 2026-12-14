@@ -1,5 +1,6 @@
 /**
- * Vídeos decorativos (autoplay + muted): por defecto no descargan hasta estar cerca del viewport.
+ * Vídeos decorativos (muted): no descargan hasta estar cerca del viewport y se pausan al salir.
+ * Los que están bajo el primer pantallazo no llevan autoplay en el HTML: con autoplay Chrome ignora preload="none".
  * En la home, el hero y el vídeo IoT (sección Geotrends) cargan siempre de inmediato.
  * Expone window.geoLazyVideosRefresh() por si el layout cambia (p. ej. filtros en proyectos).
  * Garantiza reproducción en Safari/iOS/Android: muted + playsinline + reintento al hacerse visibles.
@@ -44,7 +45,6 @@
         v.setAttribute('playsinline', '');
         v.setAttribute('webkit-playsinline', 'true');
         v.playsInline = true;
-        v.setAttribute('autoplay', '');
         v.loop = true;
         // Evita que controles nativos o PiP interrumpan el loop decorativo
         v.removeAttribute('controls');
@@ -108,7 +108,7 @@
 
     function collect() {
         return Array.prototype.slice.call(
-            document.querySelectorAll('video[autoplay][muted], video.proyecto-card-video')
+            document.querySelectorAll('video[muted]')
         );
     }
 
@@ -131,6 +131,7 @@
         function onIntersect(entries) {
             entries.forEach(function (entry) {
                 if (entry.isIntersecting) tryActivate(entry.target);
+                else if (!entry.target.paused) entry.target.pause();
             });
         }
 
@@ -145,8 +146,14 @@
 
         lazyList.forEach(function (v) {
             tryActivate(v);
-            if (io && v.dataset.lazyActivated !== '1') io.observe(v);
         });
+
+        // Observar todos (también los prioritarios) para pausarlos al salir de pantalla
+        if (io) {
+            videos.forEach(function (v) {
+                io.observe(v);
+            });
+        }
 
         if (!io) {
             lazyList.forEach(function (v) {
@@ -158,7 +165,7 @@
         document.addEventListener('visibilitychange', function () {
             if (document.hidden) return;
             collect().forEach(function (v) {
-                if (!isEffectivelyHidden(v) && v.paused) tryPlay(v);
+                if (v.dataset.lazyActivated === '1' && isNearViewport(v) && !isEffectivelyHidden(v) && v.paused) tryPlay(v);
             });
         });
     }
@@ -170,12 +177,12 @@
     window.geoLazyVideosRefresh = function (root) {
         var scope = root && root.querySelectorAll ? root : document;
         var list = scope.querySelectorAll
-            ? scope.querySelectorAll('video[autoplay][muted], video.proyecto-card-video')
+            ? scope.querySelectorAll('video[muted]')
             : collect();
         Array.prototype.forEach.call(list, function (v) {
             tryActivate(v);
             // Si ya estaba activado y ahora es visible, forzar play
-            if (!isEffectivelyHidden(v) && v.dataset.lazyActivated === '1') {
+            if (!isEffectivelyHidden(v) && isNearViewport(v) && v.dataset.lazyActivated === '1') {
                 tryPlay(v);
             }
         });
