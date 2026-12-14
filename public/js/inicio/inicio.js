@@ -33,26 +33,37 @@ function refreshSectionsCache() {
     sectionsCache = Array.from(document.querySelectorAll('section'));
 }
 
+// Solo toca classList cuando cambia el tono: quitar y volver a poner las clases en cada
+// frame invalidaba el estilo y forzaba un recálculo al leer offsetTop justo después.
+var navbarTone = null;
+function setNavbarTone(tone) {
+    if (tone === navbarTone) return;
+    navbarTone = tone;
+    navbar.classList.toggle('section-image', tone === 'section-image');
+    navbar.classList.toggle('section-dark', tone === 'section-dark');
+}
+
+function setNavbarScrolled(value) {
+    if (navbarIsScrolled === value && navbar.classList.contains('scrolled') === value) return;
+    navbarIsScrolled = value;
+    navbar.classList.toggle('scrolled', value);
+}
+
 function updateNavbarColor() {
     if (!navbar) return;
     var scrollY = window.scrollY || window.pageYOffset;
 
-    navbar.classList.remove('section-image', 'section-dark');
-
     // En home lo mantenemos siempre estable para evitar salto visual al iniciar scroll.
     if (isHomePage) {
-        navbarIsScrolled = true;
-        navbar.classList.add('scrolled');
+        setNavbarScrolled(true);
     } else {
         // Histeresis para evitar parpadeo al cruzar el umbral.
         var shouldBeScrolled = navbarIsScrolled ? scrollY > 30 : scrollY > 70;
+        setNavbarScrolled(shouldBeScrolled);
         if (!shouldBeScrolled) {
-            navbarIsScrolled = false;
-            navbar.classList.remove('scrolled');
+            setNavbarTone(null);
             return;
         }
-        navbarIsScrolled = true;
-        navbar.classList.add('scrolled');
     }
 
     var currentSection = null;
@@ -66,7 +77,10 @@ function updateNavbarColor() {
         }
     }
 
-    if (!currentSection) return;
+    if (!currentSection) {
+        setNavbarTone(null);
+        return;
+    }
 
     var sectionClass = currentSection.className;
     if (
@@ -74,15 +88,15 @@ function updateNavbarColor() {
         sectionClass.includes('tech-section') ||
         sectionClass.includes('dashboard-section')
     ) {
-        navbar.classList.add('section-dark');
+        setNavbarTone('section-dark');
     } else if (
         sectionClass.includes('hero') ||
         sectionClass.includes('wind-section') ||
         sectionClass.includes('process-section')
     ) {
-        navbar.classList.add('section-image');
+        setNavbarTone('section-image');
     } else {
-        navbar.classList.add('section-dark');
+        setNavbarTone('section-dark');
     }
 }
 
