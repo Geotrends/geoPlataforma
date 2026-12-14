@@ -412,7 +412,8 @@
     gap: 1.25rem;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
+    /* Sin scroll-behavior: smooth: el ajuste inicial del snap se animaba como un scroll
+       y Chrome dejaba de registrar el LCP de la home. Las flechas ya usan scrollBy smooth. */
     padding: 0.5rem 1rem 1.5rem;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;

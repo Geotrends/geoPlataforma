@@ -233,7 +233,7 @@ body.page-home .navbar.scrolled .logo-img {
         0 6px 12px rgba(0, 0, 0, 0.4);
     opacity: 0;
     transform: translateY(32px);
-    animation: hero-title-enter 1s cubic-bezier(0.22, 1, 0.36, 1) 0.4s forwards;
+    animation: hero-title-enter 1s cubic-bezier(0.22, 1, 0.36, 1) 0s forwards;
 }
 
 @keyframes hero-title-enter {
