@@ -300,3 +300,14 @@
         min-width: 0;
     }
 }
+
+/* Pausada fuera de pantalla: inicio.js pone .is-visible a la sección cuando entra en el viewport */
+.faq-section:not(.is-visible) .faq-rain-char {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .faq-rain {
+        display: none;
+    }
+}

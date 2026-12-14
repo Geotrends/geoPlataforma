@@ -224,6 +224,19 @@ function setupScrollAnimations() {
 }
 setupScrollAnimations();
 
+// Animaciones infinitas (lluvia de la FAQ, iconos de tecnologías): solo corren con la sección a la vista
+(function() {
+    var sections = document.querySelectorAll('.faq-section, .tech-section');
+    if (!('IntersectionObserver' in window)) {
+        sections.forEach(function(s) { s.classList.add('is-visible'); });
+        return;
+    }
+    var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) { e.target.classList.toggle('is-visible', e.isIntersecting); });
+    });
+    sections.forEach(function(s) { io.observe(s); });
+})();
+
 // Carrusel de proyectos (Home): flechas anterior/siguiente
 (function() {
     var wrap = document.querySelector('.home-projects-section .home-projects-carousel-wrap');
