@@ -1,5 +1,5 @@
 /* Reset y base - Home | Tipografía: Inter en toda la página */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+/* Inter se carga con <link> en el <head> de cada página (evita la cadena index.css -> base.css -> Google Fonts) */
 
 *,
 *::before,
