@@ -288,7 +288,7 @@ body.page-home .navbar.scrolled .logo-img {
     border-radius: 9999px;
     border: 2px solid var(--geo-military-green);
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
     animation: fadeInUp 0.45s ease-out 0.28s both;
 }
