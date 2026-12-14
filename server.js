@@ -195,18 +195,8 @@ function sendHtmlPage(lang, page, res) {
 // Esto evita que express.static intercepte las rutas HTML
 app.use('/css', express.static(path.join(__dirname, 'public', 'css')));
 app.use('/js', express.static(path.join(__dirname, 'public', 'js')));
-app.use(
-    '/img_video',
-    express.static(path.join(__dirname, 'public', 'img_video'), {
-        setHeaders(res, filePath) {
-            if (filePath.endsWith('.mp4')) {
-                res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0');
-                res.setHeader('Pragma', 'no-cache');
-                res.setHeader('Expires', '0');
-            }
-        },
-    })
-);
+// Imágenes y vídeos con la misma caché de 1 día que usa el despliegue en S3 (antes los .mp4 iban con no-store)
+app.use('/img_video', express.static(path.join(__dirname, 'public', 'img_video'), { maxAge: '1d' }));
 app.use('/cookies', express.static(path.join(__dirname, 'public', 'cookies')));
 app.use('/proyectos/data', express.static(path.join(__dirname, 'public', 'html', 'proyectos', 'data')));
 
