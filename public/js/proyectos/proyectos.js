@@ -1,3 +1,4 @@
+/* global REFINERIA_CARTAGENA_IMAGES, ALMA_MAGDALENA_IMAGES, ARCLAD_IMAGES, SEGOVIA_IMAGES, CCR_PALAGUA_IMAGES, CERREJON_IMAGES, SPIA_IMAGES */
 /*
  * Proyectos (ciudades + industria en una sola lista).
  * - Cada card muestra badges: tipo (Ciudades / Industria) + servicios.

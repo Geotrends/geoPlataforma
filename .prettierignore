@@ -1,0 +1,11 @@
+dist/
+node_modules/
+public/html/
+public/img_video/
+package-lock.json
+bitacora.md
+docs/
+*.md
+scripts/generate-en-pages.js
+scripts/patch-trabaja-con-nosotros.js
+scripts/apply-seo-jsonld-hreflang.js
