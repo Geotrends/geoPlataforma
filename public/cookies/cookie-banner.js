@@ -129,6 +129,28 @@
     if (banner) {
       banner.setAttribute('aria-hidden', 'true');
       banner.hidden = true;
+      document.removeEventListener('keydown', trapFocus, true);
+    }
+  }
+
+  /** El aviso cubre toda la pantalla (aria-modal): el foco se queda dentro hasta decidir. */
+  function trapFocus(e) {
+    if (e.key !== 'Tab') return;
+    var banner = document.getElementById(BANNER_ID);
+    if (!banner || banner.hidden) return;
+    var list = banner.querySelectorAll('a[href], button:not([disabled])');
+    if (!list.length) return;
+    var first = list[0];
+    var last = list[list.length - 1];
+    if (!banner.contains(document.activeElement)) {
+      e.preventDefault();
+      first.focus();
+    } else if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
     }
   }
 
@@ -137,6 +159,9 @@
     if (banner) {
       banner.removeAttribute('aria-hidden');
       banner.hidden = false;
+      document.addEventListener('keydown', trapFocus, true);
+      var accept = banner.querySelector('#cookie-banner-accept');
+      if (accept) setTimeout(function () { accept.focus(); }, 50);
     }
   }
 
