@@ -41,12 +41,9 @@ El patrón arquitectónico es:
 | **Estilos** | `public/css/` | Presentación, tema oscuro, responsive |
 | **Lógica** | `public/js/` | Interactividad por página y módulos compartidos |
 | **Medios** | `public/img_video/` | Imágenes, vídeos, iconos |
-| **Servidor** | `server.js` | Rutas limpias, i18n, API de contacto, archivos estáticos |
+| **Servidor local** | `server.js` | Solo desarrollo: rutas limpias, i18n, 404, archivos estáticos |
 
-En producción puede desplegarse de dos formas:
-
-- **Con Node.js/Express** (`server.js`): rutas `/nosotros`, detección de idioma, endpoint `/api/contacto`.
-- **Como sitio estático** (S3 + CloudFront): solo la carpeta `public/`, con reglas de reescritura en CloudFront.
+Producción es un **sitio estático en S3 + CloudFront** (solo la carpeta `public/`, con una CloudFront Function para rutas limpias; ver `docs/AWS_DEPLOY.md`). `server.js` es únicamente un servidor local de desarrollo: rutas `/nosotros`, detección de idioma y 404; no tiene API.
 
 ---
 
@@ -58,8 +55,6 @@ En producción puede desplegarse de dos formas:
 |------------|---------|-----|
 | **Node.js** | — | Servidor local y despliegues con Express |
 | **Express** | ^4.18 | Servidor HTTP, rutas, estáticos, API |
-| **dotenv** | ^17.4 | Variables de entorno (`.env`) |
-| **Nodemailer** | ^8.0 | Envío SMTP del formulario (alternativa a Web3Forms) |
 
 ### Frontend
 
@@ -84,8 +79,6 @@ En producción puede desplegarse de dos formas:
 | Plataforma | Configuración |
 |------------|---------------|
 | **AWS S3 + CloudFront** | `.github/workflows/deploy-aws-static.yml`, `docs/AWS_DEPLOY.md` |
-| **Vercel** | `vercel.json` (rewrites básicos; limitado frente a Express) |
-| **Render / Railway / etc.** | `npm start` → `node server.js` |
 
 ---
 
@@ -104,13 +97,11 @@ flowchart TB
         ROUTES["Rutas limpias /nosotros, /en/..."]
         I18N["Detección idioma cookie + Accept-Language"]
         STATIC["express.static: /css, /js, /img_video, /cookies"]
-        API["POST /api/contacto → Nodemailer/SMTP"]
     end
 
     subgraph Externo["Servicios externos"]
         GA4["Google Analytics 4"]
         W3F["Web3Forms API"]
-        SMTP["SMTP (Resend, Gmail, Brevo)"]
     end
 
     Cliente --> Servidor
@@ -119,7 +110,6 @@ flowchart TB
     HTML --> MEDIA
     JS --> W3F
     JS --> GA4
-    API --> SMTP
 ```
 
 ### Flujo de una petición (modo Express)
@@ -209,8 +199,6 @@ geoPlataforma/
 │   └── favicon.ico
 ├── server.js                    # Servidor Express
 ├── package.json
-├── vercel.json
-├── .env.example                 # Plantilla SMTP / contacto
 ├── convert_to_webp.py           # Utilidad de optimización de imágenes
 ├── remove_original_images.py
 ├── scripts/                     # Scripts Node de build/mantenimiento
@@ -264,26 +252,7 @@ Express actúa como **servidor de archivos estáticos selectivo** + **enrutador 
 | Redirección automática | Usuarios con preferencia EN van a `/en/...` (excepto crawlers) |
 | Alineación cookie ↔ URL | Si la cookie dice `es` y visitas `/en/foo`, redirige a `/foo` |
 
-### API: `POST /api/contacto`
-
-Endpoint alternativo al formulario Web3Forms. Recibe JSON:
-
-```json
-{
-  "nombre": "string",
-  "email": "string",
-  "telefono": "string (opcional)",
-  "mensaje": "string (opcional)",
-  "company": "honeypot — si tiene valor, se ignora",
-  "lang": "es | en"
-}
-```
-
-- **Rate limit:** 5 peticiones / 10 min por IP (en memoria).
-- **SMTP:** variables `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, etc. en `.env`.
-- **Destino:** `CONTACT_TO` (default `info@geotrends.co`).
-
-> En producción actual, el formulario del navegador usa **Web3Forms** (`contacto.js`), no este endpoint. El endpoint Express queda disponible para migraciones o entornos sin terceros.
+> El endpoint `POST /api/contacto` (Nodemailer/SMTP) se eliminó en la Fase 5: el formulario usa Web3Forms desde el navegador.
 
 ---
 
@@ -585,13 +554,6 @@ Archivo: `public/js/contacto/contacto.js`
 - Campos: `nombre`, `email`, `mensaje` (+ honeypot `botcheck`).
 - Mensajes de éxito/error en ES y EN según `<html lang>`.
 
-### Implementación alternativa: Express + SMTP
-
-- Endpoint: `POST /api/contacto` en `server.js`.
-- Configuración en `.env` (ver `.env.example`).
-- Honeypot: campo `company`.
-- No está cableado en el HTML actual; sirve como backend propio.
-
 ### Archivo legacy
 
 `public/js/contacto/formulario-contacto.js` — solo comentario redirect; la lógica está en `contacto.js`.
@@ -654,86 +616,20 @@ node scripts/generate-en-pages.js
 - CloudFront Function reescribe `/nosotros` → `/html/nosotros.html`.
 - Guía completa: `docs/AWS_DEPLOY.md`.
 
-### Opción B: Node.js (Express)
+### Opción B: servidor local
 
 ```bash
 npm install
-cp .env.example .env   # configurar SMTP si se usa /api/contacto
-npm start              # http://localhost:3000
+npm run dev   # http://localhost:3000 (solo desarrollo; no se despliega)
 ```
 
-Útil para desarrollo local con rutas limpias y API de contacto.
-
-### Opción C: Vercel
-
-`vercel.json` define rewrites básicos. **Limitación:** no ejecuta la lógica de i18n ni `/api/contacto` de `server.js` sin adaptar a serverless functions.
+Útil para probar rutas limpias, redirección de idioma y la página 404.
 
 ---
-
-## 17. Desarrollo local
-
-```bash
-cd geoPlataforma
-npm install
-npm start
-```
-
-Abrir `http://localhost:3000`.
-
-### Probar idiomas
-
-- Español: `http://localhost:3000/`
-- Inglés: `http://localhost:3000/en`
-- Forzar cookie: `http://localhost:3000/prefer-en?next=/en/contacto`
-
-### Sin servidor (solo archivos)
-
-Abrir `public/html/index.html` vía `file://` funciona parcialmente, pero:
-
-- Rutas absolutas `/js/...` fallan.
-- `lang-nav.js` detecta `file:` y no reescribe enlaces.
-- Se recomienda siempre usar `npm start`.
-
----
-
-## 18. Convenciones para extender el sitio
-
-### Añadir una página nueva
-
-1. Crear `public/html/mi-pagina.html` copiando una página existente (p. ej. `contacto.html`).
-2. Ajustar meta SEO, canonical, hreflang y JSON-LD.
-3. Crear `public/css/pages/mi-pagina.css` (o subcarpeta temática).
-4. Crear `public/js/mi-seccion/mi-pagina.js` si necesita lógica.
-5. Registrar ruta en `sitemap.xml`.
-6. Añadir enlaces en navbar y footer de **todas** las páginas (o al menos ES + EN).
-7. Generar versión EN con `generate-en-pages.js` o manualmente en `public/html/en/`.
-8. Express ya sirve `/:page` automáticamente; en AWS, la CloudFront Function debe reconocer la ruta.
-
-### Añadir un proyecto al portafolio
-
-1. Añadir card en `proyectos.html` (ES y EN) con `data-proyecto-categoria="ciudades|industria"` y `data-servicios`.
-2. Subir medios a `public/img_video/proyectos/`.
-3. Opcional: crear `public/html/proyectos/data/mi-proyecto-images.js`.
-4. Enlazar con `proyectos.html?proyecto=mi-proyecto` (el slug es el `data-proyecto` de la card).
-
-### Añadir estilos a una sección del home
-
-1. Crear `public/css/home/mi-seccion.css`.
-2. Importar en `public/css/index.css`.
-3. Añadir HTML en `index.html`.
-4. Si requiere JS, extender `public/js/inicio/inicio.js`.
 
 ### Variables de entorno
 
-Copiar `.env.example` → `.env` (nunca commitear `.env`):
-
-| Variable | Descripción |
-|----------|-------------|
-| `PORT` | Puerto del servidor (default 3000) |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Credenciales SMTP |
-| `SMTP_SECURE` | `true` para puerto 465 |
-| `CONTACT_TO` | Email destino del formulario |
-| `CONTACT_FROM` | Remitente del email |
+Solo `PORT` (opcional, default 3000) para `server.js`. Ya no hay SMTP ni `.env`.
 
 ---
 
