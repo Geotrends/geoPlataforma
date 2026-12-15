@@ -8,6 +8,16 @@ const nodemailer = require('nodemailer');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// No anunciar la tecnología y añadir cabeceras de seguridad básicas
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    next();
+});
+
 // Body parser para el endpoint POST /api/contacto (JSON pequeño, sin archivos)
 app.use(express.json({ limit: '20kb' }));
 
@@ -441,6 +451,13 @@ app.get('/:page', (req, res) => {
     }
 
     return sendHtmlPage(DEFAULT_LANG, page, res);
+});
+
+// Errores: respuesta genérica, sin stack trace ni rutas del servidor
+app.use((err, req, res, next) => {
+    const status = err.status >= 400 && err.status < 600 ? err.status : 500;
+    if (status >= 500) console.error(err);
+    res.status(status).json({ ok: false, error: status === 500 ? 'Error interno' : 'Solicitud inválida' });
 });
 
 // Iniciar servidor
