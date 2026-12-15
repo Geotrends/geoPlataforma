@@ -1220,8 +1220,7 @@ html:not([data-theme="dark"]) .navbar.nav-mobile-open .nav-services-panel a:hove
   border-bottom: none;
 }
 
-[data-theme="dark"] .proyecto-card:focus,
-[data-theme="dark"] .proyecto-card:focus-within,
+[data-theme="dark"] .proyecto-card:focus:not(:focus-visible),
 [data-theme="dark"] .proyecto-card:active {
   box-shadow: none;
   outline: none;

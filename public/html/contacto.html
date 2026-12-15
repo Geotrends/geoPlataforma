@@ -31,6 +31,7 @@
     <link rel="stylesheet" href="/cookies/cookie-banner.css">
 </head>
 <body class="page-contacto">
+    <a class="skip-link" href="#main">Saltar al contenido</a>
 
     <nav class="navbar scrolled" id="navbar">
         <div class="nav-container">
@@ -95,7 +96,7 @@
         </div>
     </nav>
 
-    <main class="contacto-page">
+    <main id="main" tabindex="-1" class="contacto-page">
         <!-- Hero -->
         <section class="contacto-hero" aria-label="Título">
             <div class="contacto-hero-bg-fallback" aria-hidden="true"></div>
@@ -120,7 +121,8 @@
                         <div class="contacto-form-row-two">
                             <div class="contacto-form-row">
                                 <label class="contacto-label" for="contacto-email">Correo electrónico</label>
-                                <input type="email" id="contacto-email" name="email" class="contacto-input" placeholder="Correo electrónico" required autocomplete="email">
+                                <input type="email" id="contacto-email" name="email" class="contacto-input" placeholder="Correo electrónico" required aria-required="true" autocomplete="email">
+                                <p class="contacto-field-error" id="contacto-email-error" hidden></p>
                             </div>
                             <div class="contacto-form-row">
                                 <label class="contacto-label" for="contacto-telefono">Teléfono</label>
@@ -129,7 +131,8 @@
                         </div>
                         <div class="contacto-form-row">
                             <label class="contacto-label" for="contacto-nombre">Nombre</label>
-                            <input type="text" id="contacto-nombre" name="nombre" class="contacto-input" placeholder="Nombre completo" required autocomplete="name">
+                            <input type="text" id="contacto-nombre" name="nombre" class="contacto-input" placeholder="Nombre completo" required aria-required="true" autocomplete="name">
+                                <p class="contacto-field-error" id="contacto-nombre-error" hidden></p>
                         </div>
                         <div class="contacto-form-row">
                             <label class="contacto-label" for="contacto-mensaje">Mensaje</label>
@@ -140,7 +143,7 @@
                             <label for="contacto-botcheck">No llenar este campo</label>
                             <input type="text" id="contacto-botcheck" name="botcheck" tabindex="-1" autocomplete="off">
                         </div>
-                        <div class="contacto-form-mensaje" role="status" aria-live="polite" hidden></div>
+                        <div class="contacto-form-mensaje" role="status" aria-live="polite" aria-atomic="true"></div>
                         <button type="submit" class="contacto-submit">Enviar mensaje</button>
                     </form>
                 </div>

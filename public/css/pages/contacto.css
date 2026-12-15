@@ -366,9 +366,13 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
 }
 
 .contacto-input:focus {
-  outline: none;
   border-color: var(--geo-military-green);
   box-shadow: 0 0 0 3px rgba(57, 81, 59, 0.12);
+}
+
+.contacto-input:focus-visible {
+  outline: 2px solid var(--geo-military-green);
+  outline-offset: 2px;
 }
 
 .contacto-textarea {
@@ -438,6 +442,32 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
   background: rgba(220, 38, 38, 0.1);
   border: 1px solid rgba(220, 38, 38, 0.3);
   color: #dc2626;
+}
+
+/* Región aria-live siempre presente en el DOM: vacía no ocupa espacio */
+.contacto-form-mensaje:empty {
+  display: block;
+  height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  overflow: hidden;
+  animation: none;
+}
+
+.contacto-field-error {
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: #dc2626;
+}
+
+[data-theme="dark"] .contacto-field-error {
+  color: #ff8a8a;
+}
+
+.contacto-input[aria-invalid="true"] {
+  border-color: #dc2626;
 }
 
 [data-theme="dark"] .contacto-form-mensaje-success {
