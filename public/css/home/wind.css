@@ -282,7 +282,8 @@
     /* No usar backface-visibility:hidden aquí: en WebKit suele hacer desaparecer <img> hijos o fondos durante/tras la animación */
 }
 
-.wind-card:last-child {
+/* Última card visible sin borde (las ocultas con [hidden] no cuentan) */
+.wind-card:not(:has(~ .wind-card:not([hidden]))) {
     border-right: none;
 }
 
