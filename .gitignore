@@ -36,3 +36,6 @@ __pycache__/
 
 # Archivos locales no versionados del proyecto
 /proyectos/
+test-results/
+playwright-report/
+.lighthouseci/
