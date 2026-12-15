@@ -198,6 +198,8 @@ function resolvePagePath(lang, page) {
 function sendHtmlPage(lang, page, res) {
     const filePath = resolvePagePath(lang, page);
     if (fs.existsSync(filePath)) return res.sendFile(filePath);
+    const notFound = resolvePagePath(lang, '404');
+    if (fs.existsSync(notFound)) return res.status(404).sendFile(notFound);
     return res.status(404).send('Página no encontrada');
 }
 
