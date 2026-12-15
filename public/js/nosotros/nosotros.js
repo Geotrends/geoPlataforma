@@ -234,7 +234,7 @@
             var scrollPosition = index * cardWidth;
             track.scrollTo({
                 left: scrollPosition,
-                behavior: 'smooth'
+                behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth'
             });
             currentIndex = index;
             updateButtons();

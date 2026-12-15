@@ -2893,3 +2893,11 @@ body.page-about .footer .footer-luma-wrap {
 body.page-about .footer .footer-overlay {
   display: none !important;
 }
+
+
+/* Subtítulos de contenido bajo el h1 (antes <h3> sueltos, que saltaban el nivel de encabezado) */
+.about-subheading {
+    font-size: 1.17em;
+    font-weight: 700;
+    margin: 2rem 0 1rem;
+}

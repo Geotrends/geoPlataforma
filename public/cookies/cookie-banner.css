@@ -110,6 +110,10 @@
 }
 
 /* Ocultar modal con transición */
+.cookie-banner[hidden] {
+  display: none;
+}
+
 .cookie-banner[aria-hidden="true"] {
   opacity: 0;
   pointer-events: none;

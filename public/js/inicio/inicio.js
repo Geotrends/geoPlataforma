@@ -250,7 +250,7 @@ setupScrollAnimations();
     function go(delta) {
         if (!track) return;
         var scrollAmount = (cardWidth + gap) * delta;
-        track.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+        track.scrollBy({ left: scrollAmount, behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' });
     }
 
     if (prevBtn) prevBtn.addEventListener('click', function() { go(-1); });
@@ -331,7 +331,7 @@ setupScrollAnimations();
 
                 // Asegurar que la card expandida quede visible dentro del carrusel
                 try {
-                    card.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+                    card.scrollIntoView({ behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', inline: 'start', block: 'nearest' });
                 } catch (err) {
                     // scrollIntoView options no soportadas: fallback
                     card.scrollIntoView(true);
@@ -348,7 +348,7 @@ setupScrollAnimations();
             function scrollBy(direction, e) {
                 if (e) { e.preventDefault(); e.stopPropagation(); }
                 var step = track.offsetWidth * 0.6;
-                track.scrollBy({ left: direction * step, behavior: 'smooth' });
+                track.scrollBy({ left: direction * step, behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' });
             }
             prevBtn.addEventListener('click', function(e) { scrollBy(-1, e); });
             nextBtn.addEventListener('click', function(e) { scrollBy(1, e); });

@@ -200,7 +200,7 @@
         if (!track) return;
         var card = track.querySelector('.proyecto-card');
         var w = card ? card.offsetWidth : 400;
-        track.scrollBy({ left: (w + 20) * delta, behavior: 'smooth' });
+        track.scrollBy({ left: (w + 20) * delta, behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' });
     }
     if (prev) prev.addEventListener('click', function () { go(-1); });
     if (next) next.addEventListener('click', function () { go(1); });
