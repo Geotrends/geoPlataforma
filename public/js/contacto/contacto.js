@@ -39,7 +39,9 @@
             errorNetwork: 'No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.',
             errorMissingKey: 'El formulario aún no está configurado. Contacta al administrador.',
             invalidEmail: 'Por favor ingresa un correo electrónico válido.',
-            requiredFields: 'Por favor completa los campos obligatorios.',
+            requiredFields: 'Revisa los campos marcados: hay datos obligatorios sin completar.',
+            requiredName: 'Ingresa tu nombre.',
+            requiredEmail: 'Ingresa tu correo electrónico.',
         },
         en: {
             sending: 'Sending…',
@@ -49,30 +51,58 @@
             errorNetwork: 'No connection to the server. Check your internet and try again.',
             errorMissingKey: 'The form is not configured yet. Please contact the administrator.',
             invalidEmail: 'Please enter a valid email address.',
-            requiredFields: 'Please fill in the required fields.',
+            requiredFields: 'Please check the highlighted fields: some required data is missing.',
+            requiredName: 'Please enter your name.',
+            requiredEmail: 'Please enter your email address.',
         },
     };
 
     const t = i18n[lang];
+
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function showMessage(type, text) {
         if (!mensajeBox) {
             alert(text);
             return;
         }
-        mensajeBox.textContent = text;
+        // La región aria-live ya está en el DOM (no usa hidden): al cambiar el texto se anuncia
         mensajeBox.classList.remove('contacto-form-mensaje-success', 'contacto-form-mensaje-error');
         mensajeBox.classList.add(type === 'success' ? 'contacto-form-mensaje-success' : 'contacto-form-mensaje-error');
-        mensajeBox.hidden = false;
-        mensajeBox.setAttribute('role', type === 'success' ? 'status' : 'alert');
-        mensajeBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        mensajeBox.textContent = text;
+        mensajeBox.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
     }
 
     function hideMessage() {
         if (!mensajeBox) return;
-        mensajeBox.hidden = true;
         mensajeBox.textContent = '';
         mensajeBox.classList.remove('contacto-form-mensaje-success', 'contacto-form-mensaje-error');
+    }
+
+    /** Muestra el error junto al campo y lo enlaza con aria-describedby / aria-invalid. */
+    function setFieldError(name, text) {
+        const input = form.elements[name];
+        const err = document.getElementById('contacto-' + name + '-error');
+        if (!input || !err) return;
+        err.textContent = text;
+        err.hidden = false;
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-describedby', err.id);
+    }
+
+    function clearFieldErrors() {
+        ['nombre', 'email'].forEach(function (name) {
+            const input = form.elements[name];
+            const err = document.getElementById('contacto-' + name + '-error');
+            if (input) {
+                input.removeAttribute('aria-invalid');
+                input.removeAttribute('aria-describedby');
+            }
+            if (err) {
+                err.textContent = '';
+                err.hidden = true;
+            }
+        });
     }
 
     function setLoading(isLoading) {
@@ -101,12 +131,23 @@
         const email = (form.elements['email']?.value || '').trim();
         const mensaje = (form.elements['mensaje']?.value || '').trim();
 
-        if (!nombre || !email) {
-            showMessage('error', t.requiredFields);
-            return;
+        clearFieldErrors();
+        let firstInvalid = null;
+        if (!nombre) {
+            setFieldError('nombre', t.requiredName);
+            firstInvalid = firstInvalid || form.elements['nombre'];
         }
-        if (!isValidEmail(email)) {
-            showMessage('error', t.invalidEmail);
+        if (!email) {
+            setFieldError('email', t.requiredEmail);
+            firstInvalid = firstInvalid || form.elements['email'];
+        } else if (!isValidEmail(email)) {
+            setFieldError('email', t.invalidEmail);
+            firstInvalid = firstInvalid || form.elements['email'];
+        }
+        if (firstInvalid) {
+            // Resumen en la región aria-live y foco al primer campo con error
+            showMessage('error', t.requiredFields);
+            firstInvalid.focus({ preventScroll: false });
             return;
         }
 
