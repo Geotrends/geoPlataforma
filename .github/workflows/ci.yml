@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Formato (archivos de Node/config)
+        run: npm run format:check
+
+      - name: Build
+        run: npm run build
+
+      - name: Pruebas de humo (Playwright sobre dist/)
+        run: npx playwright test
+        env:
+          CI: 'true'
+
+      - name: Lighthouse CI (rendimiento >= 0.9, accesibilidad >= 0.95)
+        run: npx lhci autorun
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+
+      - name: Subir informes si algo falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informes
+          path: |
+            test-results/
+            .lighthouseci/
+          if-no-files-found: ignore
