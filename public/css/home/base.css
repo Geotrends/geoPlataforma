@@ -78,3 +78,26 @@ select:focus-visible {
     outline: 2px solid #fff;
     outline-offset: 1px;
 }
+
+
+/* Botón para pausar/reproducir los vídeos decorativos (WCAG 2.2.2) */
+.motion-toggle {
+    position: fixed;
+    left: 1rem;
+    bottom: 1rem;
+    z-index: 900;
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+    background: rgba(17, 17, 17, 0.85);
+    color: #fff;
+    cursor: pointer;
+}
+
+.motion-toggle:hover {
+    background: rgba(17, 17, 17, 1);
+}

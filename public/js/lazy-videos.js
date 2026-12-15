@@ -8,6 +8,15 @@
 (function () {
     var ROOT_MARGIN = '180px 0px';
 
+    /**
+     * Movimiento: se respeta prefers-reduced-motion y Save-Data (arrancan en pausa, con el poster visible)
+     * y siempre hay un botón para pausar/reproducir los vídeos decorativos (WCAG 2.2.2).
+     */
+    var reduceMotionMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    var motionPaused = !!((reduceMotionMq && reduceMotionMq.matches) || (conn && conn.saveData));
+    var toggleBtn = null;
+
     /** Siempre con prioridad: mismo comportamiento en cualquier tamaño de pantalla. */
     function isEagerPriorityVideo(v) {
         return v.matches && (v.matches('.hero-video-bg') || v.matches('.geotrends-video'));
@@ -52,7 +61,7 @@
     }
 
     function tryPlay(v) {
-        if (!v) return;
+        if (!v || motionPaused) return;
         prepareForAutoplay(v);
         try {
             var p = v.play();
@@ -79,6 +88,12 @@
         if (!v) return;
         opts = opts || {};
         prepareForAutoplay(v);
+        if (motionPaused) {
+            // Sin reproducir ni descargar más allá del poster; el botón de movimiento lo reactiva
+            v.removeAttribute('autoplay');
+            try { v.pause(); } catch (e) {}
+            return;
+        }
         v.dataset.lazyActivated = '1';
         v.preload = 'auto';
         if (!opts.skipLoad) {
@@ -98,6 +113,7 @@
             } catch (e) {}
             return;
         }
+        if (motionPaused) return;
         if (v.dataset.lazyActivated === '1') {
             // Ya activado: si está visible y pausado (p. ej. tras cambiar de pestaña), reanudar
             if (v.paused) tryPlay(v);
@@ -112,15 +128,55 @@
         );
     }
 
+    function motionLabel() {
+        var en = (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
+        return motionPaused
+            ? (en ? 'Play background videos' : 'Reproducir vídeos de fondo')
+            : (en ? 'Pause background videos' : 'Pausar vídeos de fondo');
+    }
+
+    function renderToggle() {
+        if (!toggleBtn) return;
+        toggleBtn.setAttribute('aria-pressed', motionPaused ? 'true' : 'false');
+        toggleBtn.setAttribute('aria-label', motionLabel());
+        toggleBtn.title = motionLabel();
+        toggleBtn.innerHTML = motionPaused
+            ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'
+            : '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+    }
+
+    function setMotionPaused(paused) {
+        motionPaused = paused;
+        renderToggle();
+        if (paused) {
+            collect().forEach(function (v) { try { v.pause(); } catch (e) {} });
+        } else {
+            collect().forEach(function (v) {
+                if (isEagerPriorityVideo(v)) activateVideo(v, { skipLoad: false });
+                else tryActivate(v);
+            });
+        }
+    }
+
+    function createToggle() {
+        toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'motion-toggle';
+        toggleBtn.addEventListener('click', function () { setMotionPaused(!motionPaused); });
+        document.body.appendChild(toggleBtn);
+        renderToggle();
+    }
+
     function init() {
         var videos = collect();
         if (!videos.length) return;
+        createToggle();
 
         var lazyList = [];
         videos.forEach(function (v) {
             prepareForAutoplay(v);
             if (isEagerPriorityVideo(v)) {
-                v.preload = 'auto';
+                if (!motionPaused) v.preload = 'auto';
                 activateVideo(v, { skipLoad: true });
             } else {
                 v.preload = 'none';
