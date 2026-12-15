@@ -2819,3 +2819,38 @@ body.proyecto-imagen-modal-open {
         top: 6px;
     }
 }
+
+/* Badges de las cards: tipo (Ciudades / Industria) + servicios */
+.proyecto-card-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    flex-shrink: 0;
+}
+
+.proyecto-badge {
+    padding: 0.2rem 0.6rem;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    line-height: 1.3;
+    color: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.proyecto-badge--tipo {
+    color: #fff;
+    border-color: transparent;
+}
+
+.proyecto-badge--ciudades {
+    background: rgba(37, 99, 235, 0.75);
+}
+
+.proyecto-badge--industria {
+    background: rgba(217, 119, 6, 0.75);
+}

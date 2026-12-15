@@ -167,8 +167,8 @@ geoPlataforma/
 │   │   ├── industria.html
 │   │   ├── blog.html
 │   │   ├── blog-detalle.html
-│   │   ├── proyectos-ciudades.html
-│   │   ├── proyectos-industria.html
+│   │   ├── proyectos.html          # ciudades + industria en una sola lista
+│   │   ├── proyectos-ciudades.html, proyectos-industria.html  # redirigen a proyectos.html
 │   │   ├── proyecto-detalle.html
 │   │   ├── trabaja-con-nosotros.html
 │   │   ├── representaciones-distribucion.html
@@ -298,8 +298,8 @@ Endpoint alternativo al formulario Web3Forms. Recibe JSON:
 | `contacto.html` | `/contacto` | Formulario, mapa, datos de contacto |
 | `ciudades.html` | `/ciudades` | Servicios sector ciudades (paneles por hash) |
 | `industria.html` | `/industria` | Servicios sector industria |
-| `proyectos-ciudades.html` | `/proyectos-ciudades` | Portafolio proyectos ciudades |
-| `proyectos-industria.html` | `/proyectos-industria` | Portafolio proyectos industria |
+| `proyectos.html` | `/proyectos` | Portafolio de proyectos (ciudades e industria, con badges y filtros) |
+| `proyectos-ciudades.html`, `proyectos-industria.html` | — | Redirigen a `proyectos.html` |
 | `proyecto-detalle.html` | `/proyecto-detalle` | Detalle dinámico vía query params |
 | `blog.html` | `/blog` | Listado de artículos |
 | `blog-detalle.html` | `/blog-detalle` | Artículo individual |
@@ -408,7 +408,7 @@ Todos los scripts usan **IIFE** (`(function() { ... })();`) sin módulos ES6. Se
 | `contacto/contacto.js` | `contacto.html` | Envío formulario vía Web3Forms |
 | `servicios/ciudades.js` | `ciudades.html`, `industria.html` | Barra de pills, paneles por `#hash`, animaciones |
 | `servicios/industria.js` | `industria.html` | Lógica adicional específica industria |
-| `proyectos/proyectos-ciudades.js` | `proyectos-ciudades.html` | Filtros por servicio, carrusel |
+| `proyectos/proyectos.js` | `proyectos.html` | Badges, filtros por tipo y servicio, carrusel y panel de detalle |
 | `proyectos/proyectos-industria.js` | `proyectos-industria.html` | Filtros, visibilidad por tag, carrusel |
 | `proyectos/proyecto-detalle.js` | `proyecto-detalle.html` | Lee query params, renderiza galería y metadatos |
 | `blog/blog.js` | `blog.html` | Búsqueda (placeholder) |
@@ -521,7 +521,7 @@ Y cargan textos alternativos inline (p. ej. `proyecto-detalle.js`, `nosotros.js`
 | Contacto | `pages/contacto.css` | `contacto/contacto.js` |
 | Ciudades | `servicios/ciudades.css` | `servicios/ciudades.js` |
 | Industria | `servicios/ciudades.css` | `servicios/ciudades.js`, `servicios/industria.js` |
-| Proyectos ciudades | `proyectos/ciudades-proyectos.css` | `proyectos/proyectos-ciudades.js` |
+| Proyectos | `proyectos/ciudades-proyectos.css` | `proyectos/proyectos.js` |
 | Proyectos industria | `proyectos/ciudades-proyectos.css` | `proyectos/proyectos-industria.js` |
 | Proyecto detalle | `proyectos/proyecto-detalle.css` | `proyectos/proyecto-detalle.js` + `proyectos/data/*.js` |
 | Blog | `pages/blog.css` | `blog/blog.js` |
@@ -535,9 +535,9 @@ Todas incluyen además los **módulos compartidos** listados en la sección 8.
 
 ### Listados
 
-- `proyectos-ciudades.html` / `proyectos-industria.html`: cards HTML estáticas con enlaces a detalle.
+- `proyectos.html`: todas las cards (ciudades e industria) en una sola lista. `proyectos-ciudades.html` y `proyectos-industria.html` solo redirigen a ella.
 - Filtro por servicio vía query `?servicio=iot`, `?servicio=control-ruido`, etc.
-- `proyectos-industria.js` controla qué cards son visibles según el tag activo.
+- `proyectos.js` crea los badges (tipo + servicios) de cada card desde sus `data-*` y controla los chips de filtro (`?servicio=all|ciudades|industria|<servicio>`).
 
 ### Detalle dinámico
 
@@ -721,7 +721,7 @@ Abrir `public/html/index.html` vía `file://` funciona parcialmente, pero:
 
 ### Añadir un proyecto al portafolio
 
-1. Añadir card en `proyectos-ciudades.html` o `proyectos-industria.html`.
+1. Añadir card en `proyectos.html` (ES y EN) con `data-proyecto-categoria="ciudades|industria"` y `data-servicios`.
 2. Subir medios a `public/img_video/proyectos/`.
 3. Opcional: crear `public/html/proyectos/data/mi-proyecto-images.js`.
 4. Añadir caso en `proyecto-detalle.js` para descripción por defecto.
