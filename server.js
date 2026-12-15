@@ -10,6 +10,8 @@ const fs = require('fs');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+// SITE_DIR=dist sirve la salida del build (para probarla igual que producción)
+const SITE_DIR = path.resolve(__dirname, process.env.SITE_DIR || 'public');
 
 const CSP_REPORT_ONLY = [
     "default-src 'self'",
@@ -19,7 +21,7 @@ const CSP_REPORT_ONLY = [
     "font-src 'self'",
     "media-src 'self'",
     "connect-src 'self' https://api.web3forms.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.googletagmanager.com https://stats.g.doubleclick.net",
-    "frame-src https://www.youtube.com https://www.google.com",
+    'frame-src https://www.youtube.com https://www.google.com',
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self' https://api.web3forms.com",
@@ -44,7 +46,10 @@ const EN_LANG = 'en';
 
 function getCookieValue(req, name) {
     const header = req.headers.cookie || '';
-    const parts = header.split(';').map(p => p.trim()).filter(Boolean);
+    const parts = header
+        .split(';')
+        .map((p) => p.trim())
+        .filter(Boolean);
     for (const part of parts) {
         const [k, ...v] = part.split('=');
         if (k === name) return decodeURIComponent(v.join('='));
@@ -77,7 +82,10 @@ function parseAcceptLanguageSorted(header) {
     const raw = (header || '').trim();
     if (!raw) return [];
     const entries = raw.split(',').map((part, index) => {
-        const bits = part.trim().split(';').map((b) => b.trim());
+        const bits = part
+            .trim()
+            .split(';')
+            .map((b) => b.trim());
         const lang = (bits[0] || '').toLowerCase();
         let q = 1;
         for (let i = 1; i < bits.length; i++) {
@@ -197,7 +205,7 @@ function redirectUrlToMatchLangCookie(req, res, next) {
 }
 
 function resolvePagePath(lang, page) {
-    const htmlRoot = path.join(__dirname, 'public', 'html');
+    const htmlRoot = path.join(SITE_DIR, 'html');
     const fileName = `${page}.html`;
 
     if (lang === EN_LANG) {
@@ -222,18 +230,18 @@ function sendHtmlPage(lang, page, res) {
 
 // Servir archivos estáticos SOLO desde subcarpetas específicas
 // Esto evita que express.static intercepte las rutas HTML
-app.use('/css', express.static(path.join(__dirname, 'public', 'css')));
-app.use('/js', express.static(path.join(__dirname, 'public', 'js')));
+app.use('/css', express.static(path.join(SITE_DIR, 'css')));
+app.use('/js', express.static(path.join(SITE_DIR, 'js')));
 // Imágenes y vídeos con la misma caché de 1 día que usa el despliegue en S3 (antes los .mp4 iban con no-store)
-app.use('/img_video', express.static(path.join(__dirname, 'public', 'img_video'), { maxAge: '1d' }));
-app.use('/cookies', express.static(path.join(__dirname, 'public', 'cookies')));
-app.use('/proyectos/data', express.static(path.join(__dirname, 'public', 'html', 'proyectos', 'data')));
+app.use('/img_video', express.static(path.join(SITE_DIR, 'img_video'), { maxAge: '1d' }));
+app.use('/cookies', express.static(path.join(SITE_DIR, 'cookies')));
+app.use('/proyectos/data', express.static(path.join(SITE_DIR, 'html', 'proyectos', 'data')));
 
 app.use(redirectUrlToMatchLangCookie);
 
 /** Mismo ícono que theme.js (logo-geo.png); respaldo si falta el archivo principal. */
 function resolveFaviconFilePath() {
-    const dir = path.join(__dirname, 'public', 'img_video', 'home');
+    const dir = path.join(SITE_DIR, 'img_video', 'home');
     for (const name of ['logo-geo.png', 'favicon-hero.png', 'isologo-01.png']) {
         const full = path.join(dir, name);
         if (fs.existsSync(full)) return full;
@@ -281,11 +289,11 @@ app.get('/', (req, res) => {
 // SEO: sitemap y robots
 app.get('/sitemap.xml', (req, res) => {
     res.type('application/xml');
-    res.sendFile(path.join(__dirname, 'public', 'sitemap.xml'));
+    res.sendFile(path.join(SITE_DIR, 'sitemap.xml'));
 });
 app.get('/robots.txt', (req, res) => {
     res.type('text/plain');
-    res.sendFile(path.join(__dirname, 'public', 'robots.txt'));
+    res.sendFile(path.join(SITE_DIR, 'robots.txt'));
 });
 
 // Fijar idioma a propósito (útil si quedó cookie vieja o quieres forzar ES/EN)
@@ -335,6 +343,8 @@ app.get('/:page', (req, res) => {
 });
 
 // Errores: respuesta genérica, sin stack trace ni rutas del servidor
+// Express reconoce un manejador de errores por sus 4 argumentos
+// eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
     const status = err.status >= 400 && err.status < 600 ? err.status : 500;
     if (status >= 500) console.error(err);
@@ -344,5 +354,5 @@ app.use((err, req, res, next) => {
 // Iniciar servidor
 app.listen(PORT, () => {
     console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`);
-    console.log(`📁 Sirviendo archivos desde: ${path.join(__dirname, 'public')}`);
+    console.log(`📁 Sirviendo archivos desde: ${path.join(SITE_DIR)}`);
 });
