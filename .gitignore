@@ -35,4 +35,4 @@ __pycache__/
 *.pyc
 
 # Archivos locales no versionados del proyecto
-proyectos/
+/proyectos/
