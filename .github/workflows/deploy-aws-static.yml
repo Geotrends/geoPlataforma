@@ -15,6 +15,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build (minify + hash de CSS/JS)
+        run: |
+          npm ci
+          npm run build
+
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -22,23 +33,32 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
 
-      # Dos pasadas para fijar Cache-Control (tarea M04):
-      #  - Assets (CSS, JS, imágenes, vídeos): 1 día. Subir a 1 año + immutable
-      #    cuando los nombres de archivo lleven versión/hash (tarea M10).
-      #  - HTML: 5 minutos, para que los cambios de contenido se vean rápido.
-      # Los --exclude de una pasada también evitan que su --delete borre lo de la otra.
-      # No hace falta excluir .bak/.DS_Store: CI solo tiene archivos versionados y
-      # .gitignore los bloquea; así --delete además los limpia del bucket si quedaron.
-      - name: Sync assets to S3
+      # Tres pasadas para fijar Cache-Control (tareas M04 y 6.2). Se sube dist/, no public/:
+      #  1) CSS/JS con hash en el nombre (index.1fc2add4c3.css): 1 año + immutable.
+      #     Va PRIMERO y SIN --delete: el HTML antiguo (5 min de caché) todavía puede
+      #     apuntar a los hashes anteriores; se dejan hasta limpiarlos con una regla de ciclo de vida de S3.
+      #  2) Resto de assets (imágenes, vídeos, fuentes; sin hash): 1 día.
+      #  3) HTML: 5 minutos, para que los cambios de contenido se vean rápido. Va al final.
+      # Los --exclude de una pasada también evitan que su --delete borre lo de las otras.
+      - name: Sync hashed CSS/JS to S3
         run: |
-          aws s3 sync public "s3://${{ secrets.S3_BUCKET_NAME }}" \
+          H='[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'
+          aws s3 sync dist "s3://${{ secrets.S3_BUCKET_NAME }}" \
+            --exclude "*" \
+            --include "*.${H}.css" --include "*.${H}.js" \
+            --cache-control "public, max-age=31536000, immutable"
+
+      - name: Sync other assets to S3
+        run: |
+          H='[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'
+          aws s3 sync dist "s3://${{ secrets.S3_BUCKET_NAME }}" \
             --delete \
-            --exclude "*.html" \
+            --exclude "*.html" --exclude "*.${H}.css" --exclude "*.${H}.js" \
             --cache-control "public, max-age=86400"
 
       - name: Sync HTML to S3
         run: |
-          aws s3 sync public "s3://${{ secrets.S3_BUCKET_NAME }}" \
+          aws s3 sync dist "s3://${{ secrets.S3_BUCKET_NAME }}" \
             --delete \
             --exclude "*" \
             --include "*.html" \
