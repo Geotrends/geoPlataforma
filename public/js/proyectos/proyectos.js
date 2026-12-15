@@ -122,12 +122,42 @@
         return serviciosOf(card).indexOf(f) !== -1;
     }
 
+    /* ---------- Búsqueda por texto ---------- */
+    var query = '';
+    var searchInput = document.querySelector('.proyectos-search-bar .search-input');
+    var searchIndex = new WeakMap();
+    function normalize(t) {
+        return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+    }
+    /** Texto buscable de la card: atributos data-proyecto-* (sin imágenes), etiquetas y texto visible. */
+    function haystackOf(card) {
+        var h = searchIndex.get(card);
+        if (h !== undefined) return h;
+        var parts = [];
+        Array.prototype.forEach.call(card.attributes, function (a) {
+            if (/^data-proyecto-/.test(a.name) && !/img|sin-imagen/.test(a.name)) parts.push(a.value);
+        });
+        parts.push(labelOf(tipoOf(card)));
+        serviciosOf(card).forEach(function (sv) { parts.push(labelOf(sv)); });
+        parts.push(card.textContent);
+        h = normalize(parts.join(' '));
+        searchIndex.set(card, h);
+        return h;
+    }
+    function matchesQuery(card) {
+        if (!query) return true;
+        var h = haystackOf(card);
+        // Todas las palabras de la búsqueda deben aparecer (en cualquier orden)
+        return query.split(' ').every(function (w) { return h.indexOf(w) !== -1; });
+    }
+    var emptyDefault = emptyMsg ? emptyMsg.textContent : '';
+
     function setFiltro(f) {
         filtro = f;
         var svc = isServicio(f) ? f : '';
         var shown = 0;
         cards.forEach(function (card) {
-            var ok = matches(card, f);
+            var ok = matches(card, f) && matchesQuery(card);
             card.style.display = ok ? 'block' : 'none';
             card.classList.remove('exiting', 'animating');
             if (!ok) return;
@@ -139,7 +169,13 @@
             card.classList.add('animating');
             shown++;
         });
-        if (emptyMsg) emptyMsg.style.display = shown ? 'none' : 'flex';
+        if (emptyMsg) {
+            emptyMsg.style.display = shown ? 'none' : 'flex';
+            var raw = searchInput ? searchInput.value.trim() : '';
+            emptyMsg.textContent = (!shown && query)
+                ? (isEn ? 'No projects found for \u201c' + raw + '\u201d' : 'No encontramos proyectos para \u201c' + raw + '\u201d')
+                : emptyDefault;
+        }
         if (track) { track.style.display = shown ? 'flex' : 'none'; track.scrollLeft = 0; }
         document.querySelectorAll('.proyectos-tag').forEach(function (t) {
             var on = t.getAttribute('data-servicio') === f;
@@ -175,6 +211,28 @@
         window.history.replaceState({}, '', url);
         closeFiltersDropdown();
     });
+
+    // Búsqueda: filtra mientras se escribe (con pequeña espera) y se refleja en ?q=
+    if (searchInput) {
+        var searchTimer = null;
+        var applySearch = function () {
+            var next = normalize(searchInput.value);
+            if (next === query) return;
+            query = next;
+            setFiltro(filtro);
+            var url = new URL(window.location.href);
+            if (query) url.searchParams.set('q', searchInput.value.trim()); else url.searchParams.delete('q');
+            window.history.replaceState({}, '', url);
+        };
+        searchInput.addEventListener('input', function () {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(applySearch, 160);
+        });
+        searchInput.addEventListener('search', applySearch);
+        searchInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); clearTimeout(searchTimer); applySearch(); }
+        });
+    }
 
     var filtersToggle = document.getElementById('proyectos-filters-toggle');
     var filtersDropdown = document.getElementById('proyectos-filters-dropdown');
@@ -397,6 +455,8 @@
 
     /* ---------- Arranque: ?servicio=xxx preselecciona chip, ?proyecto=xxx abre el panel ---------- */
     var params = new URLSearchParams(window.location.search);
+    var qInicial = params.get('q');
+    if (qInicial && searchInput) { searchInput.value = qInicial; query = normalize(qInicial); }
     var inicial = params.get('servicio') || 'all';
     var chipExiste = tags.some(function (t) { return t.getAttribute('data-servicio') === inicial; });
     setFiltro(chipExiste ? inicial : 'all');
