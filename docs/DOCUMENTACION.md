@@ -506,7 +506,7 @@ var isEnglish =
   window.location.pathname.indexOf('/en/') !== -1;
 ```
 
-Y cargan textos alternativos inline (p. ej. `proyecto-detalle.js`, `nosotros.js`, `contacto.js`).
+Y cargan textos alternativos inline (p. ej. `nosotros.js`, `contacto.js`).
 
 ---
 
