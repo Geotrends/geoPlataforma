@@ -649,3 +649,19 @@ Solo `PORT` (opcional, default 3000) para `server.js`. Ya no hay SMTP ni `.env`.
 ---
 
 *Última actualización: julio 2026 — generada a partir del estado actual del repositorio `geoPlataforma`.*
+
+
+---
+
+## Build, pruebas y CI
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Servidor local sobre `public/` |
+| `npm run build` | `public/` → `dist/` (CSS en un archivo, JS minificado, nombres con hash) |
+| `npm run preview` | Sirve `dist/` en local |
+| `npm run lint` / `format:check` | ESLint / Prettier |
+| `npm test` | Pruebas Playwright sobre `dist/` (requiere Chrome instalado y `npm run build` previo) |
+| `npm run optimize:media` | Informe/conversión de PNG/JPG a WebP y aviso de MP4 grandes |
+
+CI de PR: `.github/workflows/ci.yml`. Despliegue: `.github/workflows/deploy-aws-static.yml` (build + `dist/` a S3 con caché immutable para CSS/JS con hash).
