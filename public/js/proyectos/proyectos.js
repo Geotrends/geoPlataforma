@@ -17,6 +17,7 @@
     var cards = Array.prototype.slice.call(document.querySelectorAll('.proyecto-card'));
     var tags = Array.prototype.slice.call(document.querySelectorAll('.proyectos-tags-top .proyectos-tag'));
     var emptyMsg = document.getElementById('proyectos-empty-message');
+    var statusEl = document.getElementById('proyectos-status');
     var track = document.getElementById('proyectos-carousel-track');
 
     // Animación de entrada de la página (se repite al subir/bajar)
@@ -141,8 +142,15 @@
         if (emptyMsg) emptyMsg.style.display = shown ? 'none' : 'flex';
         if (track) { track.style.display = shown ? 'flex' : 'none'; track.scrollLeft = 0; }
         document.querySelectorAll('.proyectos-tag').forEach(function (t) {
-            t.classList.toggle('active', t.getAttribute('data-servicio') === f);
+            var on = t.getAttribute('data-servicio') === f;
+            t.classList.toggle('active', on);
+            t.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
+        if (statusEl) {
+            statusEl.textContent = isEn
+                ? (shown === 1 ? '1 project shown' : shown + ' projects shown')
+                : (shown === 1 ? '1 proyecto mostrado' : shown + ' proyectos mostrados');
+        }
         if (typeof window.geoLazyVideosRefresh === 'function') {
             window.requestAnimationFrame(function () {
                 window.geoLazyVideosRefresh();
@@ -286,6 +294,27 @@
     window.addEventListener('resize', scheduleSync, { passive: true });
     window.addEventListener('scroll', scheduleSync, { passive: true });
 
+    /* ---------- Diálogos: inert cuando están cerrados, foco al abrir, trampa de foco y retorno ---------- */
+    var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
+    var panelReturnFocus = null;
+    var modalReturnFocus = null;
+    if (panel) panel.inert = true;
+    if (imagenModal) imagenModal.inert = true;
+
+    function focusablesIn(container) {
+        return Array.prototype.filter.call(container.querySelectorAll(FOCUSABLE), function (el) {
+            return el.offsetParent !== null || el === document.activeElement;
+        });
+    }
+    function trapTab(e, container) {
+        var list = focusablesIn(container);
+        if (!list.length) { e.preventDefault(); return; }
+        var first = list[0], last = list[list.length - 1];
+        if (!container.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+
     function openPanel(card) {
         var svc = isServicio(filtro) ? filtro : '';
         var data = getPanelData(card, svc);
@@ -298,31 +327,35 @@
         syncPanelLayout();
         if (page) page.classList.add('proyecto-panel-open');
         document.body.classList.add('proyecto-panel-open');
+        panelReturnFocus = document.activeElement;
+        panel.inert = false;
         panel.setAttribute('aria-hidden', 'false');
         panel.style.pointerEvents = 'auto';
         backdrop.setAttribute('aria-hidden', 'false');
         backdrop.style.pointerEvents = 'auto';
         window.requestAnimationFrame(syncPanelLayout);
+        if (closeBtn) setTimeout(function () { closeBtn.focus(); }, 60);
     }
     function closePanel() {
+        var wasOpen = panel.getAttribute('aria-hidden') === 'false';
         if (page) {
             page.classList.remove('proyecto-panel-open');
             page.style.removeProperty('--proyecto-panel-top-px');
         }
         document.body.classList.remove('proyecto-panel-open');
         panel.setAttribute('aria-hidden', 'true');
+        panel.inert = true;
         panel.style.pointerEvents = 'none';
         backdrop.setAttribute('aria-hidden', 'true');
         backdrop.style.pointerEvents = 'none';
+        if (wasOpen && panelReturnFocus && document.contains(panelReturnFocus)) panelReturnFocus.focus();
+        panelReturnFocus = null;
     }
 
     cards.forEach(function (card) {
         var link = card.querySelector('.proyecto-card-link-wrap');
         if (!link) return;
         link.addEventListener('click', function (e) { e.preventDefault(); openPanel(card); });
-        link.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); link.click(); }
-        });
     });
     if (closeBtn) closeBtn.addEventListener('click', closePanel);
     if (backdrop) backdrop.addEventListener('click', closePanel);
@@ -332,19 +365,31 @@
         if (!imagenModal || !imagenModalImg) return;
         imagenModalImg.src = src;
         imagenModalImg.alt = titulo || '';
+        modalReturnFocus = document.activeElement;
+        imagenModal.inert = false;
         imagenModal.setAttribute('aria-hidden', 'false');
         document.body.classList.add('proyecto-imagen-modal-open');
+        var mc = document.getElementById('proyecto-imagen-modal-close');
+        if (mc) setTimeout(function () { mc.focus(); }, 60);
     }
     function closeImagenModal() {
         if (!imagenModal) return;
         imagenModal.setAttribute('aria-hidden', 'true');
+        imagenModal.inert = true;
         document.body.classList.remove('proyecto-imagen-modal-open');
+        if (modalReturnFocus && document.contains(modalReturnFocus)) modalReturnFocus.focus();
+        modalReturnFocus = null;
     }
     var modalClose = document.getElementById('proyecto-imagen-modal-close');
     var modalBackdrop = document.getElementById('proyecto-imagen-modal-backdrop');
     if (modalClose) modalClose.addEventListener('click', closeImagenModal);
     if (modalBackdrop) modalBackdrop.addEventListener('click', closeImagenModal);
     document.addEventListener('keydown', function (e) {
+        if (e.key === 'Tab') {
+            if (imagenModal && imagenModal.getAttribute('aria-hidden') === 'false') trapTab(e, imagenModal);
+            else if (panel && panel.getAttribute('aria-hidden') === 'false') trapTab(e, panel);
+            return;
+        }
         if (e.key !== 'Escape') return;
         if (imagenModal && imagenModal.getAttribute('aria-hidden') === 'false') closeImagenModal();
         else closePanel();

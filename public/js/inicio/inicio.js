@@ -174,7 +174,7 @@ window.addEventListener('resize', function() {
         navItems.forEach(function(nav) {
             var isActive = nav.getAttribute('data-category') === cat;
             nav.classList.toggle('active', isActive);
-            nav.setAttribute('aria-selected', isActive);
+            nav.setAttribute('aria-pressed', String(isActive));
         });
     }
 

@@ -385,6 +385,7 @@ body.page-home .navbar.scrolled .logo-img {
 }
 
 .nav-dropdown-item-with-panel:hover .nav-services-panel,
+.nav-dropdown-item-with-panel:focus-within .nav-services-panel,
 .nav-dropdown-item-with-panel.sub-open .nav-services-panel {
     opacity: 1;
     visibility: visible;

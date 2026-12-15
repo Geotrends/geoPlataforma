@@ -39,11 +39,11 @@
             <ul class="nav-links" id="nav-links">
                 <li><a href="index.html">Inicio</a></li>
                 <li class="nav-dropdown nav-dropdown-servicios">
-                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">Servicios</button>
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false">Servicios</button>
                     <ul class="nav-dropdown-menu nav-dropdown-menu-servicios">
                         <li class="nav-dropdown-item-with-panel">
                             <a href="ciudades.html">Ciudades</a>
-                            <div class="nav-services-panel nav-panel-ciudades" aria-hidden="true">
+                            <div class="nav-services-panel nav-panel-ciudades">
                                 <span class="nav-panel-label">Servicios en Ciudades</span>
                                 <a href="ciudades.html#servicio-iot">IoT</a>
                                 <a href="ciudades.html#servicio-mapas-ruido">Mapas de ruido</a>
@@ -54,7 +54,7 @@
                         </li>
                         <li class="nav-dropdown-item-with-panel">
                             <a href="industria.html">Industria</a>
-                            <div class="nav-services-panel nav-panel-industria" aria-hidden="true">
+                            <div class="nav-services-panel nav-panel-industria">
                                 <span class="nav-panel-label">Servicios en Industria</span>
                                 <a href="industria.html#servicio-iot">IoT</a>
                                 <a href="industria.html#servicio-control-ruido">Control de ruido</a>
@@ -77,8 +77,8 @@
                 <li><a href="blog.html">Blog</a></li>
                 <li><a href="contacto.html">Contacto</a></li>
                 <li class="nav-dropdown nav-lang">
-                    <button type="button" class="nav-dropdown-toggle nav-lang-toggle" aria-expanded="false" aria-haspopup="true" aria-label="Idioma"><span class="nav-lang-flags" aria-hidden="true"><img src="../img_video/nav/flag-es.svg" alt="" width="18" height="12" decoding="async" class="nav-lang-flag-img"><img src="../img_video/nav/flag-us.svg" alt="" width="18" height="12" decoding="async" class="nav-lang-flag-img"></span><span class="nav-lang-label">Idioma</span></button>
-                    <ul class="nav-dropdown-menu nav-lang-menu" role="menu">
+                    <button type="button" class="nav-dropdown-toggle nav-lang-toggle" aria-expanded="false" aria-label="Idioma"><span class="nav-lang-flags" aria-hidden="true"><img src="../img_video/nav/flag-es.svg" alt="" width="18" height="12" decoding="async" class="nav-lang-flag-img"><img src="../img_video/nav/flag-us.svg" alt="" width="18" height="12" decoding="async" class="nav-lang-flag-img"></span><span class="nav-lang-label">Idioma</span></button>
+                    <ul class="nav-dropdown-menu nav-lang-menu">
                         <li><a href="index.html" lang="es" aria-current="page" class="nav-lang-option"><img src="../img_video/nav/flag-es.svg" alt="" width="16" height="11" decoding="async" class="nav-lang-flag-img nav-lang-flag-img--menu" aria-hidden="true"><span>Español</span></a></li>
                         <li><a href="en/index.html" lang="en" class="nav-lang-option"><img src="../img_video/nav/flag-us.svg" alt="" width="16" height="11" decoding="async" class="nav-lang-flag-img nav-lang-flag-img--menu" aria-hidden="true"><span>English</span></a></li>
                     </ul>
@@ -533,19 +533,19 @@
             <p class="faq-subtitle">Lo que más nos preguntan</p>
             <h2 class="faq-title">Preguntas Frecuentes</h2>
             <div class="faq-layout">
-                <nav class="faq-nav" role="tablist" aria-label="Categorías de preguntas">
-                    <button type="button" class="faq-nav-item active" role="tab" aria-selected="true" data-category="general">General</button>
-                    <button type="button" class="faq-nav-item" role="tab" aria-selected="false" data-category="servicios">Nuestros servicios</button>
-                    <button type="button" class="faq-nav-item" role="tab" aria-selected="false" data-category="soporte">Soporte</button>
-                    <button type="button" class="faq-nav-item" role="tab" aria-selected="false" data-category="privacidad">Privacidad</button>
-                </nav>
+                <div class="faq-nav" role="group" aria-label="Categorías de preguntas">
+                    <button type="button" class="faq-nav-item active" aria-pressed="true" data-category="general">General</button>
+                    <button type="button" class="faq-nav-item" aria-pressed="false" data-category="servicios">Nuestros servicios</button>
+                    <button type="button" class="faq-nav-item" aria-pressed="false" data-category="soporte">Soporte</button>
+                    <button type="button" class="faq-nav-item" aria-pressed="false" data-category="privacidad">Privacidad</button>
+                </div>
                 <div class="faq-accordion">
                     <div class="faq-item faq-item-open" data-category="general">
                         <button type="button" class="faq-question" aria-expanded="true" aria-controls="faq-answer-1" id="faq-question-1">
                             <span>¿Qué hace diferente a GEOTRENDS de otras consultorías ambientales?</span>
                             <span class="faq-icon" aria-hidden="true"><span class="faq-icon-minus"></span><span class="faq-icon-plus"></span></span>
                         </button>
-                        <div class="faq-answer" id="faq-answer-1" role="region" aria-labelledby="faq-question-1">
+                        <div class="faq-answer" id="faq-answer-1" aria-labelledby="faq-question-1">
                             <p>Integramos ciencia acústica, ingeniería de señales y tecnología geoespacial en una sola solución. No solo medimos o modelamos: conectamos el desempeño acústico con estrategias ESG, habilitamos decisiones basadas en evidencia mediante ecosistemas digitales y transformamos desafíos técnicos en ventajas competitivas para nuestros aliados.</p>
                         </div>
                     </div>
@@ -554,7 +554,7 @@
                             <span>¿Cómo inicio un proceso de consultoría con ustedes?</span>
                             <span class="faq-icon" aria-hidden="true"><span class="faq-icon-minus"></span><span class="faq-icon-plus"></span></span>
                         </button>
-                        <div class="faq-answer" id="faq-answer-2" role="region" aria-labelledby="faq-question-2">
+                        <div class="faq-answer" id="faq-answer-2" aria-labelledby="faq-question-2">
                             <p>Comunícate a través de nuestro formulario de contacto o vía telefónica. Analizamos tu necesidad específica y te presentamos una propuesta técnica y económica adaptada a tus objetivos. Trabajamos con metodologías ágiles que permiten ajustes durante la ejecución del proyecto.</p>
                         </div>
                     </div>
@@ -563,7 +563,7 @@
                             <span>¿En qué casos es necesario un estudio de modelación acústica?</span>
                             <span class="faq-icon" aria-hidden="true"><span class="faq-icon-minus"></span><span class="faq-icon-plus"></span></span>
                         </button>
-                        <div class="faq-answer" id="faq-answer-3" role="region" aria-labelledby="faq-question-3">
+                        <div class="faq-answer" id="faq-answer-3" aria-labelledby="faq-question-3">
                             <p>Cuando necesitas evaluar impactos antes de construir, modificar operaciones industriales, diseñar estrategias de mitigación o demostrar cumplimiento normativo. La modelación permite simular escenarios, comparar alternativas y anticipar riesgos sin intervenir físicamente el territorio, optimizando tiempo y recursos.</p>
                         </div>
                     </div>
@@ -572,7 +572,7 @@
                             <span>¿Qué ventajas ofrece el monitoreo continuo con sensores IoT frente a mediciones puntuales?</span>
                             <span class="faq-icon" aria-hidden="true"><span class="faq-icon-minus"></span><span class="faq-icon-plus"></span></span>
                         </button>
-                        <div class="faq-answer" id="faq-answer-4" role="region" aria-labelledby="faq-question-4">
+                        <div class="faq-answer" id="faq-answer-4" aria-labelledby="faq-question-4">
                             <p>Los sensores IoT capturan variaciones temporales, patrones estacionales y eventos inesperados que las mediciones tradicionales no detectan. Esto permite identificar tendencias, validar modelos predictivos, generar alertas automáticas y tomar decisiones en tiempo real, mejorando la gestión operativa y el cumplimiento normativo.</p>
                         </div>
                     </div>
@@ -581,7 +581,7 @@
                             <span>¿Qué tiempos de respuesta manejan para consultas y proyectos?</span>
                             <span class="faq-icon" aria-hidden="true"><span class="faq-icon-minus"></span><span class="faq-icon-plus"></span></span>
                         </button>
-                        <div class="faq-answer" id="faq-answer-5" role="region" aria-labelledby="faq-question-5">
+                        <div class="faq-answer" id="faq-answer-5" aria-labelledby="faq-question-5">
                             <p>Respondemos consultas iniciales en un máximo de 48 horas. Los tiempos de ejecución varían según la complejidad: estudios básicos pueden completarse en 2-4 semanas, mientras que proyectos integrales con plataformas digitales requieren 3-6 meses. Siempre definimos cronogramas claros desde la propuesta inicial.</p>
                         </div>
                     </div>
@@ -590,7 +590,7 @@
                             <span>¿Brindan acompañamiento después de entregar un proyecto?</span>
                             <span class="faq-icon" aria-hidden="true"><span class="faq-icon-minus"></span><span class="faq-icon-plus"></span></span>
                         </button>
-                        <div class="faq-answer" id="faq-answer-6" role="region" aria-labelledby="faq-question-6">
+                        <div class="faq-answer" id="faq-answer-6" aria-labelledby="faq-question-6">
                             <p>Sí. Ofrecemos mantenimiento de plataformas, actualización de modelos, calibración de sensores y soporte técnico continuo. También proporcionamos capacitación a equipos operativos y documentación técnica para garantizar la sostenibilidad de las soluciones implementadas.</p>
                         </div>
                     </div>
@@ -599,7 +599,7 @@
                             <span>¿Cómo garantizan la confidencialidad de la información de nuestros proyectos?</span>
                             <span class="faq-icon" aria-hidden="true"><span class="faq-icon-minus"></span><span class="faq-icon-plus"></span></span>
                         </button>
-                        <div class="faq-answer" id="faq-answer-7" role="region" aria-labelledby="faq-question-7">
+                        <div class="faq-answer" id="faq-answer-7" aria-labelledby="faq-question-7">
                             <p>Firmamos acuerdos de confidencialidad antes de iniciar cualquier trabajo. Los datos sensibles se procesan en entornos seguros, solo se utilizan para los fines acordados y nunca se comparten con terceros sin autorización expresa. Cumplimos con estándares de protección de datos y buenas prácticas de seguridad de la información.</p>
                         </div>
                     </div>
