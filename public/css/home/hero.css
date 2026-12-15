@@ -49,10 +49,6 @@ body.page-home .navbar.scrolled .logo-img {
     position: absolute;
     inset: 0;
     z-index: 0;
-    background-image: url('../img_video/home/image.png');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
 }
 
 /* Si el video falla, forzamos fallback visual */
