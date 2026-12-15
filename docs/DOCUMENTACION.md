@@ -169,7 +169,7 @@ geoPlataforma/
 │   │   ├── blog-detalle.html
 │   │   ├── proyectos.html          # ciudades + industria en una sola lista
 │   │   ├── proyectos-ciudades.html, proyectos-industria.html  # redirigen a proyectos.html
-│   │   ├── proyecto-detalle.html
+│   │   ├── proyecto-detalle.html   # redirige a proyectos.html (conserva la query)
 │   │   ├── trabaja-con-nosotros.html
 │   │   ├── representaciones-distribucion.html
 │   │   ├── politicas-privacidad.html
@@ -300,7 +300,7 @@ Endpoint alternativo al formulario Web3Forms. Recibe JSON:
 | `industria.html` | `/industria` | Servicios sector industria |
 | `proyectos.html` | `/proyectos` | Portafolio de proyectos (ciudades e industria, con badges y filtros) |
 | `proyectos-ciudades.html`, `proyectos-industria.html` | — | Redirigen a `proyectos.html` |
-| `proyecto-detalle.html` | `/proyecto-detalle` | Detalle dinámico vía query params |
+| `proyecto-detalle.html` | — | Redirige a `proyectos.html` (el detalle vive en el panel de esa página) |
 | `blog.html` | `/blog` | Listado de artículos |
 | `blog-detalle.html` | `/blog-detalle` | Artículo individual |
 | `trabaja-con-nosotros.html` | `/trabaja-con-nosotros` | Vacantes y carrusel |
@@ -408,9 +408,7 @@ Todos los scripts usan **IIFE** (`(function() { ... })();`) sin módulos ES6. Se
 | `contacto/contacto.js` | `contacto.html` | Envío formulario vía Web3Forms |
 | `servicios/ciudades.js` | `ciudades.html`, `industria.html` | Barra de pills, paneles por `#hash`, animaciones |
 | `servicios/industria.js` | `industria.html` | Lógica adicional específica industria |
-| `proyectos/proyectos.js` | `proyectos.html` | Badges, filtros por tipo y servicio, carrusel y panel de detalle |
-| `proyectos/proyectos-industria.js` | `proyectos-industria.html` | Filtros, visibilidad por tag, carrusel |
-| `proyectos/proyecto-detalle.js` | `proyecto-detalle.html` | Lee query params, renderiza galería y metadatos |
+| `proyectos/proyectos.js` | `proyectos.html` | Badges, filtros por tipo y servicio, búsqueda por texto, carrusel y panel de detalle |
 | `blog/blog.js` | `blog.html` | Búsqueda (placeholder) |
 | `trabaja/trabaja-carousel.js` | `trabaja-con-nosotros.html` | Carrusel de vacantes, modal móvil |
 
@@ -522,8 +520,6 @@ Y cargan textos alternativos inline (p. ej. `proyecto-detalle.js`, `nosotros.js`
 | Ciudades | `servicios/ciudades.css` | `servicios/ciudades.js` |
 | Industria | `servicios/ciudades.css` | `servicios/ciudades.js`, `servicios/industria.js` |
 | Proyectos | `proyectos/ciudades-proyectos.css` | `proyectos/proyectos.js` |
-| Proyectos industria | `proyectos/ciudades-proyectos.css` | `proyectos/proyectos-industria.js` |
-| Proyecto detalle | `proyectos/proyecto-detalle.css` | `proyectos/proyecto-detalle.js` + `proyectos/data/*.js` |
 | Blog | `pages/blog.css` | `blog/blog.js` |
 | Trabaja con nosotros | `pages/trabaja-nosotros.css` | `trabaja/trabaja-carousel.js` |
 
@@ -539,19 +535,13 @@ Todas incluyen además los **módulos compartidos** listados en la sección 8.
 - Filtro por servicio vía query `?servicio=iot`, `?servicio=control-ruido`, etc.
 - `proyectos.js` crea los badges (tipo + servicios) de cada card desde sus `data-*` y controla los chips de filtro (`?servicio=all|ciudades|industria|<servicio>`).
 
-### Detalle dinámico
+### Detalle de proyecto
 
-URL ejemplo:
+El detalle es el panel lateral de `proyectos.html`. Se abre desde una card o con `?proyecto=<slug>` (opcionalmente junto a `?servicio=`), p. ej. `/proyectos?proyecto=arclad&servicio=modelacion-ruido`. Las galerías salen de `public/html/proyectos/data/`. `proyecto-detalle.html` solo redirige a `proyectos.html` conservando la query.
 
-```
-/proyecto-detalle?seccion=industria&proyecto=refineria-cartagena&titulo=...&categoria=...&ano=2024&cliente=...
-```
+### Búsqueda
 
-`proyecto-detalle.js`:
-
-1. Lee parámetros de `window.location.search`.
-2. Rellena título, cliente, año, descripción (con textos por defecto por proyecto).
-3. Carga galería desde archivos en `public/html/proyectos/data/`.
+La barra "Buscar proyectos…" filtra las cards por texto (título, descripción, cliente, año y etiquetas), sin distinguir mayúsculas ni acentos, junto con el chip de filtro activo. Se refleja en `?q=`.
 
 ### Archivos de datos (`proyectos/data/`)
 
@@ -724,8 +714,7 @@ Abrir `public/html/index.html` vía `file://` funciona parcialmente, pero:
 1. Añadir card en `proyectos.html` (ES y EN) con `data-proyecto-categoria="ciudades|industria"` y `data-servicios`.
 2. Subir medios a `public/img_video/proyectos/`.
 3. Opcional: crear `public/html/proyectos/data/mi-proyecto-images.js`.
-4. Añadir caso en `proyecto-detalle.js` para descripción por defecto.
-5. Enlazar con query params: `proyecto-detalle.html?seccion=industria&proyecto=mi-proyecto&...`.
+4. Enlazar con `proyectos.html?proyecto=mi-proyecto` (el slug es el `data-proyecto` de la card).
 
 ### Añadir estilos a una sección del home
 
