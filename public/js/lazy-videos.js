@@ -60,6 +60,13 @@
         v.disablePictureInPicture = true;
     }
 
+    /** Los posters de vídeos fuera de pantalla viven en data-poster: se asignan al acercarse (no pesan en la carga inicial). */
+    function applyPoster(v) {
+        if (v && v.dataset && v.dataset.poster && !v.getAttribute('poster')) {
+            v.setAttribute('poster', v.dataset.poster);
+        }
+    }
+
     function tryPlay(v) {
         if (!v || motionPaused) return;
         prepareForAutoplay(v);
@@ -88,6 +95,7 @@
         if (!v) return;
         opts = opts || {};
         prepareForAutoplay(v);
+        applyPoster(v);
         if (motionPaused) {
             // Sin reproducir ni descargar más allá del poster; el botón de movimiento lo reactiva
             v.removeAttribute('autoplay');
@@ -113,6 +121,7 @@
             } catch (e) {}
             return;
         }
+        if (isNearViewport(v)) applyPoster(v);
         if (motionPaused) return;
         if (v.dataset.lazyActivated === '1') {
             // Ya activado: si está visible y pausado (p. ej. tras cambiar de pestaña), reanudar

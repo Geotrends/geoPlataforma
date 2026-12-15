@@ -23,7 +23,7 @@
 
     <script>document.documentElement.setAttribute('data-theme','dark');</script>
     <link rel="preload" href="/css/fonts/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/fonts.css">
+    <style>@font-face {font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/css/fonts/inter/inter-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face {font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/css/fonts/inter/inter-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}</style>
     <link rel="stylesheet" href="../css/index.css">
     <link rel="stylesheet" href="../css/proyectos/ciudades-proyectos.css">
     <link rel="stylesheet" href="../css/transitions.css">
@@ -172,7 +172,7 @@
                                 data-proyecto-cliente="Universidad de San Buenaventura Medellín – Área Metropolitana del Valle del Aburrá">
                                 <div class="proyecto-card-link-wrap" role="button" tabindex="0" aria-label="View AMVA-USB details">
                                     <div class="proyecto-card-img proyecto-card-img-amva">
-                                        <video class="proyecto-card-video proyecto-card-portada-iot" muted loop playsinline webkit-playsinline="true" preload="none" aria-hidden="true" poster="/img_video/proyectos/amvausb/portada-poster.webp">
+                                        <video class="proyecto-card-video proyecto-card-portada-iot" muted loop playsinline webkit-playsinline="true" preload="none" aria-hidden="true" data-poster="/img_video/proyectos/amvausb/portada-poster.webp">
                                             <source src="../img_video/proyectos/amvausb/portada.mp4" type="video/mp4">
                                         </video>
                                         <img decoding="async" loading="lazy" class="proyecto-card-img-static proyecto-card-portada-webgis" src="../img_video/ciudades/ecosistemasGIS/amva/portada.webp?v=3" alt="AMVA-USB project - WEBGIS ecosystem" aria-hidden="true" style="display: none;" width="1024" height="576">
@@ -200,12 +200,12 @@
                                 data-proyecto-cliente="Universidad de Antioquia - CORNARE">
                                 <div class="proyecto-card-link-wrap" role="button" tabindex="0" aria-label="View CORNARE – Municipality of Rionegro details">
                                     <div class="proyecto-card-img proyecto-card-img-cornare">
-                                        <video class="proyecto-card-video proyecto-card-portada-iot" muted loop playsinline webkit-playsinline="true" preload="none" aria-hidden="true" poster="/img_video/ciudades/iot/cornare/portada-poster.webp">
+                                        <video class="proyecto-card-video proyecto-card-portada-iot" muted loop playsinline webkit-playsinline="true" preload="none" aria-hidden="true" data-poster="/img_video/ciudades/iot/cornare/portada-poster.webp">
                                             <source src="../img_video/ciudades/iot/cornare/portada.mp4" type="video/mp4">
                                         </video>
                                         <img decoding="async" loading="lazy" class="proyecto-card-img-static proyecto-card-portada-mapas-ruido" src="../img_video/ciudades/mapasRuido/cornare/portada.webp" alt="CORNARE project - Noise maps" aria-hidden="true" style="display: none;" width="1094" height="791">
                                         <img decoding="async" loading="lazy" class="proyecto-card-img-static proyecto-card-portada-webgis" src="../img_video/ciudades/ecosistemasGIS/cornare/portada.webp" alt="CORNARE project - WEBGIS ecosystem" aria-hidden="true" style="display: none;" width="1920" height="939">
-                                        <video class="proyecto-card-video proyecto-card-portada-descontaminacion" muted loop playsinline webkit-playsinline="true" preload="none" aria-hidden="true" style="display: none;" poster="/img_video/ciudades/descontaminacion/cornare/portada-poster.webp">
+                                        <video class="proyecto-card-video proyecto-card-portada-descontaminacion" muted loop playsinline webkit-playsinline="true" preload="none" aria-hidden="true" style="display: none;" data-poster="/img_video/ciudades/descontaminacion/cornare/portada-poster.webp">
                                             <source src="../img_video/ciudades/descontaminacion/cornare/portada.mp4" type="video/mp4">
                                         </video>
                                     </div>
@@ -316,7 +316,7 @@
                                 data-proyecto-img-interna-fit-fotogrametria="16:9">
                                 <div class="proyecto-card-link-wrap" role="button" tabindex="0" aria-label="View ARCLAD details">
                                     <div class="proyecto-card-img">
-                                        <video class="proyecto-card-video" muted loop playsinline webkit-playsinline="true" preload="none" aria-hidden="true" poster="/img_video/industria/controlRuido/generadores/portada-poster.webp">
+                                        <video class="proyecto-card-video" muted loop playsinline webkit-playsinline="true" preload="none" aria-hidden="true" data-poster="/img_video/industria/controlRuido/generadores/portada-poster.webp">
                                             <source src="../img_video/industria/controlRuido/generadores/portada.mp4" type="video/mp4">
                                         </video>
                                     </div>
@@ -373,7 +373,7 @@
                                 >
                                 <div class="proyecto-card-link-wrap" role="button" tabindex="0" aria-label="View Cerrejón details">
                                     <div class="proyecto-card-img">
-                                        <video class="proyecto-card-video" muted loop playsinline webkit-playsinline="true" preload="none" aria-hidden="true" poster="/img_video/industria/holografia/zonaRegulacion/portada-poster.webp">
+                                        <video class="proyecto-card-video" muted loop playsinline webkit-playsinline="true" preload="none" aria-hidden="true" data-poster="/img_video/industria/holografia/zonaRegulacion/portada-poster.webp">
                                             <source src="../img_video/industria/holografia/zonaRegulacion/portada.mp4" type="video/mp4">
                                         </video>
                                     </div>
@@ -479,7 +479,7 @@
         <div class="footer-bg" aria-hidden="true">
             <div class="footer-bg-fallback"></div>
             <div class="footer-luma-wrap footer-video-hero-wrap" aria-hidden="true">
-                <video class="footer-video-hero" muted loop playsinline preload="none" aria-hidden="true" poster="/img_video/home/hero-poster.webp">
+                <video class="footer-video-hero" muted loop playsinline preload="none" aria-hidden="true" data-poster="/img_video/home/hero-poster.webp">
                     <source src="../img_video/home/hero.mp4?v=3" type="video/mp4">
                 </video>
             </div>
