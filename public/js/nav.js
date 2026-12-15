@@ -50,7 +50,9 @@
     var navLinks = document.getElementById('nav-links');
     if (!navbar || !hamburger) return;
 
-    function isMobile() { return window.innerWidth <= 1100; }
+    // Debe coincidir con el breakpoint del menú móvil en css/navbar/navbar.css (max-width: 1100px)
+    var mqMobile = window.matchMedia('(max-width: 1100px)');
+    function isMobile() { return mqMobile.matches; }
 
     // Crear overlay si no existe
     var overlay = document.querySelector('.nav-mobile-overlay');
