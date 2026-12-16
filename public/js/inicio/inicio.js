@@ -33,26 +33,37 @@ function refreshSectionsCache() {
     sectionsCache = Array.from(document.querySelectorAll('section'));
 }
 
+// Solo toca classList cuando cambia el tono: quitar y volver a poner las clases en cada
+// frame invalidaba el estilo y forzaba un recálculo al leer offsetTop justo después.
+var navbarTone = null;
+function setNavbarTone(tone) {
+    if (tone === navbarTone) return;
+    navbarTone = tone;
+    navbar.classList.toggle('section-image', tone === 'section-image');
+    navbar.classList.toggle('section-dark', tone === 'section-dark');
+}
+
+function setNavbarScrolled(value) {
+    if (navbarIsScrolled === value && navbar.classList.contains('scrolled') === value) return;
+    navbarIsScrolled = value;
+    navbar.classList.toggle('scrolled', value);
+}
+
 function updateNavbarColor() {
     if (!navbar) return;
     var scrollY = window.scrollY || window.pageYOffset;
 
-    navbar.classList.remove('section-image', 'section-dark');
-
     // En home lo mantenemos siempre estable para evitar salto visual al iniciar scroll.
     if (isHomePage) {
-        navbarIsScrolled = true;
-        navbar.classList.add('scrolled');
+        setNavbarScrolled(true);
     } else {
         // Histeresis para evitar parpadeo al cruzar el umbral.
         var shouldBeScrolled = navbarIsScrolled ? scrollY > 30 : scrollY > 70;
+        setNavbarScrolled(shouldBeScrolled);
         if (!shouldBeScrolled) {
-            navbarIsScrolled = false;
-            navbar.classList.remove('scrolled');
+            setNavbarTone(null);
             return;
         }
-        navbarIsScrolled = true;
-        navbar.classList.add('scrolled');
     }
 
     var currentSection = null;
@@ -66,7 +77,10 @@ function updateNavbarColor() {
         }
     }
 
-    if (!currentSection) return;
+    if (!currentSection) {
+        setNavbarTone(null);
+        return;
+    }
 
     var sectionClass = currentSection.className;
     if (
@@ -74,15 +88,15 @@ function updateNavbarColor() {
         sectionClass.includes('tech-section') ||
         sectionClass.includes('dashboard-section')
     ) {
-        navbar.classList.add('section-dark');
+        setNavbarTone('section-dark');
     } else if (
         sectionClass.includes('hero') ||
         sectionClass.includes('wind-section') ||
         sectionClass.includes('process-section')
     ) {
-        navbar.classList.add('section-image');
+        setNavbarTone('section-image');
     } else {
-        navbar.classList.add('section-dark');
+        setNavbarTone('section-dark');
     }
 }
 
@@ -160,7 +174,7 @@ window.addEventListener('resize', function() {
         navItems.forEach(function(nav) {
             var isActive = nav.getAttribute('data-category') === cat;
             nav.classList.toggle('active', isActive);
-            nav.setAttribute('aria-selected', isActive);
+            nav.setAttribute('aria-pressed', String(isActive));
         });
     }
 
@@ -210,6 +224,19 @@ function setupScrollAnimations() {
 }
 setupScrollAnimations();
 
+// Animaciones infinitas (lluvia de la FAQ, iconos de tecnologías): solo corren con la sección a la vista
+(function() {
+    var sections = document.querySelectorAll('.faq-section, .tech-section');
+    if (!('IntersectionObserver' in window)) {
+        sections.forEach(function(s) { s.classList.add('is-visible'); });
+        return;
+    }
+    var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) { e.target.classList.toggle('is-visible', e.isIntersecting); });
+    });
+    sections.forEach(function(s) { io.observe(s); });
+})();
+
 // Carrusel de proyectos (Home): flechas anterior/siguiente
 (function() {
     var wrap = document.querySelector('.home-projects-section .home-projects-carousel-wrap');
@@ -223,7 +250,7 @@ setupScrollAnimations();
     function go(delta) {
         if (!track) return;
         var scrollAmount = (cardWidth + gap) * delta;
-        track.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+        track.scrollBy({ left: scrollAmount, behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' });
     }
 
     if (prevBtn) prevBtn.addEventListener('click', function() { go(-1); });
@@ -304,7 +331,7 @@ setupScrollAnimations();
 
                 // Asegurar que la card expandida quede visible dentro del carrusel
                 try {
-                    card.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+                    card.scrollIntoView({ behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', inline: 'start', block: 'nearest' });
                 } catch (err) {
                     // scrollIntoView options no soportadas: fallback
                     card.scrollIntoView(true);
@@ -321,7 +348,7 @@ setupScrollAnimations();
             function scrollBy(direction, e) {
                 if (e) { e.preventDefault(); e.stopPropagation(); }
                 var step = track.offsetWidth * 0.6;
-                track.scrollBy({ left: direction * step, behavior: 'smooth' });
+                track.scrollBy({ left: direction * step, behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' });
             }
             prevBtn.addEventListener('click', function(e) { scrollBy(-1, e); });
             nextBtn.addEventListener('click', function(e) { scrollBy(1, e); });

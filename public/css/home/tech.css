@@ -136,6 +136,15 @@
 .tech-oval-wrap {
     animation: tech-icon-bounce 2.2s ease-in-out infinite;
 }
+/* Pausada fuera de pantalla: inicio.js pone .is-visible a la sección cuando entra en el viewport */
+.tech-section:not(.is-visible) .tech-oval-wrap {
+    animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+    .tech-oval-wrap {
+        animation: none;
+    }
+}
 @keyframes tech-icon-bounce {
     0%, 100% { transform: translateY(0) scale(1); }
     25% { transform: translateY(-8px) scale(1.05); }

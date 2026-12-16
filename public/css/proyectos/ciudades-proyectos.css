@@ -212,7 +212,7 @@ body:has(.proyectos-page) {
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
     z-index: 3;
 }
 
@@ -272,7 +272,7 @@ body:has(.proyectos-page) {
     -webkit-backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.25);
     border-bottom: none;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     opacity: 0;
     transform: translateY(30px) scale(0.95);
     display: flex;
@@ -333,17 +333,15 @@ body:has(.proyectos-page) {
     text-decoration: none;
     color: inherit;
     cursor: pointer;
-    outline: none;
     -webkit-tap-highlight-color: transparent;
 }
-.proyecto-card-link-wrap:focus,
-.proyecto-card-link-wrap:focus-visible,
+/* Sin anillo al hacer clic con ratón, pero sí con teclado (:focus-visible) */
+.proyecto-card-link-wrap:focus:not(:focus-visible),
 .proyecto-card-link-wrap:active {
     outline: none;
     box-shadow: none;
 }
-.proyecto-card:focus,
-.proyecto-card:focus-within,
+.proyecto-card:focus:not(:focus-visible),
 .proyecto-card:active {
     box-shadow: none;
     outline: none;
@@ -586,7 +584,7 @@ body:has(.proyectos-page) {
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 8px;
     cursor: pointer;
-    transition: all 0.22s ease;
+    transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
     text-align: left;
     margin-bottom: 0;
 }
@@ -782,7 +780,7 @@ body:has(.proyectos-page) {
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 999px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
     position: relative; /* Asegurar contexto de posicionamiento */
     z-index: 1; /* Evitar superposición */
     flex-shrink: 0; /* No permitir que se reduzcan */
@@ -814,7 +812,17 @@ body:has(.proyectos-page) {
 
 /* Barra de búsqueda */
 .proyectos-search-bar {
-    display: none; /* oculta la barra de búsqueda */
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 420px;
+    min-height: 44px;
+    padding: 0.5rem 1.25rem;
+    box-sizing: border-box;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .proyectos-search-bar:focus-within {
@@ -834,11 +842,18 @@ body:has(.proyectos-page) {
     color: #fff;
 }
 
+.search-input:focus-visible {
+    outline: none;
+    box-shadow: none;
+}
+.proyectos-search-bar:focus-within {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
 .search-input {
     flex: 1;
     background: transparent;
     border: none;
-    outline: none;
     color: #fff;
     font-size: 0.95rem;
     font-weight: 400;
@@ -1168,7 +1183,7 @@ body.proyecto-panel-open .proyectos-filters-container {
     align-items: center;
     justify-content: center;
     z-index: 1000;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, transform 0.2s ease;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
     pointer-events: auto;
 }
@@ -2714,7 +2729,7 @@ body.proyecto-imagen-modal-open .navbar {
     align-items: center;
     justify-content: center;
     z-index: 10001;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, transform 0.2s ease;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
@@ -2818,4 +2833,39 @@ body.proyecto-imagen-modal-open {
     .proyecto-panel-carousel-wrap {
         top: 6px;
     }
+}
+
+/* Badges de las cards: tipo (Ciudades / Industria) + servicios */
+.proyecto-card-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    flex-shrink: 0;
+}
+
+.proyecto-badge {
+    padding: 0.2rem 0.6rem;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    line-height: 1.3;
+    color: #fff;
+    background: #3a3a3f;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.proyecto-badge--tipo {
+    color: #fff;
+    border-color: transparent;
+}
+
+.proyecto-badge--ciudades {
+    background: #1d4ed8;
+}
+
+.proyecto-badge--industria {
+    background: #b45309;
 }

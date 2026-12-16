@@ -28,15 +28,13 @@ geoPlataforma/
 │   ├── html/           # Páginas HTML
 │   ├── js/             # JavaScript
 │   └── img_video/      # Imágenes y videos
-├── server.js           # Servidor Node.js/Express
-├── package.json        # Dependencias
-└── vercel.json         # Configuración Vercel
+├── server.js           # Servidor SOLO LOCAL (desarrollo/pruebas)
+└── package.json        # Dependencias de desarrollo
 ```
 
 ## 🔧 Tecnologías
 
-- **Node.js** - Entorno de ejecución
-- **Express** - Framework web
+- **Node.js + Express** - Solo servidor de desarrollo local
 - **HTML5/CSS3/JavaScript** - Frontend
 
 ## 📝 Notas
@@ -47,12 +45,4 @@ geoPlataforma/
 
 ## 🌐 Despliegue
 
-### Vercel
-El proyecto está configurado para Vercel. Solo necesitas hacer push a tu repositorio.
-
-### Otros Servidores
-Asegúrate de que el servidor ejecute `npm start` o `node server.js` en el puerto configurado.
-
-git add public/js/inicio/inicio.js public/js/nav.js public/js/scroll-top.js
-git commit -m "perf: smooth scroll optimizations for home/navbar/scroll-top"
-git push origin main
+Producción es estática: S3 + CloudFront, desplegada con GitHub Actions al hacer push a `main`. Ver `docs/AWS_DEPLOY.md`. `server.js` es solo para desarrollo local (`npm run dev`).

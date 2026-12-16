@@ -21,13 +21,38 @@
         }
     }, true);
 
+    // Skip link: enfoca <main> sin tocar el hash de la URL (ciudades/industria usan el hash para elegir el panel activo)
+    document.addEventListener('click', function(e) {
+        var skip = e.target.closest('.skip-link');
+        if (!skip) return;
+        var target = document.getElementById('main');
+        if (!target) return;
+        e.preventDefault();
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: 'start' });
+    });
+
+    // Escape cierra el desplegable abierto y devuelve el foco a su botón (WCAG 2.1.1 / 1.4.13)
+    document.addEventListener('keydown', function(e) {
+        if (e.key !== 'Escape') return;
+        var openDropdown = document.querySelector('.nav-dropdown.open');
+        if (!openDropdown) return;
+        var toggleBtn = openDropdown.querySelector('.nav-dropdown-toggle');
+        var focusInside = openDropdown.contains(document.activeElement);
+        openDropdown.classList.remove('open');
+        document.querySelectorAll('.nav-dropdown-toggle').forEach(function(b) { b.setAttribute('aria-expanded', 'false'); });
+        if (focusInside && toggleBtn) toggleBtn.focus();
+    });
+
     // Menú hamburguesa (móvil): abrir/cerrar y desplegables hacia abajo
     var navbar = document.getElementById('navbar');
     var hamburger = document.getElementById('nav-hamburger');
     var navLinks = document.getElementById('nav-links');
     if (!navbar || !hamburger) return;
 
-    function isMobile() { return window.innerWidth <= 1100; }
+    // Debe coincidir con el breakpoint del menú móvil en css/navbar/navbar.css (max-width: 1100px)
+    var mqMobile = window.matchMedia('(max-width: 1100px)');
+    function isMobile() { return mqMobile.matches; }
 
     // Crear overlay si no existe
     var overlay = document.querySelector('.nav-mobile-overlay');
@@ -50,6 +75,13 @@
             }, 300);
         }
     }
+
+    // Escape también cierra el menú móvil y devuelve el foco a la hamburguesa
+    document.addEventListener('keydown', function(e) {
+        if (e.key !== 'Escape' || !navbar.classList.contains('nav-mobile-open')) return;
+        closeMobileMenu();
+        hamburger.focus();
+    });
 
     hamburger.addEventListener('click', function() {
         if (!isMobile()) return;
@@ -128,7 +160,8 @@
         if (!isMobile()) return;
         var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
         if (Math.abs(scrollTop - lastScrollTop) > 50) {
-            if (navbar.classList.contains('nav-mobile-open')) {
+            // No cerrar mientras el foco está dentro del menú (usuarios de teclado / lector de pantalla)
+            if (navbar.classList.contains('nav-mobile-open') && !navbar.contains(document.activeElement)) {
                 closeMobileMenu();
             }
         }

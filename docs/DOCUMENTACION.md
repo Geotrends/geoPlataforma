@@ -41,12 +41,9 @@ El patrón arquitectónico es:
 | **Estilos** | `public/css/` | Presentación, tema oscuro, responsive |
 | **Lógica** | `public/js/` | Interactividad por página y módulos compartidos |
 | **Medios** | `public/img_video/` | Imágenes, vídeos, iconos |
-| **Servidor** | `server.js` | Rutas limpias, i18n, API de contacto, archivos estáticos |
+| **Servidor local** | `server.js` | Solo desarrollo: rutas limpias, i18n, 404, archivos estáticos |
 
-En producción puede desplegarse de dos formas:
-
-- **Con Node.js/Express** (`server.js`): rutas `/nosotros`, detección de idioma, endpoint `/api/contacto`.
-- **Como sitio estático** (S3 + CloudFront): solo la carpeta `public/`, con reglas de reescritura en CloudFront.
+Producción es un **sitio estático en S3 + CloudFront** (solo la carpeta `public/`, con una CloudFront Function para rutas limpias; ver `docs/AWS_DEPLOY.md`). `server.js` es únicamente un servidor local de desarrollo: rutas `/nosotros`, detección de idioma y 404; no tiene API.
 
 ---
 
@@ -58,8 +55,6 @@ En producción puede desplegarse de dos formas:
 |------------|---------|-----|
 | **Node.js** | — | Servidor local y despliegues con Express |
 | **Express** | ^4.18 | Servidor HTTP, rutas, estáticos, API |
-| **dotenv** | ^17.4 | Variables de entorno (`.env`) |
-| **Nodemailer** | ^8.0 | Envío SMTP del formulario (alternativa a Web3Forms) |
 
 ### Frontend
 
@@ -84,8 +79,6 @@ En producción puede desplegarse de dos formas:
 | Plataforma | Configuración |
 |------------|---------------|
 | **AWS S3 + CloudFront** | `.github/workflows/deploy-aws-static.yml`, `docs/AWS_DEPLOY.md` |
-| **Vercel** | `vercel.json` (rewrites básicos; limitado frente a Express) |
-| **Render / Railway / etc.** | `npm start` → `node server.js` |
 
 ---
 
@@ -104,13 +97,11 @@ flowchart TB
         ROUTES["Rutas limpias /nosotros, /en/..."]
         I18N["Detección idioma cookie + Accept-Language"]
         STATIC["express.static: /css, /js, /img_video, /cookies"]
-        API["POST /api/contacto → Nodemailer/SMTP"]
     end
 
     subgraph Externo["Servicios externos"]
         GA4["Google Analytics 4"]
         W3F["Web3Forms API"]
-        SMTP["SMTP (Resend, Gmail, Brevo)"]
     end
 
     Cliente --> Servidor
@@ -119,7 +110,6 @@ flowchart TB
     HTML --> MEDIA
     JS --> W3F
     JS --> GA4
-    API --> SMTP
 ```
 
 ### Flujo de una petición (modo Express)
@@ -167,9 +157,9 @@ geoPlataforma/
 │   │   ├── industria.html
 │   │   ├── blog.html
 │   │   ├── blog-detalle.html
-│   │   ├── proyectos-ciudades.html
-│   │   ├── proyectos-industria.html
-│   │   ├── proyecto-detalle.html
+│   │   ├── proyectos.html          # ciudades + industria en una sola lista
+│   │   ├── proyectos-ciudades.html, proyectos-industria.html  # redirigen a proyectos.html
+│   │   ├── proyecto-detalle.html   # redirige a proyectos.html (conserva la query)
 │   │   ├── trabaja-con-nosotros.html
 │   │   ├── representaciones-distribucion.html
 │   │   ├── politicas-privacidad.html
@@ -209,8 +199,6 @@ geoPlataforma/
 │   └── favicon.ico
 ├── server.js                    # Servidor Express
 ├── package.json
-├── vercel.json
-├── .env.example                 # Plantilla SMTP / contacto
 ├── convert_to_webp.py           # Utilidad de optimización de imágenes
 ├── remove_original_images.py
 ├── scripts/                     # Scripts Node de build/mantenimiento
@@ -264,26 +252,7 @@ Express actúa como **servidor de archivos estáticos selectivo** + **enrutador 
 | Redirección automática | Usuarios con preferencia EN van a `/en/...` (excepto crawlers) |
 | Alineación cookie ↔ URL | Si la cookie dice `es` y visitas `/en/foo`, redirige a `/foo` |
 
-### API: `POST /api/contacto`
-
-Endpoint alternativo al formulario Web3Forms. Recibe JSON:
-
-```json
-{
-  "nombre": "string",
-  "email": "string",
-  "telefono": "string (opcional)",
-  "mensaje": "string (opcional)",
-  "company": "honeypot — si tiene valor, se ignora",
-  "lang": "es | en"
-}
-```
-
-- **Rate limit:** 5 peticiones / 10 min por IP (en memoria).
-- **SMTP:** variables `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, etc. en `.env`.
-- **Destino:** `CONTACT_TO` (default `info@geotrends.co`).
-
-> En producción actual, el formulario del navegador usa **Web3Forms** (`contacto.js`), no este endpoint. El endpoint Express queda disponible para migraciones o entornos sin terceros.
+> El endpoint `POST /api/contacto` (Nodemailer/SMTP) se eliminó en la Fase 5: el formulario usa Web3Forms desde el navegador.
 
 ---
 
@@ -298,9 +267,9 @@ Endpoint alternativo al formulario Web3Forms. Recibe JSON:
 | `contacto.html` | `/contacto` | Formulario, mapa, datos de contacto |
 | `ciudades.html` | `/ciudades` | Servicios sector ciudades (paneles por hash) |
 | `industria.html` | `/industria` | Servicios sector industria |
-| `proyectos-ciudades.html` | `/proyectos-ciudades` | Portafolio proyectos ciudades |
-| `proyectos-industria.html` | `/proyectos-industria` | Portafolio proyectos industria |
-| `proyecto-detalle.html` | `/proyecto-detalle` | Detalle dinámico vía query params |
+| `proyectos.html` | `/proyectos` | Portafolio de proyectos (ciudades e industria, con badges y filtros) |
+| `proyectos-ciudades.html`, `proyectos-industria.html` | — | Redirigen a `proyectos.html` |
+| `proyecto-detalle.html` | — | Redirige a `proyectos.html` (el detalle vive en el panel de esa página) |
 | `blog.html` | `/blog` | Listado de artículos |
 | `blog-detalle.html` | `/blog-detalle` | Artículo individual |
 | `trabaja-con-nosotros.html` | `/trabaja-con-nosotros` | Vacantes y carrusel |
@@ -408,9 +377,7 @@ Todos los scripts usan **IIFE** (`(function() { ... })();`) sin módulos ES6. Se
 | `contacto/contacto.js` | `contacto.html` | Envío formulario vía Web3Forms |
 | `servicios/ciudades.js` | `ciudades.html`, `industria.html` | Barra de pills, paneles por `#hash`, animaciones |
 | `servicios/industria.js` | `industria.html` | Lógica adicional específica industria |
-| `proyectos/proyectos-ciudades.js` | `proyectos-ciudades.html` | Filtros por servicio, carrusel |
-| `proyectos/proyectos-industria.js` | `proyectos-industria.html` | Filtros, visibilidad por tag, carrusel |
-| `proyectos/proyecto-detalle.js` | `proyecto-detalle.html` | Lee query params, renderiza galería y metadatos |
+| `proyectos/proyectos.js` | `proyectos.html` | Badges, filtros por tipo y servicio, búsqueda por texto, carrusel y panel de detalle |
 | `blog/blog.js` | `blog.html` | Búsqueda (placeholder) |
 | `trabaja/trabaja-carousel.js` | `trabaja-con-nosotros.html` | Carrusel de vacantes, modal móvil |
 
@@ -508,7 +475,7 @@ var isEnglish =
   window.location.pathname.indexOf('/en/') !== -1;
 ```
 
-Y cargan textos alternativos inline (p. ej. `proyecto-detalle.js`, `nosotros.js`, `contacto.js`).
+Y cargan textos alternativos inline (p. ej. `nosotros.js`, `contacto.js`).
 
 ---
 
@@ -521,9 +488,7 @@ Y cargan textos alternativos inline (p. ej. `proyecto-detalle.js`, `nosotros.js`
 | Contacto | `pages/contacto.css` | `contacto/contacto.js` |
 | Ciudades | `servicios/ciudades.css` | `servicios/ciudades.js` |
 | Industria | `servicios/ciudades.css` | `servicios/ciudades.js`, `servicios/industria.js` |
-| Proyectos ciudades | `proyectos/ciudades-proyectos.css` | `proyectos/proyectos-ciudades.js` |
-| Proyectos industria | `proyectos/ciudades-proyectos.css` | `proyectos/proyectos-industria.js` |
-| Proyecto detalle | `proyectos/proyecto-detalle.css` | `proyectos/proyecto-detalle.js` + `proyectos/data/*.js` |
+| Proyectos | `proyectos/ciudades-proyectos.css` | `proyectos/proyectos.js` |
 | Blog | `pages/blog.css` | `blog/blog.js` |
 | Trabaja con nosotros | `pages/trabaja-nosotros.css` | `trabaja/trabaja-carousel.js` |
 
@@ -535,23 +500,17 @@ Todas incluyen además los **módulos compartidos** listados en la sección 8.
 
 ### Listados
 
-- `proyectos-ciudades.html` / `proyectos-industria.html`: cards HTML estáticas con enlaces a detalle.
+- `proyectos.html`: todas las cards (ciudades e industria) en una sola lista. `proyectos-ciudades.html` y `proyectos-industria.html` solo redirigen a ella.
 - Filtro por servicio vía query `?servicio=iot`, `?servicio=control-ruido`, etc.
-- `proyectos-industria.js` controla qué cards son visibles según el tag activo.
+- `proyectos.js` crea los badges (tipo + servicios) de cada card desde sus `data-*` y controla los chips de filtro (`?servicio=all|ciudades|industria|<servicio>`).
 
-### Detalle dinámico
+### Detalle de proyecto
 
-URL ejemplo:
+El detalle es el panel lateral de `proyectos.html`. Se abre desde una card o con `?proyecto=<slug>` (opcionalmente junto a `?servicio=`), p. ej. `/proyectos?proyecto=arclad&servicio=modelacion-ruido`. Las galerías salen de `public/html/proyectos/data/`. `proyecto-detalle.html` solo redirige a `proyectos.html` conservando la query.
 
-```
-/proyecto-detalle?seccion=industria&proyecto=refineria-cartagena&titulo=...&categoria=...&ano=2024&cliente=...
-```
+### Búsqueda
 
-`proyecto-detalle.js`:
-
-1. Lee parámetros de `window.location.search`.
-2. Rellena título, cliente, año, descripción (con textos por defecto por proyecto).
-3. Carga galería desde archivos en `public/html/proyectos/data/`.
+La barra "Buscar proyectos…" filtra las cards por texto (título, descripción, cliente, año y etiquetas), sin distinguir mayúsculas ni acentos, junto con el chip de filtro activo. Se refleja en `?q=`.
 
 ### Archivos de datos (`proyectos/data/`)
 
@@ -594,13 +553,6 @@ Archivo: `public/js/contacto/contacto.js`
 - Access key en constante `WEB3FORMS_ACCESS_KEY`.
 - Campos: `nombre`, `email`, `mensaje` (+ honeypot `botcheck`).
 - Mensajes de éxito/error en ES y EN según `<html lang>`.
-
-### Implementación alternativa: Express + SMTP
-
-- Endpoint: `POST /api/contacto` en `server.js`.
-- Configuración en `.env` (ver `.env.example`).
-- Honeypot: campo `company`.
-- No está cableado en el HTML actual; sirve como backend propio.
 
 ### Archivo legacy
 
@@ -664,87 +616,20 @@ node scripts/generate-en-pages.js
 - CloudFront Function reescribe `/nosotros` → `/html/nosotros.html`.
 - Guía completa: `docs/AWS_DEPLOY.md`.
 
-### Opción B: Node.js (Express)
+### Opción B: servidor local
 
 ```bash
 npm install
-cp .env.example .env   # configurar SMTP si se usa /api/contacto
-npm start              # http://localhost:3000
+npm run dev   # http://localhost:3000 (solo desarrollo; no se despliega)
 ```
 
-Útil para desarrollo local con rutas limpias y API de contacto.
-
-### Opción C: Vercel
-
-`vercel.json` define rewrites básicos. **Limitación:** no ejecuta la lógica de i18n ni `/api/contacto` de `server.js` sin adaptar a serverless functions.
+Útil para probar rutas limpias, redirección de idioma y la página 404.
 
 ---
-
-## 17. Desarrollo local
-
-```bash
-cd geoPlataforma
-npm install
-npm start
-```
-
-Abrir `http://localhost:3000`.
-
-### Probar idiomas
-
-- Español: `http://localhost:3000/`
-- Inglés: `http://localhost:3000/en`
-- Forzar cookie: `http://localhost:3000/prefer-en?next=/en/contacto`
-
-### Sin servidor (solo archivos)
-
-Abrir `public/html/index.html` vía `file://` funciona parcialmente, pero:
-
-- Rutas absolutas `/js/...` fallan.
-- `lang-nav.js` detecta `file:` y no reescribe enlaces.
-- Se recomienda siempre usar `npm start`.
-
----
-
-## 18. Convenciones para extender el sitio
-
-### Añadir una página nueva
-
-1. Crear `public/html/mi-pagina.html` copiando una página existente (p. ej. `contacto.html`).
-2. Ajustar meta SEO, canonical, hreflang y JSON-LD.
-3. Crear `public/css/pages/mi-pagina.css` (o subcarpeta temática).
-4. Crear `public/js/mi-seccion/mi-pagina.js` si necesita lógica.
-5. Registrar ruta en `sitemap.xml`.
-6. Añadir enlaces en navbar y footer de **todas** las páginas (o al menos ES + EN).
-7. Generar versión EN con `generate-en-pages.js` o manualmente en `public/html/en/`.
-8. Express ya sirve `/:page` automáticamente; en AWS, la CloudFront Function debe reconocer la ruta.
-
-### Añadir un proyecto al portafolio
-
-1. Añadir card en `proyectos-ciudades.html` o `proyectos-industria.html`.
-2. Subir medios a `public/img_video/proyectos/`.
-3. Opcional: crear `public/html/proyectos/data/mi-proyecto-images.js`.
-4. Añadir caso en `proyecto-detalle.js` para descripción por defecto.
-5. Enlazar con query params: `proyecto-detalle.html?seccion=industria&proyecto=mi-proyecto&...`.
-
-### Añadir estilos a una sección del home
-
-1. Crear `public/css/home/mi-seccion.css`.
-2. Importar en `public/css/index.css`.
-3. Añadir HTML en `index.html`.
-4. Si requiere JS, extender `public/js/inicio/inicio.js`.
 
 ### Variables de entorno
 
-Copiar `.env.example` → `.env` (nunca commitear `.env`):
-
-| Variable | Descripción |
-|----------|-------------|
-| `PORT` | Puerto del servidor (default 3000) |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Credenciales SMTP |
-| `SMTP_SECURE` | `true` para puerto 465 |
-| `CONTACT_TO` | Email destino del formulario |
-| `CONTACT_FROM` | Remitente del email |
+Solo `PORT` (opcional, default 3000) para `server.js`. Ya no hay SMTP ni `.env`.
 
 ---
 
@@ -764,3 +649,19 @@ Copiar `.env.example` → `.env` (nunca commitear `.env`):
 ---
 
 *Última actualización: julio 2026 — generada a partir del estado actual del repositorio `geoPlataforma`.*
+
+
+---
+
+## Build, pruebas y CI
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Servidor local sobre `public/` |
+| `npm run build` | `public/` → `dist/` (CSS en un archivo, JS minificado, nombres con hash) |
+| `npm run preview` | Sirve `dist/` en local |
+| `npm run lint` / `format:check` | ESLint / Prettier |
+| `npm test` | Pruebas Playwright sobre `dist/` (requiere Chrome instalado y `npm run build` previo) |
+| `npm run optimize:media` | Informe/conversión de PNG/JPG a WebP y aviso de MP4 grandes |
+
+CI de PR: `.github/workflows/ci.yml`. Despliegue: `.github/workflows/deploy-aws-static.yml` (build + `dist/` a S3 con caché immutable para CSS/JS con hash).

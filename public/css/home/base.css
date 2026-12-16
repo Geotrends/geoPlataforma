@@ -1,5 +1,5 @@
 /* Reset y base - Home | Tipografía: Inter en toda la página */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+/* Inter se carga con <link> en el <head> de cada página (evita la cadena index.css -> base.css -> Google Fonts) */
 
 *,
 *::before,
@@ -36,3 +36,96 @@ p {
     hyphenate-limit-lines: 2;
 }
 
+
+
+/* ---------- Accesibilidad: skip link y foco visible (auditoría H10) ---------- */
+.skip-link {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 10000;
+    padding: 0.75rem 1.25rem;
+    background: #fff;
+    color: #111;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 0 0 8px 0;
+    transform: translateY(-120%);
+    transition: transform 0.15s ease;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+    transform: translateY(0);
+}
+
+/* El <main> recibe foco programático desde el skip link; no es un control interactivo */
+main:focus {
+    outline: none;
+}
+
+/* Doble anillo (claro + oscuro): visible sobre fondos claros, oscuros y vídeo */
+:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px #111;
+}
+
+/* En elementos con foco heredado de un contenedor, evitar anillo doble en inputs ya cubiertos abajo */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 1px;
+}
+
+
+/* Botón para pausar/reproducir los vídeos decorativos (WCAG 2.2.2) */
+.motion-toggle {
+    position: fixed;
+    left: 1rem;
+    bottom: 1rem;
+    z-index: 900;
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+    background: rgba(17, 17, 17, 0.85);
+    color: #fff;
+    cursor: pointer;
+}
+
+.motion-toggle:hover {
+    background: rgba(17, 17, 17, 1);
+}
+
+/* Texto solo para lectores de pantalla */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+
+/* Preferencia de movimiento reducido: sin animaciones en bucle, transiciones ni scroll suave */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0s !important;
+        scroll-behavior: auto !important;
+    }
+}

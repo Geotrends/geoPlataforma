@@ -6,7 +6,13 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "build": "echo 'Build exitoso - sitio estático'"
+    "build": "node scripts/build.mjs",
+    "preview": "SITE_DIR=dist node server.js",
+    "lint": "eslint .",
+    "format": "prettier --write server.js scripts eslint.config.mjs playwright.config.mjs tests",
+    "format:check": "prettier --check server.js scripts eslint.config.mjs playwright.config.mjs tests",
+    "test": "playwright test",
+    "optimize:media": "node scripts/optimize-media.mjs"
   },
   "keywords": [
     "acustica",
@@ -17,8 +23,16 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "dotenv": "^17.4.2",
-    "express": "^4.18.2",
-    "nodemailer": "^8.0.7"
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@lhci/cli": "^0.17.0",
+    "@playwright/test": "^1.66.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6"
   }
 }

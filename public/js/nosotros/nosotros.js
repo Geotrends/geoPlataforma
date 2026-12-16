@@ -14,7 +14,7 @@
         proposito: {
             title: 'Propósito',
             body: '<p>En Geotrends creemos que promover entornos más limpios, saludables y seguros es fundamental en la construcción de territorios sostenibles que beneficien a todos los seres vivos. Por eso, aprovechamos la innovación y las tecnologías 4.0 para transformar el ruido, un contaminante invisible que afecta a millones, en inteligencia accionable que impulsa decisiones con impacto real. A través de nuestros ecosistemas inteligentes y tecnologías IoT, empoderamos a comunidades, ciudades e industrias para no solo medir, sino transformar sus entornos hacia un mejor futuro.</p>' +
-                '<div class="about-proposito-video-wrap"><video class="about-proposito-video" controls playsinline preload="metadata" aria-label="Video de propósito Geotrends"><source src="../img_video/sobreNosotros/proposito.mp4" type="video/mp4"></video></div>'
+                '<div class="about-proposito-video-wrap"><video class="about-proposito-video" controls playsinline preload="metadata" poster="/img_video/sobreNosotros/proposito-poster.webp" aria-label="Video de propósito Geotrends"><source src="../img_video/sobreNosotros/proposito.mp4" type="video/mp4"></video></div>'
         },
         valores: {
             title: 'Valores corporativos',
@@ -60,7 +60,7 @@
             proposito: {
                 title: 'Purpose',
                 body: '<p>At Geotrends, we believe that promoting cleaner, healthier, and safer environments is essential to building sustainable territories that benefit all living beings. That’s why we leverage innovation and Industry 4.0 technologies to transform noise—an invisible pollutant that affects millions—into actionable intelligence that drives decisions with real impact. Through our smart ecosystems and IoT technologies, we empower communities, cities, and industries not only to measure, but to transform their environments toward a better future.</p>' +
-                    '<div class="about-proposito-video-wrap"><video class="about-proposito-video" controls playsinline preload="metadata" aria-label="Geotrends purpose video"><source src="../img_video/sobreNosotros/proposito.mp4" type="video/mp4"></video></div>'
+                    '<div class="about-proposito-video-wrap"><video class="about-proposito-video" controls playsinline preload="metadata" poster="/img_video/sobreNosotros/proposito-poster.webp" aria-label="Geotrends purpose video"><source src="../img_video/sobreNosotros/proposito.mp4" type="video/mp4"></video></div>'
             },
             valores: {
                 title: 'Core values',
@@ -187,10 +187,10 @@
             showPanel(key);
             tabs.forEach(function(t) {
                 t.classList.remove('active');
-                t.setAttribute('aria-selected', 'false');
+                t.setAttribute('aria-pressed', 'false');
             });
             tab.classList.add('active');
-            tab.setAttribute('aria-selected', 'true');
+            tab.setAttribute('aria-pressed', 'true');
         });
     });
 
@@ -234,7 +234,7 @@
             var scrollPosition = index * cardWidth;
             track.scrollTo({
                 left: scrollPosition,
-                behavior: 'smooth'
+                behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth'
             });
             currentIndex = index;
             updateButtons();

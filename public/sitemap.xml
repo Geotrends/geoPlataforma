@@ -12,10 +12,8 @@
   <url><loc>https://es.geotrends.co/en/industria</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://es.geotrends.co/blog</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://es.geotrends.co/en/blog</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://es.geotrends.co/proyectos-ciudades</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://es.geotrends.co/en/proyectos-ciudades</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://es.geotrends.co/proyectos-industria</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://es.geotrends.co/en/proyectos-industria</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://es.geotrends.co/proyectos</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://es.geotrends.co/en/proyectos</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://es.geotrends.co/politicas-privacidad</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
   <url><loc>https://es.geotrends.co/en/politicas-privacidad</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
   <url><loc>https://es.geotrends.co/representaciones-distribucion</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>

@@ -65,7 +65,7 @@ html:not([data-theme="dark"]) body.page-servicios .section-content {
     background: rgba(0, 0, 0, 0.06);
     border: 1px solid rgba(0, 0, 0, 0.1);
     border-radius: 999px;
-    transition: all 0.22s ease;
+    transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
 }
 
 .section-services-top .section-service-pill:hover {
@@ -223,7 +223,7 @@ html:not([data-theme="dark"]) body.page-servicios .section-content {
     background: transparent;
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 8px;
-    transition: all 0.22s ease;
+    transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
     text-align: left;
     text-decoration: none;
     display: block;
@@ -265,7 +265,7 @@ html:not([data-theme="dark"]) body.page-servicios .section-content {
     background: transparent;
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 8px;
-    transition: all 0.22s ease;
+    transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
     text-align: left;
     text-decoration: none;
     display: block;

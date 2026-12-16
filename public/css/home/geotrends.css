@@ -103,7 +103,7 @@
     border-radius: 9999px;
     border: 2px solid var(--geo-military-green);
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, transform 0.2s ease;
     align-self: flex-start;
 }
 

@@ -47,7 +47,7 @@ function patchFile(filePath) {
   // Footer list (24 spaces before <li>) — antes que navbar para no falsear con href ya presente
   if (isEn) {
     s = s.replace(
-      /(                        <li><a href="nosotros\.html">About<\/a><\/li>)(\s*<li><a href="blog\.html">Blog<\/a><\/li>)/g,
+      /( {24}<li><a href="nosotros\.html">About<\/a><\/li>)(\s*<li><a href="blog\.html">Blog<\/a><\/li>)/g,
       (m, a, b) =>
         m.includes('trabaja-con-nosotros')
           ? m
@@ -55,7 +55,7 @@ function patchFile(filePath) {
     );
   } else {
     s = s.replace(
-      /(                        <li><a href="nosotros\.html">Nosotros<\/a><\/li>)(\s*<li><a href="blog\.html">Blog<\/a><\/li>)/g,
+      /( {24}<li><a href="nosotros\.html">Nosotros<\/a><\/li>)(\s*<li><a href="blog\.html">Blog<\/a><\/li>)/g,
       (m, a, b) =>
         m.includes('trabaja-con-nosotros')
           ? m
@@ -65,7 +65,7 @@ function patchFile(filePath) {
 
   // Navbar (16 spaces)
   s = s.replace(
-    /(                <li><a href="nosotros\.html"[^>]*>(?:Nosotros|About)<\/a><\/li>)(\s*<li><a href="blog\.html")/g,
+    /( {16}<li><a href="nosotros\.html"[^>]*>(?:Nosotros|About)<\/a><\/li>)(\s*<li><a href="blog\.html")/g,
     (m, a, b) => (m.includes('trabaja-con-nosotros') ? m : `${a}${navInsert}${b}`)
   );
 

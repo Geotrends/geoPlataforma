@@ -1178,7 +1178,7 @@ a.about-tab.about-tab--link {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .about-equipo-carousel-wrap .carousel-btn:hover {
@@ -2491,7 +2491,7 @@ a.about-tab.about-tab--link {
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
   }
@@ -2887,10 +2887,17 @@ body.page-about .footer-proyectos {
 }
 body.page-about .footer .footer-bg,
 body.page-about .footer .footer-bg-fallback,
-body.page-about .footer .footer-video-container,
 body.page-about .footer .footer-luma-wrap {
   display: none !important;
 }
 body.page-about .footer .footer-overlay {
   display: none !important;
+}
+
+
+/* Subtítulos de contenido bajo el h1 (antes <h3> sueltos, que saltaban el nivel de encabezado) */
+.about-subheading {
+    font-size: 1.17em;
+    font-weight: 700;
+    margin: 2rem 0 1rem;
 }

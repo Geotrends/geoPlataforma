@@ -1,15 +1,44 @@
-require('dotenv').config();
+/**
+ * Servidor SOLO LOCAL para desarrollo y pruebas (npm run dev).
+ * Producción es estático: S3 + CloudFront (ver docs/AWS_DEPLOY.md). Este archivo no se despliega.
+ * Emula rutas limpias, redirección de idioma y la página 404; no hay API (el formulario usa Web3Forms).
+ */
 
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
-const nodemailer = require('nodemailer');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+// SITE_DIR=dist sirve la salida del build (para probarla igual que producción)
+const SITE_DIR = path.resolve(__dirname, process.env.SITE_DIR || 'public');
 
-// Body parser para el endpoint POST /api/contacto (JSON pequeño, sin archivos)
-app.use(express.json({ limit: '20kb' }));
+const CSP_REPORT_ONLY = [
+    "default-src 'self'",
+    "script-src 'self' 'sha256-j+KSE5JJYc/uTtb0z4gr+eE4uFv607aB4DmfuPDPaE8=' https://www.googletagmanager.com",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: https://images.unsplash.com https://*.google-analytics.com https://*.googletagmanager.com https://www.google.com https://www.google.com.co",
+    "font-src 'self'",
+    "media-src 'self'",
+    "connect-src 'self' https://api.web3forms.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.googletagmanager.com https://stats.g.doubleclick.net",
+    'frame-src https://www.youtube.com https://www.google.com',
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self' https://api.web3forms.com",
+    "frame-ancestors 'self'",
+].join('; ');
+
+// No anunciar la tecnología y añadir cabeceras de seguridad básicas
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    // Misma política que docs/AWS_DEPLOY.md §7 (Report-Only): permite ver violaciones en la consola local.
+    res.setHeader('Content-Security-Policy-Report-Only', CSP_REPORT_ONLY);
+    next();
+});
 
 const COOKIE_LANG = 'site_lang';
 const DEFAULT_LANG = 'es';
@@ -17,7 +46,10 @@ const EN_LANG = 'en';
 
 function getCookieValue(req, name) {
     const header = req.headers.cookie || '';
-    const parts = header.split(';').map(p => p.trim()).filter(Boolean);
+    const parts = header
+        .split(';')
+        .map((p) => p.trim())
+        .filter(Boolean);
     for (const part of parts) {
         const [k, ...v] = part.split('=');
         if (k === name) return decodeURIComponent(v.join('='));
@@ -50,7 +82,10 @@ function parseAcceptLanguageSorted(header) {
     const raw = (header || '').trim();
     if (!raw) return [];
     const entries = raw.split(',').map((part, index) => {
-        const bits = part.trim().split(';').map((b) => b.trim());
+        const bits = part
+            .trim()
+            .split(';')
+            .map((b) => b.trim());
         const lang = (bits[0] || '').toLowerCase();
         let q = 1;
         for (let i = 1; i < bits.length; i++) {
@@ -170,7 +205,7 @@ function redirectUrlToMatchLangCookie(req, res, next) {
 }
 
 function resolvePagePath(lang, page) {
-    const htmlRoot = path.join(__dirname, 'public', 'html');
+    const htmlRoot = path.join(SITE_DIR, 'html');
     const fileName = `${page}.html`;
 
     if (lang === EN_LANG) {
@@ -188,33 +223,25 @@ function resolvePagePath(lang, page) {
 function sendHtmlPage(lang, page, res) {
     const filePath = resolvePagePath(lang, page);
     if (fs.existsSync(filePath)) return res.sendFile(filePath);
+    const notFound = resolvePagePath(lang, '404');
+    if (fs.existsSync(notFound)) return res.status(404).sendFile(notFound);
     return res.status(404).send('Página no encontrada');
 }
 
 // Servir archivos estáticos SOLO desde subcarpetas específicas
 // Esto evita que express.static intercepte las rutas HTML
-app.use('/css', express.static(path.join(__dirname, 'public', 'css')));
-app.use('/js', express.static(path.join(__dirname, 'public', 'js')));
-app.use(
-    '/img_video',
-    express.static(path.join(__dirname, 'public', 'img_video'), {
-        setHeaders(res, filePath) {
-            if (filePath.endsWith('.mp4')) {
-                res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0');
-                res.setHeader('Pragma', 'no-cache');
-                res.setHeader('Expires', '0');
-            }
-        },
-    })
-);
-app.use('/cookies', express.static(path.join(__dirname, 'public', 'cookies')));
-app.use('/proyectos/data', express.static(path.join(__dirname, 'public', 'html', 'proyectos', 'data')));
+app.use('/css', express.static(path.join(SITE_DIR, 'css')));
+app.use('/js', express.static(path.join(SITE_DIR, 'js')));
+// Imágenes y vídeos con la misma caché de 1 día que usa el despliegue en S3 (antes los .mp4 iban con no-store)
+app.use('/img_video', express.static(path.join(SITE_DIR, 'img_video'), { maxAge: '1d' }));
+app.use('/cookies', express.static(path.join(SITE_DIR, 'cookies')));
+app.use('/proyectos/data', express.static(path.join(SITE_DIR, 'html', 'proyectos', 'data')));
 
 app.use(redirectUrlToMatchLangCookie);
 
 /** Mismo ícono que theme.js (logo-geo.png); respaldo si falta el archivo principal. */
 function resolveFaviconFilePath() {
-    const dir = path.join(__dirname, 'public', 'img_video', 'home');
+    const dir = path.join(SITE_DIR, 'img_video', 'home');
     for (const name of ['logo-geo.png', 'favicon-hero.png', 'isologo-01.png']) {
         const full = path.join(dir, name);
         if (fs.existsSync(full)) return full;
@@ -228,144 +255,6 @@ app.get('/favicon.ico', (req, res) => {
     res.type('image/png');
     res.setHeader('Cache-Control', 'public, max-age=86400');
     return res.sendFile(filePath);
-});
-
-// ============================================================
-// API: Formulario de contacto -> envía email a CONTACT_TO
-// Usa Nodemailer + SMTP (recomendado: Resend). Variables en .env
-// ============================================================
-
-/** Crea (o reutiliza) el transporte SMTP a partir de variables de entorno. */
-let cachedTransporter = null;
-function getTransporter() {
-    if (cachedTransporter) return cachedTransporter;
-    const host = process.env.SMTP_HOST;
-    const port = parseInt(process.env.SMTP_PORT || '465', 10);
-    const user = process.env.SMTP_USER;
-    const pass = process.env.SMTP_PASS;
-    if (!host || !user || !pass) return null;
-    cachedTransporter = nodemailer.createTransport({
-        host,
-        port,
-        secure: String(process.env.SMTP_SECURE || 'true') === 'true',
-        auth: { user, pass },
-    });
-    return cachedTransporter;
-}
-
-/** Rate-limit en memoria por IP: 5 envíos cada 10 min. Mitiga abuso básico sin pegarle a DB. */
-const RATE_WINDOW_MS = 10 * 60 * 1000;
-const RATE_MAX = 5;
-const rateMap = new Map();
-function isRateLimited(ip) {
-    const now = Date.now();
-    const entry = rateMap.get(ip) || { count: 0, resetAt: now + RATE_WINDOW_MS };
-    if (now > entry.resetAt) {
-        entry.count = 0;
-        entry.resetAt = now + RATE_WINDOW_MS;
-    }
-    entry.count += 1;
-    rateMap.set(ip, entry);
-    return entry.count > RATE_MAX;
-}
-
-function escapeHtml(s) {
-    return String(s)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-}
-
-/** Email simple, válido en RFC práctico (no perfecto, pero suficiente para frontend de contacto). */
-function isValidEmail(value) {
-    return typeof value === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
-}
-
-app.post('/api/contacto', async (req, res) => {
-    try {
-        const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown')
-            .toString()
-            .split(',')[0]
-            .trim();
-
-        if (isRateLimited(ip)) {
-            return res.status(429).json({ ok: false, error: 'rate_limited' });
-        }
-
-        const { nombre, email, telefono, mensaje, company, lang } = req.body || {};
-
-        // Honeypot: bots suelen rellenar el campo oculto "company". Respondemos 200 fingiendo éxito.
-        if (typeof company === 'string' && company.trim() !== '') {
-            return res.status(200).json({ ok: true });
-        }
-
-        const nombreTrim = (nombre || '').toString().trim();
-        const emailTrim = (email || '').toString().trim();
-        const telefonoTrim = (telefono || '').toString().trim();
-        const mensajeTrim = (mensaje || '').toString().trim();
-
-        if (!nombreTrim || nombreTrim.length > 120) {
-            return res.status(400).json({ ok: false, error: 'invalid_nombre' });
-        }
-        if (!isValidEmail(emailTrim) || emailTrim.length > 200) {
-            return res.status(400).json({ ok: false, error: 'invalid_email' });
-        }
-        if (telefonoTrim.length > 40) {
-            return res.status(400).json({ ok: false, error: 'invalid_telefono' });
-        }
-        if (mensajeTrim.length > 5000) {
-            return res.status(400).json({ ok: false, error: 'invalid_mensaje' });
-        }
-
-        const transporter = getTransporter();
-        if (!transporter) {
-            console.error('[contacto] SMTP no configurado: revisa .env (SMTP_HOST, SMTP_USER, SMTP_PASS)');
-            return res.status(500).json({ ok: false, error: 'smtp_not_configured' });
-        }
-
-        const to = process.env.CONTACT_TO || 'info@geotrends.co';
-        const from = process.env.CONTACT_FROM || `GeoPlataforma <${process.env.SMTP_USER}>`;
-        const subject = (lang === 'en' ? 'New contact from website' : 'Nuevo contacto desde el sitio web')
-            + ` — ${nombreTrim}`;
-
-        const htmlBody = `
-            <div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;color:#313131;">
-                <h2 style="color:#39513B;margin-bottom:1rem;">${escapeHtml(lang === 'en' ? 'New contact form submission' : 'Nuevo mensaje desde el formulario de contacto')}</h2>
-                <p><strong>${escapeHtml(lang === 'en' ? 'Name' : 'Nombre')}:</strong> ${escapeHtml(nombreTrim)}</p>
-                <p><strong>Email:</strong> <a href="mailto:${escapeHtml(emailTrim)}">${escapeHtml(emailTrim)}</a></p>
-                ${telefonoTrim ? `<p><strong>${escapeHtml(lang === 'en' ? 'Phone' : 'Teléfono')}:</strong> ${escapeHtml(telefonoTrim)}</p>` : ''}
-                ${mensajeTrim ? `<p><strong>${escapeHtml(lang === 'en' ? 'Message' : 'Mensaje')}:</strong></p>
-                <div style="white-space:pre-wrap;padding:12px 16px;background:#F4F0EF;border-radius:8px;">${escapeHtml(mensajeTrim)}</div>` : ''}
-                <hr style="margin:2rem 0;border:none;border-top:1px solid #E4E4E4;">
-                <p style="font-size:0.85rem;color:#888;">IP: ${escapeHtml(ip)} — ${new Date().toISOString()}</p>
-            </div>
-        `;
-
-        const textBody = [
-            lang === 'en' ? 'New contact form submission' : 'Nuevo mensaje desde el formulario de contacto',
-            '',
-            `${lang === 'en' ? 'Name' : 'Nombre'}: ${nombreTrim}`,
-            `Email: ${emailTrim}`,
-            telefonoTrim ? `${lang === 'en' ? 'Phone' : 'Teléfono'}: ${telefonoTrim}` : null,
-            mensajeTrim ? `\n${lang === 'en' ? 'Message' : 'Mensaje'}:\n${mensajeTrim}` : null,
-        ].filter(Boolean).join('\n');
-
-        await transporter.sendMail({
-            from,
-            to,
-            replyTo: `${nombreTrim} <${emailTrim}>`,
-            subject,
-            text: textBody,
-            html: htmlBody,
-        });
-
-        return res.status(200).json({ ok: true });
-    } catch (err) {
-        console.error('[contacto] Error enviando email:', err && err.message ? err.message : err);
-        return res.status(500).json({ ok: false, error: 'send_failed' });
-    }
 });
 
 // Rutas EN primero (detección de idioma: cookie site_lang > Accept-Language; ver /prefer-es, /prefer-en)
@@ -400,11 +289,11 @@ app.get('/', (req, res) => {
 // SEO: sitemap y robots
 app.get('/sitemap.xml', (req, res) => {
     res.type('application/xml');
-    res.sendFile(path.join(__dirname, 'public', 'sitemap.xml'));
+    res.sendFile(path.join(SITE_DIR, 'sitemap.xml'));
 });
 app.get('/robots.txt', (req, res) => {
     res.type('text/plain');
-    res.sendFile(path.join(__dirname, 'public', 'robots.txt'));
+    res.sendFile(path.join(SITE_DIR, 'robots.txt'));
 });
 
 // Fijar idioma a propósito (útil si quedó cookie vieja o quieres forzar ES/EN)
@@ -453,8 +342,17 @@ app.get('/:page', (req, res) => {
     return sendHtmlPage(DEFAULT_LANG, page, res);
 });
 
+// Errores: respuesta genérica, sin stack trace ni rutas del servidor
+// Express reconoce un manejador de errores por sus 4 argumentos
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+    const status = err.status >= 400 && err.status < 600 ? err.status : 500;
+    if (status >= 500) console.error(err);
+    res.status(status).json({ ok: false, error: status === 500 ? 'Error interno' : 'Solicitud inválida' });
+});
+
 // Iniciar servidor
 app.listen(PORT, () => {
     console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`);
-    console.log(`📁 Sirviendo archivos desde: ${path.join(__dirname, 'public')}`);
+    console.log(`📁 Sirviendo archivos desde: ${path.join(SITE_DIR)}`);
 });

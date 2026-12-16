@@ -49,10 +49,6 @@ body.page-home .navbar.scrolled .logo-img {
     position: absolute;
     inset: 0;
     z-index: 0;
-    background-image: url('../img_video/home/image.png');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
 }
 
 /* Si el video falla, forzamos fallback visual */
@@ -233,7 +229,7 @@ body.page-home .navbar.scrolled .logo-img {
         0 6px 12px rgba(0, 0, 0, 0.4);
     opacity: 0;
     transform: translateY(32px);
-    animation: hero-title-enter 1s cubic-bezier(0.22, 1, 0.36, 1) 0.4s forwards;
+    animation: hero-title-enter 1s cubic-bezier(0.22, 1, 0.36, 1) 0s forwards;
 }
 
 @keyframes hero-title-enter {
@@ -288,7 +284,7 @@ body.page-home .navbar.scrolled .logo-img {
     border-radius: 9999px;
     border: 2px solid var(--geo-military-green);
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
     animation: fadeInUp 0.45s ease-out 0.28s both;
 }
