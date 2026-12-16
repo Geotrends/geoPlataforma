@@ -8,7 +8,7 @@
     gap: 1.25rem;
     padding: 2rem 1.5rem;
     text-align: center;
-    color: #fff;
+    color: var(--gt-blanco);
 }
 
 .error-page-logo img {
@@ -54,15 +54,15 @@
     padding: 0.65rem 1.4rem;
     border: 1px solid rgba(255, 255, 255, 0.45);
     border-radius: 999px;
-    color: #fff;
+    color: var(--gt-blanco);
     font-weight: 600;
     text-decoration: none;
 }
 
 .error-page-btn--primary {
-    background: #fff;
-    border-color: #fff;
-    color: #111;
+    background: var(--gt-blanco);
+    border-color: var(--gt-blanco);
+    color: var(--gt-gris-profundo);
 }
 
 .error-page-btn:hover {
@@ -70,5 +70,5 @@
 }
 
 .error-page-btn--primary:hover {
-    background: #e8e8e8;
+    background: var(--gt-blanco);
 }

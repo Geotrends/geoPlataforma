@@ -1,12 +1,12 @@
 /* Nosotros (about) - fondo con blur, layout glassmorphism (azul / morado / rojo) */
 :root {
-  --about-ink: #313131;
-  --about-muted: rgba(49, 49, 49, 0.72);
-  --about-border: #E4E4E4;
-  --about-accent: #313131;
-  --about-accent-light: #313131;
+  --about-ink: var(--gt-gris-profundo);
+  --about-muted: rgba(60, 60, 59, 0.72);
+  --about-border: var(--gt-borde);
+  --about-accent: var(--gt-gris-profundo);
+  --about-accent-light: var(--gt-gris-profundo);
   --about-glass: rgba(248, 250, 252, 0.95);
-  --about-glass-border: rgba(49, 49, 49, 0.08);
+  --about-glass-border: rgba(60, 60, 59, 0.08);
   --about-glass-dark: rgba(30, 41, 59, 0.75);
   --about-glass-dark-border: rgba(255, 255, 255, 0.1);
 }
@@ -31,11 +31,10 @@
 }
 .page-about .navbar .logo,
 .page-about .navbar.scrolled .logo {
-  color: #fff !important;
+  color: var(--gt-blanco) !important;
 }
 .page-about .navbar .logo-img,
 .page-about .navbar.scrolled .logo-img {
-  filter: brightness(0) invert(1) !important;
   height: 48px !important;
   width: auto !important;
   max-width: 240px !important;
@@ -45,13 +44,13 @@
 .page-about .navbar .nav-dropdown-toggle,
 .page-about .navbar.scrolled .nav-links a,
 .page-about .navbar.scrolled .nav-dropdown-toggle {
-  color: #fff !important;
+  color: var(--gt-blanco) !important;
   font-size: 1.1rem !important;
   font-weight: 500 !important;
 }
 .page-about .navbar .nav-dropdown-menu,
 .page-about .navbar.scrolled .nav-dropdown-menu {
-  background: #313131 !important;
+  background: var(--gt-gris-profundo) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
@@ -59,7 +58,7 @@
 }
 .page-about .navbar .nav-dropdown-menu a,
 .page-about .navbar.scrolled .nav-dropdown-menu a {
-  color: #fff !important;
+  color: var(--gt-blanco) !important;
   font-size: 0.9rem !important;
 }
 .page-about .navbar .nav-dropdown-menu a:hover,
@@ -71,7 +70,7 @@
 /* Icono de hamburguesa blanco en página Nosotros */
 body.page-about .navbar .nav-hamburger-bar,
 body.page-about .navbar.scrolled .nav-hamburger-bar {
-  background: #fff !important;
+  background: var(--gt-blanco) !important;
 }
 
 /* Navbar pill transparente: el video se ve a través (video incluye el navbar) */
@@ -267,7 +266,7 @@ html body.page-about {
     background-size: cover;
     background-position: center center;
     background-repeat: no-repeat;
-    background-color: #d3d3d3;
+    background-color: var(--gt-borde);
     z-index: 1;
     image-rendering: -webkit-optimize-contrast;
     image-rendering: crisp-edges;
@@ -303,7 +302,7 @@ html body.page-about {
   .about-equipo-carousel-mobile .about-equipo-card-name {
     font-size: 1.1rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--gt-blanco);
     margin: 0;
   }
   .about-equipo-carousel-mobile .about-equipo-card-title {
@@ -321,7 +320,7 @@ html body.page-about {
     margin-top: 0.5rem;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.25);
-    color: #fff;
+    color: var(--gt-blanco);
   }
   .about-equipo-carousel-mobile .carousel-btn {
     flex-shrink: 0;
@@ -330,7 +329,7 @@ html body.page-about {
     border-radius: 50%;
     border: 1px solid rgba(255, 255, 255, 0.35);
     background: rgba(255, 255, 255, 0.12);
-    color: #fff;
+    color: var(--gt-blanco);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -361,7 +360,7 @@ html body.page-about {
   text-align: center;
   margin: 2rem 0 0;
   text-transform: lowercase;
-  color: #fff;
+  color: var(--gt-blanco);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 .about-hero-title::first-letter {
@@ -415,7 +414,7 @@ html body.page-about {
 
 /* Tarjetas: blur y tonalidad como Proyectos (glass, capa difusa sobre el video) */
 .about-card {
-  background: rgba(15, 20, 28, 0.5);
+  background: rgba(60, 60, 59, 0.5);
   backdrop-filter: blur(40px);
   -webkit-backdrop-filter: blur(40px);
   border-radius: 20px;
@@ -429,7 +428,7 @@ html body.page-about {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #fff;
+  color: var(--gt-blanco);
   margin: 0 0 0.85rem;
   line-height: 1.2;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.6);
@@ -519,9 +518,8 @@ body.page-about main {
 .about-sidebar-clientes .about-clientes-logo-img {
   max-width: 120px;
   max-height: 56px;
-  filter: brightness(0) invert(1); /* Convertir logos a blanco */
-  -webkit-filter: brightness(0) invert(1);
   opacity: 0.9;
+  filter: brightness(0) invert(1);
 }
 
 /* Logo de Envigado en sidebar también mantiene su color original */
@@ -558,9 +556,8 @@ body.page-about main {
   max-height: 64px;
   object-fit: contain;
   display: block;
-  filter: brightness(0) invert(1); /* Convertir reconocimientos a blanco */
-  -webkit-filter: brightness(0) invert(1);
   opacity: 0.9; /* Ligeramente transparente para mejor integración */
+  filter: brightness(0) invert(1);
 }
 
 .about-recon-card {
@@ -598,65 +595,65 @@ body.page-about main {
 
 .about-recon-card-green .about-recon-card-icon {
   background: rgba(255, 255, 255, 0.15);
-  color: #F4F0EF;
+  color: var(--gt-beige);
 }
 
 .about-recon-card-green .about-recon-card-title {
-  color: #fff;
+  color: var(--gt-blanco);
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 
 .about-recon-card-green .about-recon-card-btn {
-  color: #F4F0EF;
+  color: var(--gt-beige);
   border-color: rgba(57, 81, 59, 0.6);
 }
 
 .about-recon-card-green .about-recon-card-btn:hover {
   background: rgba(57, 81, 59, 0.15);
-  border-color: #F4F0EF;
-  color: #F4F0EF;
+  border-color: var(--gt-beige);
+  color: var(--gt-beige);
 }
 
 .about-recon-card-purple .about-recon-card-btn {
-  color: #313131;
+  color: var(--gt-gris-profundo);
   border-color: rgba(57, 81, 59, 0.6);
 }
 
 .about-recon-card-purple .about-recon-card-icon {
   background: rgba(255, 255, 255, 0.15);
-  color: #313131;
+  color: var(--gt-gris-profundo);
 }
 
 .about-recon-card-purple .about-recon-card-title {
-  color: #fff;
+  color: var(--gt-blanco);
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 
 .about-recon-card-purple .about-recon-card-btn:hover {
   background: rgba(57, 81, 59, 0.15);
-  border-color: #313131;
-  color: #313131;
+  border-color: var(--gt-gris-profundo);
+  color: var(--gt-gris-profundo);
 }
 
 .about-recon-card-orange .about-recon-card-btn {
-  color: #313131;
+  color: var(--gt-gris-profundo);
   border-color: rgba(57, 81, 59, 0.6);
 }
 
 .about-recon-card-orange .about-recon-card-icon {
   background: rgba(255, 255, 255, 0.15);
-  color: #313131;
+  color: var(--gt-gris-profundo);
 }
 
 .about-recon-card-orange .about-recon-card-title {
-  color: #fff;
+  color: var(--gt-blanco);
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 
 .about-recon-card-orange .about-recon-card-btn:hover {
   background: rgba(57, 81, 59, 0.15);
-  border-color: #313131;
-  color: #313131;
+  border-color: var(--gt-gris-profundo);
+  color: var(--gt-gris-profundo);
 }
 
 .about-recon-card-title {
@@ -664,7 +661,7 @@ body.page-about main {
   font-weight: 700;
   margin: 0;
   line-height: 1.3;
-  color: #fff;
+  color: var(--gt-blanco);
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 
@@ -693,7 +690,7 @@ body.page-about main {
   font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: 0.05em;
-  color: #fff;
+  color: var(--gt-blanco);
   margin: 0 0 0.75rem;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.6);
   text-align: center;
@@ -755,9 +752,8 @@ body.page-about main {
 
 /* Logos de clientes en blanco (Reconocimientos y clientes) */
 .about-recon-clientes-seccion .about-clientes-logo-img {
-  filter: brightness(0) invert(1);
-  -webkit-filter: brightness(0) invert(1);
   opacity: 0.9;
+  filter: brightness(0) invert(1);
 }
 
 /* Logos que se ven pequeños: forzar tamaño más grande (U. Antioquia, MUSEED, CCR) */
@@ -817,7 +813,7 @@ body:has(#about-panel[data-tab-active="reconocimientos-clientes"]) .about-center
 }
 
 .about-main-card {
-  background: rgba(15, 20, 28, 0.55);
+  background: rgba(60, 60, 59, 0.55);
   backdrop-filter: blur(40px);
   -webkit-backdrop-filter: blur(40px);
   border-radius: 16px;
@@ -866,7 +862,7 @@ body:has(#about-panel[data-tab-active="reconocimientos-clientes"]) .about-center
   border-radius: 9999px;
   border: 1px solid rgba(255, 255, 255, 0.2);
   background: rgba(255, 255, 255, 0.06);
-  color: #fff;
+  color: var(--gt-blanco);
   font-size: 0.9rem;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -880,14 +876,14 @@ body:has(#about-panel[data-tab-active="reconocimientos-clientes"]) .about-center
 .about-tab:hover {
   background: rgba(255, 255, 255, 0.12);
   border-color: rgba(255, 255, 255, 0.3);
-  color: #fff;
+  color: var(--gt-blanco);
   transform: translateY(-2px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }
 .about-tab.active {
   background: rgba(255, 255, 255, 0.15);
   border-color: rgba(255, 255, 255, 0.25);
-  color: #fff;
+  color: var(--gt-blanco);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.6);
 }
@@ -923,7 +919,7 @@ a.about-tab.about-tab--link {
   line-height: 1.25;
   text-align: center;
   text-transform: lowercase;
-  color: #fff;
+  color: var(--gt-blanco);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 .about-panel-title::first-letter {
@@ -1075,12 +1071,12 @@ a.about-tab.about-tab--link {
   flex-shrink: 0;
 }
 .about-proposito-video-icon-bg {
-  fill: #ff0000;
+  fill: var(--gt-terracota);
 }
 .about-proposito-video-text {
   font-size: 1.1rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--gt-blanco);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -1137,7 +1133,7 @@ a.about-tab.about-tab--link {
 .about-equipo-trigger[aria-expanded="true"] {
   background: rgba(255, 255, 255, 0.15);
   border-color: rgba(255, 255, 255, 0.25);
-  color: #fff;
+  color: var(--gt-blanco);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }
 
@@ -1173,7 +1169,7 @@ a.about-tab.about-tab--link {
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.35);
   background: rgba(255, 255, 255, 0.12);
-  color: #1a1a1a;
+  color: var(--gt-gris-profundo);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -1241,7 +1237,7 @@ a.about-tab.about-tab--link {
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
-  background-color: #d3d3d3;
+  background-color: var(--gt-borde);
   image-rendering: -webkit-optimize-contrast;
   image-rendering: crisp-edges;
   image-rendering: auto;
@@ -1265,14 +1261,14 @@ a.about-tab.about-tab--link {
   font-weight: 700;
   line-height: 1.3;
   letter-spacing: -0.02em;
-  color: #1a1a1a;
+  color: var(--gt-gris-profundo);
 }
 
 .about-equipo-card-title {
   font-size: 0.85rem;
   font-weight: 600;
   line-height: 1.3;
-  color: var(--geo-military-green, #313131);
+  color: var(--gt-acento, var(--gt-gris-profundo));
 }
 
 .about-equipo-card-qualification {
@@ -1291,7 +1287,7 @@ a.about-tab.about-tab--link {
   margin-top: 0.4rem;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.18);
-  color: #fff;
+  color: var(--gt-blanco);
   text-decoration: none;
   transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
   flex-shrink: 0;
@@ -1300,7 +1296,7 @@ a.about-tab.about-tab--link {
 
 .about-equipo-card-linkedin:hover {
   background: rgba(0, 0, 0, 0.3);
-  color: #fff;
+  color: var(--gt-blanco);
   transform: scale(1.08);
 }
 
@@ -1393,7 +1389,7 @@ a.about-tab.about-tab--link {
   line-height: 1.25;
   text-align: center;
   text-transform: lowercase;
-  color: #fff;
+  color: var(--gt-blanco);
   margin: 2rem 0 0.75rem; /* Mismo margin que .about-panel-title */
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
@@ -1554,7 +1550,7 @@ a.about-tab.about-tab--link {
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
-  background-color: #d3d3d3;
+  background-color: var(--gt-borde);
   z-index: 1;
   image-rendering: -webkit-optimize-contrast;
   image-rendering: crisp-edges;
@@ -1577,8 +1573,8 @@ a.about-tab.about-tab--link {
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: transparent;
-  -webkit-text-stroke: 2px #fff;
-  text-stroke: 2px #fff;
+  -webkit-text-stroke: 2px var(--gt-blanco);
+  text-stroke: 2px var(--gt-blanco);
   z-index: 2;
   opacity: 0;
   animation: about-letter-appear 0.6s cubic-bezier(0.34, 1.2, 0.64, 1) forwards;
@@ -1650,14 +1646,14 @@ a.about-tab.about-tab--link {
 }
 
 /* Colores de fondo detrás de la foto (visible en bordes) */
-.about-equipo-oval--1 .about-equipo-oval-inner { background: #9ca3af; }
-.about-equipo-oval--2 .about-equipo-oval-inner { background: #fde047; }
-.about-equipo-oval--3 .about-equipo-oval-inner { background: #2dd4bf; }
-.about-equipo-oval--4 .about-equipo-oval-inner { background: #7c3aed; }
-.about-equipo-oval--5 .about-equipo-oval-inner { background: #c4b5fd; }
-.about-equipo-oval--6 .about-equipo-oval-inner { background: #86efac; }
-.about-equipo-oval--7 .about-equipo-oval-inner { background: #94a3b8; }
-.about-equipo-oval--8 .about-equipo-oval-inner { background: #facc15; }
+.about-equipo-oval--1 .about-equipo-oval-inner { background: var(--gt-grid-gray); }
+.about-equipo-oval--2 .about-equipo-oval-inner { background: var(--gt-beige); }
+.about-equipo-oval--3 .about-equipo-oval-inner { background: var(--gt-spatial-blue); }
+.about-equipo-oval--4 .about-equipo-oval-inner { background: var(--gt-verde-bosque); }
+.about-equipo-oval--5 .about-equipo-oval-inner { background: var(--gt-grid-gray); }
+.about-equipo-oval--6 .about-equipo-oval-inner { background: var(--gt-lime); }
+.about-equipo-oval--7 .about-equipo-oval-inner { background: var(--gt-tierra); }
+.about-equipo-oval--8 .about-equipo-oval-inner { background: var(--gt-terracota); }
 
 /* Info al hacer hover */
 .about-equipo-oval-info {
@@ -1667,7 +1663,7 @@ a.about-tab.about-tab--link {
   right: 0;
   padding: 1.5rem 0.5rem 0.6rem;
   background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
-  color: #fff;
+  color: var(--gt-blanco);
   opacity: 0;
   transition: opacity 0.3s ease;
   display: flex;
@@ -1710,7 +1706,7 @@ a.about-tab.about-tab--link {
   margin-top: 0.35rem;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.25);
-  color: #fff;
+  color: var(--gt-blanco);
   transition: background 0.2s ease, transform 0.2s ease;
 }
 
@@ -1864,14 +1860,14 @@ a.about-tab.about-tab--link {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: #313131;
-  color: #fff;
+  background: var(--gt-gris-profundo);
+  color: var(--gt-blanco);
 }
 .about-valores-card-innovation .about-valores-card-circle,
 .about-valores-card-rigor .about-valores-card-circle,
 .about-valores-card-territorio .about-valores-card-circle {
-  background: #313131;
-  color: #F4F0EF;
+  background: var(--gt-gris-profundo);
+  color: var(--gt-beige);
 }
 
 .about-valores-card-circle svg {
@@ -1899,7 +1895,7 @@ a.about-tab.about-tab--link {
   display: block;
   font-size: 1.2rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--gt-blanco);
   margin: 0;
   line-height: 1.3;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.6);
@@ -1927,7 +1923,7 @@ a.about-tab.about-tab--link {
 
 .about-valores-card-arrow:hover {
   background: rgba(255, 255, 255, 0.2);
-  color: #fff;
+  color: var(--gt-blanco);
 }
 
 .about-valores-card-arrow svg {
@@ -1948,7 +1944,7 @@ a.about-tab.about-tab--link {
 .about-clientes-title {
   font-size: 0.95rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--gt-blanco);
   margin: 0;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.6);
 }
@@ -2009,9 +2005,8 @@ a.about-tab.about-tab--link {
   height: auto;
   object-fit: contain;
   display: block;
-  filter: brightness(0) invert(1); /* Convertir logos a blanco */
-  -webkit-filter: brightness(0) invert(1);
   opacity: 0.9; /* Ligeramente transparente para mejor integración */
+  filter: brightness(0) invert(1);
 }
 
 /* Logo de Envigado mantiene su color original */
@@ -2036,14 +2031,14 @@ a.about-tab.about-tab--link {
   border: none;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+  color: var(--gt-blanco);
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease;
 }
 
 .about-clientes-icon-btn:hover {
   background: rgba(255, 255, 255, 0.25);
-  color: #fff;
+  color: var(--gt-blanco);
 }
 
 .about-clientes-icon-btn svg {
@@ -2087,7 +2082,7 @@ a.about-tab.about-tab--link {
   height: 48px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+  color: var(--gt-blanco);
 }
 .about-clientes-icon svg {
   width: 24px;
@@ -2095,15 +2090,15 @@ a.about-tab.about-tab--link {
 }
 .about-clientes-icon-publico {
   background: rgba(57, 81, 59, 0.4);
-  color: #F4F0EF;
+  color: var(--gt-beige);
 }
 .about-clientes-icon-privado {
   background: rgba(57, 81, 59, 0.4);
-  color: #F4F0EF;
+  color: var(--gt-beige);
 }
 .about-clientes-icon-academia {
   background: rgba(124, 58, 237, 0.4);
-  color: #313131;
+  color: var(--gt-gris-profundo);
 }
 
 .about-clientes-info {
@@ -2118,7 +2113,7 @@ a.about-tab.about-tab--link {
   display: block;
   font-size: 0.9rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--gt-blanco);
   line-height: 1.25;
 }
 
@@ -2196,7 +2191,7 @@ a.about-tab.about-tab--link {
   .about-valores-card-rigor .about-valores-card-circle,
   .about-valores-card-territorio .about-valores-card-circle {
     background: transparent;
-    color: #fff;
+    color: var(--gt-blanco);
   }
 
   .about-valores-card-circle .about-valores-card-icon-img {
@@ -2402,7 +2397,7 @@ a.about-tab.about-tab--link {
     height: 100%;
     background-size: cover;
     background-position: center;
-    background-color: #d3d3d3;
+    background-color: var(--gt-borde);
     z-index: 1;
   }
   
@@ -2438,7 +2433,7 @@ a.about-tab.about-tab--link {
     font-weight: 700;
     line-height: 1.3;
     letter-spacing: -0.02em;
-    color: #fff;
+    color: var(--gt-blanco);
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8), 0 1px 3px rgba(0, 0, 0, 0.9);
     margin: 0;
   }
@@ -2461,7 +2456,7 @@ a.about-tab.about-tab--link {
     margin-top: 0.5rem;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.25);
-    color: #fff;
+    color: var(--gt-blanco);
     text-decoration: none;
     transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
     flex-shrink: 0;
@@ -2469,7 +2464,7 @@ a.about-tab.about-tab--link {
   
   .about-equipo-carousel-mobile .about-equipo-card-body .about-equipo-card-linkedin:hover {
     background: rgba(255, 255, 255, 0.4);
-    color: #fff;
+    color: var(--gt-blanco);
     transform: scale(1.1);
   }
   
@@ -2486,7 +2481,7 @@ a.about-tab.about-tab--link {
     border-radius: 50%;
     border: 1px solid rgba(255, 255, 255, 0.35);
     background: rgba(255, 255, 255, 0.12);
-    color: #fff;
+    color: var(--gt-blanco);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -2568,7 +2563,7 @@ a.about-tab.about-tab--link {
   line-height: 1.25;
   text-align: center;
   text-transform: lowercase;
-  color: #fff;
+  color: var(--gt-blanco);
   margin: 2rem 0 0.75rem; /* Mismo margin que .about-panel-title */
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
@@ -2628,7 +2623,7 @@ a.about-tab.about-tab--link {
   background-size: 150% 150%;
   background-position: center center;
   background-repeat: no-repeat;
-  background-color: #d3d3d3;
+  background-color: var(--gt-borde);
   margin: 0 auto 1.25rem;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   border: 3px solid rgba(255, 255, 255, 0.15);
@@ -2645,7 +2640,7 @@ a.about-tab.about-tab--link {
 .about-equipo-detalle-name {
   font-size: 1.2rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--gt-blanco);
   margin: 0 0 0.5rem;
   line-height: 1.3;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.6);
@@ -2688,7 +2683,7 @@ a.about-tab.about-tab--link {
   content: '•';
   position: absolute;
   left: 0;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(246, 246, 246, 0.82);
   font-size: 1.2rem;
   line-height: 1.2;
 }
@@ -2703,7 +2698,7 @@ a.about-tab.about-tab--link {
   margin-top: 1.25rem;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+  color: var(--gt-blanco);
   text-decoration: none;
   transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
   flex-shrink: 0;
@@ -2711,7 +2706,7 @@ a.about-tab.about-tab--link {
 
 .about-equipo-detalle-linkedin:hover {
   background: rgba(255, 255, 255, 0.3);
-  color: #fff;
+  color: var(--gt-blanco);
   transform: scale(1.1);
 }
 
@@ -2883,7 +2878,7 @@ a.about-tab.about-tab--link {
 /* Footer en Nosotros: fondo gris oscuro sólido (sin video) */
 body.page-about .footer,
 body.page-about .footer-proyectos {
-  background: #1f2329 !important;
+  background: var(--gt-gris-profundo) !important;
 }
 body.page-about .footer .footer-bg,
 body.page-about .footer .footer-bg-fallback,
@@ -2900,4 +2895,218 @@ body.page-about .footer .footer-overlay {
     font-size: 1.17em;
     font-weight: 700;
     margin: 2rem 0 1rem;
+}
+
+
+/* =====================================================================
+   NOSOTROS · Homogeneidad, fluidez e impacto (brandbook)
+   Tres bandas con el mismo lenguaje (panel · equipo · detalle), títulos
+   unificados con acento Lime, tabs sticky, movimiento sutil.
+   ===================================================================== */
+html body.page-about .about-main-card {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+html body.page-about .about-card :is(h1, h2, h3, p, li, span, strong, a, button) { text-shadow: none !important; }
+
+/* Tabs: barra sticky tipo píldora, centrada */
+html body.page-about .about-tabs {
+  position: sticky;
+  top: 6.5rem;
+  z-index: 20;
+  align-self: center;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0.4rem;
+  gap: 0.25rem;
+  border-radius: 9999px;
+  background: rgba(35, 43, 35, 0.82);
+  border: 1px solid rgba(185, 211, 108, 0.22);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+html body.page-about .about-tab {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  padding: 0.6rem 1.35rem;
+  transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+html body.page-about .about-tab:hover { background: rgba(255, 255, 255, 0.1); transform: none; box-shadow: none; }
+html body.page-about .about-tab.active {
+  background: var(--gt-lime);
+  color: var(--gt-gris-profundo);
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgba(185, 211, 108, 0.35);
+}
+html body.page-about a.about-tab--link { color: var(--gt-lime); }
+html body.page-about a.about-tab--link:hover { background: rgba(185, 211, 108, 0.16); }
+
+/* Bandas: mismo contenedor para las tres secciones */
+html body.page-about .about-panel,
+html body.page-about .about-equipo-grid-wrap,
+html body.page-about .about-equipo-detalle-wrap {
+  position: relative;
+  margin: 0;
+  padding: 3rem 2rem;
+  border-radius: 28px;
+  border: 1px solid rgba(185, 211, 108, 0.16);
+  background: rgba(32, 40, 32, 0.62);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+  overflow: hidden !important;
+}
+html body.page-about .about-equipo-detalle-wrap { border-top: 1px solid rgba(185, 211, 108, 0.16); }
+/* Ondas acústicas decorativas, ancladas a una esquina distinta por banda */
+html body.page-about .about-panel::before,
+html body.page-about .about-equipo-grid-wrap::before,
+html body.page-about .about-equipo-detalle-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/img_video/brand/ondas-04.webp") center / cover no-repeat;
+  opacity: 0.09;
+  pointer-events: none;
+  animation: about-waves 26s ease-in-out infinite alternate;
+}
+html body.page-about .about-equipo-grid-wrap::before { background-position: 20% 40%; animation-duration: 32s; }
+html body.page-about .about-equipo-detalle-wrap::before { background-position: 80% 60%; animation-duration: 38s; }
+html body.page-about .about-panel > *,
+html body.page-about .about-equipo-grid-wrap > *,
+html body.page-about .about-equipo-detalle-wrap > * { position: relative; }
+@keyframes about-waves {
+  from { transform: scale(1.05) translateX(-1.5%); }
+  to   { transform: scale(1.12) translateX(1.5%); }
+}
+
+/* Títulos de sección unificados */
+html body.page-about .about-panel-title,
+html body.page-about .about-equipo-meet-title,
+html body.page-about .about-equipo-detalle-title {
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-align: center;
+  margin: 0 0 1rem;
+  color: var(--gt-blanco);
+}
+html body.page-about .about-panel-title::after,
+html body.page-about .about-equipo-meet-title::after,
+html body.page-about .about-equipo-detalle-title::after {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 4px;
+  margin: 0.9rem auto 0;
+  border-radius: 4px;
+  background: var(--gt-lime);
+}
+html body.page-about .about-equipo-meet-header,
+html body.page-about .about-equipo-detalle-header { margin-bottom: 2.25rem; }
+html body.page-about .about-equipo-meet-subtitle,
+html body.page-about .about-equipo-detalle-subtitle {
+  max-width: 44rem;
+  margin: 0 auto;
+  text-align: center;
+  font-size: 1.1rem;
+  line-height: 1.7;
+  hyphens: none;
+  color: rgba(246, 246, 246, 0.88);
+}
+
+/* Texto del panel: columna legible, párrafo inicial destacado */
+html body.page-about .about-panel-body {
+  max-width: 62rem;
+  margin: 0 auto;
+}
+html body.page-about .about-panel-body p {
+  text-align: left;
+  text-justify: auto;
+  hyphens: none;
+  -webkit-hyphens: none;
+  font-size: 1.12rem;
+  line-height: 1.8;
+}
+
+/* Detalle del equipo: 3 por fila, última fila centrada, hover con acento */
+html body.page-about .about-equipo-detalle-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+}
+html body.page-about .about-equipo-detalle-card {
+  flex: 0 1 calc((100% - 3rem) / 3);
+  min-width: 17rem;
+  min-height: 0;
+  height: auto;
+  background: rgba(246, 246, 246, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: transform 0.35s cubic-bezier(.2,.8,.2,1), border-color 0.3s ease, background 0.3s ease, box-shadow 0.35s ease;
+}
+html body.page-about .about-equipo-detalle-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(185, 211, 108, 0.6);
+  background: rgba(246, 246, 246, 0.09);
+  box-shadow: 8px 8px 0 rgba(58, 81, 59, 0.9);
+}
+html body.page-about .about-equipo-detalle-photo { border: 3px solid var(--gt-lime); transition: transform 0.4s ease; }
+html body.page-about .about-equipo-detalle-card:hover .about-equipo-detalle-photo { transform: scale(1.06) rotate(-2deg); }
+html body.page-about .about-equipo-detalle-cargo { color: var(--gt-lime); }
+html body.page-about .about-equipo-detalle-linkedin { transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease; }
+html body.page-about .about-equipo-detalle-linkedin:hover { background: var(--gt-lime); color: var(--gt-gris-profundo); transform: scale(1.1); }
+
+/* Equipo (óvalos): flotación suave, desfasada por columna */
+@media (prefers-reduced-motion: no-preference) {
+  html body.page-about .about-equipo-meet-grid--dynamic .about-equipo-col { animation: about-float 7s ease-in-out infinite; }
+  html body.page-about .about-equipo-meet-grid--dynamic .about-equipo-col--2 { animation-delay: -1.8s; animation-duration: 8s; }
+  html body.page-about .about-equipo-meet-grid--dynamic .about-equipo-col--3 { animation-delay: -3.6s; }
+  html body.page-about .about-equipo-meet-grid--dynamic .about-equipo-col--4 { animation-delay: -5.2s; animation-duration: 9s; }
+  html body.page-about .about-equipo-meet-grid--dynamic:hover .about-equipo-col { animation-play-state: paused; }
+}
+@keyframes about-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+html body.page-about .about-equipo-oval-photo { transition: transform 0.6s cubic-bezier(.2,.8,.2,1); }
+html body.page-about .about-equipo-oval:hover .about-equipo-oval-photo { transform: scale(1.06); }
+
+/* Barra de progreso de lectura (creada por nosotros.js) */
+.about-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 3px;
+  z-index: 1200;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: var(--gt-lime);
+  pointer-events: none;
+}
+
+/* Revelado al entrar en vista (stagger por --i) */
+@media (prefers-reduced-motion: no-preference) {
+  .about-reveal { opacity: 0; transform: translateY(28px) scale(0.985); transition: opacity 0.7s ease, transform 0.8s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--i, 0) * 70ms); }
+  .about-reveal.is-in { opacity: 1; transform: none; }
+}
+
+@media (max-width: 1000px) {
+  html body.page-about .about-equipo-detalle-card { flex-basis: calc((100% - 1.5rem) / 2); }
+}
+@media (max-width: 700px) {
+  html body.page-about .about-panel,
+  html body.page-about .about-equipo-grid-wrap,
+  html body.page-about .about-equipo-detalle-wrap { padding: 2rem 1.1rem; border-radius: 22px; }
+  html body.page-about .about-tabs { top: 5.5rem; border-radius: 22px; justify-content: flex-start; }
+  html body.page-about .about-equipo-detalle-card { flex-basis: 100%; min-width: 0; }
+  html body.page-about .about-panel-body p { font-size: 1.02rem; }
 }

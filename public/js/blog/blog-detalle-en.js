@@ -145,6 +145,6 @@ const articulo = articulos[articuloId];
 if (articulo) {
     document.getElementById('blog-detail-title').textContent = articulo.titulo;
     document.getElementById('blog-detail-content').innerHTML = articulo.contenido;
-    document.title = articulo.titulo + ' - GeoPlataforma';
+    document.title = articulo.titulo + ' - Geotrends';
 }
 

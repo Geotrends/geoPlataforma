@@ -7,7 +7,7 @@
     display: flex;
     align-items: center;
     padding-top: 5rem;
-    background: #313131;
+    background: var(--gt-superficie);
     margin-top: 0;
     margin-bottom: 4rem;
 }
@@ -66,7 +66,7 @@
 .geotrends-title {
     font-size: clamp(1.75rem, 3.2vw, 2.5rem);
     font-weight: 700;
-    color: #ffffff;
+    color: var(--gt-texto);
     margin-bottom: 0.5rem;
     letter-spacing: -0.02em;
     line-height: 1.25;
@@ -76,7 +76,8 @@
 .geotrends-subtitle {
     font-size: 0.7rem;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--gt-texto);
+    opacity: 0.85;
     letter-spacing: 0.12em;
     margin-bottom: 1.25rem;
 }
@@ -84,7 +85,7 @@
 .geotrends-text {
     font-size: 1.1rem;
     line-height: 1.85;
-    color: rgba(255, 255, 255, 0.9);
+    color: var(--gt-texto);
     margin-bottom: 1.25rem;
     max-width: 100%;
 }
@@ -96,12 +97,12 @@
     margin-top: 0.5rem;
     padding: 0.875rem 1.75rem;
     background: transparent;
-    color: var(--geo-military-green);
+    color: var(--gt-texto);
     font-weight: 600;
     font-size: 1rem;
     text-decoration: none;
     border-radius: 9999px;
-    border: 2px solid var(--geo-military-green);
+    border: 2px solid var(--gt-texto);
     cursor: pointer;
     transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, transform 0.2s ease;
     align-self: flex-start;
@@ -110,9 +111,9 @@
 .geotrends-cta:hover,
 .geotrends-cta:active,
 .geotrends-cta:focus {
-    background: var(--geo-military-green-hover-bg);
-    border-color: var(--geo-military-green);
-    color: var(--geo-military-green);
+    background: var(--gt-acento-hover-bg);
+    border-color: var(--gt-texto);
+    color: var(--gt-texto);
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(57, 81, 59, 0.2);
 }
@@ -184,7 +185,7 @@
     object-fit: cover;
     object-position: center;
     display: block;
-    background: #313131;
+    background: var(--gt-superficie);
 }
 
 /* Tablet: una columna, texto arriba e imagen abajo; sección se alarga para que quepa todo el contenido */
@@ -387,7 +388,7 @@
         padding-top: 6rem;
         padding-bottom: 10rem;
         margin-bottom: 8rem;
-        background: #313131;
+        background: var(--gt-superficie);
     }
 }
 
@@ -398,7 +399,7 @@
         padding-top: 6rem;
         padding-bottom: 9rem;
         margin-bottom: 7rem;
-        background: #313131;
+        background: var(--gt-superficie);
     }
 }
 
@@ -408,4 +409,144 @@
         padding-bottom: 10rem;
         margin-bottom: 6rem;
     }
+}
+
+/* ===== Más protagonismo: resaltado Lime, chips de capacidades, marco con sombra Lime y ondas de fondo ===== */
+html body .geotrends-section {
+  min-height: 0;
+  padding-top: 4rem;
+  padding-bottom: 4.5rem;
+  isolation: isolate;
+  overflow: hidden;
+}
+.geotrends-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('../../img_video/brand/ondas-02.webp') no-repeat right center / auto 120%;
+  opacity: 0.12;
+}
+.geotrends-title {
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+  line-height: 1.1;
+}
+.geotrends-mark {
+  color: var(--gt-gris-profundo);
+  background: linear-gradient(transparent 55%, var(--gt-lime) 55%);
+  padding: 0 0.15em;
+  border-radius: 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.geotrends-subtitle {
+  display: inline-block;
+  align-self: flex-start;
+  margin-bottom: 1.25rem;
+  padding: 0.3rem 0.85rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gt-gris-profundo);
+  background: var(--gt-lime);
+  border-radius: var(--gt-r-pill);
+  opacity: 1;
+}
+.geotrends-text {
+  text-align: left;
+}
+.geotrends-pills {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.geotrends-pills li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--gt-texto);
+  border: 1px solid var(--gt-grid-gray);
+  border-radius: var(--gt-r-pill);
+}
+.geotrends-pills li::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--gt-lime);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--gt-lime) 35%, transparent);
+}
+.geotrends-cta {
+  background: var(--gt-lime);
+  border-color: var(--gt-lime);
+  color: var(--gt-gris-profundo);
+}
+.geotrends-cta:hover,
+.geotrends-cta:focus-visible {
+  background: var(--gt-verde-bosque);
+  border-color: var(--gt-verde-bosque);
+  color: var(--gt-blanco);
+}
+.geotrends-image-wrapper {
+  border-radius: 24px;
+  border: 2px solid var(--gt-lime);
+  box-shadow: 14px 14px 0 var(--gt-verde-bosque), 0 24px 48px rgba(0, 0, 0, 0.25);
+}
+.geotrends-badge {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 2;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--gt-blanco);
+  background: rgba(60, 60, 59, 0.75);
+  border: 1px solid rgba(246, 246, 246, 0.35);
+  border-radius: var(--gt-r-pill);
+  backdrop-filter: blur(8px);
+}
+@media (max-width: 900px) {
+  .geotrends-image-wrapper {
+    box-shadow: 8px 8px 0 var(--gt-verde-bosque), 0 16px 32px rgba(0, 0, 0, 0.2);
+    margin-right: 8px;
+  }
+}
+html body .geotrends-mark,
+html body .geotrends-subtitle,
+html body .geotrends-cta,
+html body .geotrends-pills li,
+html body .geotrends-badge {
+  text-shadow: none !important;
+}
+html body .geotrends-mark {
+  color: var(--gt-gris-profundo) !important;
+}
+html body .geotrends-subtitle {
+  color: var(--gt-gris-profundo) !important;
+  margin-top: 0.9rem;
+}
+html body .geotrends-cta {
+  color: var(--gt-gris-profundo) !important;
+}
+html body .geotrends-cta:hover,
+html body .geotrends-cta:focus-visible {
+  color: var(--gt-blanco) !important;
+}
+html body .geotrends-title {
+  text-shadow: none !important;
+}
+/* Resaltado sólido Tech Lime con texto Gris Profundo (legible en ambos temas: 5,5:1 sobre Lime) */
+html body .geotrends-mark {
+  background: var(--gt-lime);
+  padding: 0 0.25em;
+  border-radius: 8px;
 }

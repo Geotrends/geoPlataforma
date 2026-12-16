@@ -106,7 +106,7 @@
 .process-title {
     font-size: clamp(1.75rem, 3.2vw, 2.5rem);
     font-weight: 700;
-    color: #FAFAFA;
+    color: var(--gt-blanco);
     text-align: center;
     margin-bottom: 0.5rem;
     line-height: 1.25;
@@ -240,7 +240,7 @@
 .process-box {
     width: 100%;
     padding: 1rem 0.75rem;
-    background: rgba(25, 32, 40, 0.85);
+    background: rgba(60, 60, 59, 0.85);
     border-radius: 12px;
     border: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
@@ -278,7 +278,7 @@
     width: 56px;
     height: 56px;
     border-radius: 50%;
-    background: rgba(25, 32, 40, 0.85);
+    background: rgba(60, 60, 59, 0.85);
     border: 3px solid rgba(255, 255, 255, 0.2);
     display: flex;
     align-items: center;
@@ -292,12 +292,12 @@
 }
 
 /* Iconos con colores vivos para contraste sobre fondo oscuro */
-.process-color-1 svg { color: #313131; }
-.process-color-2 svg { color: #313131; }
-.process-color-3 svg { color: #313131; }
-.process-color-4 svg { color: #313131; }
-.process-color-5 svg { color: #313131; }
-.process-color-6 svg { color: #F4F0EF; }
+.process-color-1 svg { color: var(--gt-gris-profundo); }
+.process-color-2 svg { color: var(--gt-gris-profundo); }
+.process-color-3 svg { color: var(--gt-gris-profundo); }
+.process-color-4 svg { color: var(--gt-gris-profundo); }
+.process-color-5 svg { color: var(--gt-gris-profundo); }
+.process-color-6 svg { color: var(--gt-beige); }
 
 .process-connector {
     display: none;
@@ -386,7 +386,7 @@
     border: 1px solid rgba(255, 255, 255, 0.4);
     background: rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(8px);
-    color: #fff;
+    color: var(--gt-blanco);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -433,7 +433,7 @@
     border-radius: 16px;
     overflow: hidden;
     /* Sin backdrop-filter: está encima de un vídeo y se recalculaba en cada frame */
-    background: rgba(10, 16, 24, 0.78);
+    background: rgba(60, 60, 59, 0.78);
     border: 1px solid rgba(255, 255, 255, 0.2);
     box-shadow: none;
     text-decoration: none;
@@ -447,26 +447,27 @@
 
 .home-project-card:hover {
     transform: translateY(-6px);
-    background: rgba(10, 16, 24, 0.85);
+    background: rgba(60, 60, 59, 0.85);
     border-color: rgba(255, 255, 255, 0.3);
     box-shadow: none;
 }
 
 .home-project-card-img {
     width: 100%;
-    height: 220px;
+    height: auto;
+    aspect-ratio: 16 / 10; /* mismo encuadre para todas las portadas */
     flex-shrink: 0;
     background-size: cover;
-    background-position: center top;
+    background-position: center center;
     background-repeat: no-repeat;
     background-color: transparent;
     pointer-events: none;
 }
 /* Si en proyectos la portada no amplía (contain), respetar aquí */
 .home-project-card[data-home-img-fit="contain"] .home-project-card-img {
-    background-size: contain;
+    /* Uniforme: todas las portadas se recortan igual (cover); ya no se muestran con bandas */
+    background-size: cover;
     background-position: center center;
-    background-color: rgba(0, 0, 0, 0.2);
 }
 
 .home-project-card-content {
@@ -500,13 +501,13 @@
 
 /* Modo oscuro: misma transparencia oscura que cards de servicios */
 [data-theme="dark"] .home-project-card {
-    background: rgba(10, 16, 24, 0.78);
+    background: rgba(60, 60, 59, 0.78);
     border-color: rgba(255, 255, 255, 0.12);
     box-shadow: none;
 }
 
 [data-theme="dark"] .home-project-card:hover {
-    background: rgba(10, 16, 24, 0.85);
+    background: rgba(60, 60, 59, 0.85);
     border-color: rgba(255, 255, 255, 0.18);
     box-shadow: none;
 }
@@ -535,7 +536,7 @@
         min-width: 280px;
     }
     .home-project-card-img {
-        height: 180px;
+        height: auto;
     }
 }
 
@@ -552,13 +553,13 @@
     animation: none;
     padding: 0.5rem 1rem;
     border-color: rgba(255, 255, 255, 0.9);
-    color: #fff;
+    color: var(--gt-blanco);
 }
 
 .home-projects-cta:hover {
     background: rgba(255, 255, 255, 0.12);
-    border-color: #fff;
-    color: #fff;
+    border-color: var(--gt-blanco);
+    color: var(--gt-blanco);
 }
 
 @media (max-width: 600px) {

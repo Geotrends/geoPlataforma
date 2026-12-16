@@ -437,7 +437,7 @@ function translateCommonUI(html) {
     ],
 
     // Home page remaining strings
-    ['GeoPlataforma - Ingeniería acústica y analítica geoespacial', 'GeoPlataforma - Acoustic engineering and geospatial analytics'],
+    ['Geotrends - Ingeniería acústica y analítica geoespacial', 'Geotrends - Acoustic engineering and geospatial analytics'],
     ['Acústica y análisis espacial', 'Acoustics and spatial analysis'],
     ['Portafolio De Servicios', 'Service Portfolio'],
     ['Ingeniería acústica con mediciones avanzadas y modelación predictiva.', 'Acoustic engineering with advanced measurements and predictive modeling.'],
@@ -459,7 +459,7 @@ function translateCommonUI(html) {
     // Representation page title pieces
     ['Representación Microflown', 'Microflown Representation'],
     ['Medición y Visualización Acústica', 'Acoustic Measurement &amp; Visualization'],
-    ['Representación y distribución de tecnología Microflown para medición y visualización acústica. GeoPlataforma.', 'Representation and distribution of Microflown technology for acoustic measurement and visualization. GeoPlataforma.'],
+    ['Representación y distribución de tecnología Microflown para medición y visualización acústica. Geotrends.', 'Representation and distribution of Microflown technology for acoustic measurement and visualization. Geotrends.'],
     ['Medición de Velocidad de Partículas', 'Particle Velocity Measurement'],
   ];
 
@@ -504,35 +504,35 @@ function translateMeta(html) {
   };
 
   swapTitle(
-    'Ingeniería Acústica, Mapas de Ruido, IoT, Holografía, Fotogrametría y Analítica Geoespacial | GeoPlataforma',
-    'Acoustic Engineering, Noise Maps, IoT, Acoustic Holography, Photogrammetry and Geospatial Analytics | GeoPlataforma'
+    'Ingeniería Acústica, Mapas de Ruido, IoT, Holografía, Fotogrametría y Analítica Geoespacial | Geotrends',
+    'Acoustic Engineering, Noise Maps, IoT, Acoustic Holography, Photogrammetry and Geospatial Analytics | Geotrends'
   );
   swapDescription(
-    'GeoPlataforma: ingeniería acústica y analítica geoespacial. Mapas de ruido, monitoreo IoT, modelación acústica y soluciones para ciudades e industria en Colombia.',
-    'GeoPlataforma: acoustic engineering and geospatial analytics. Noise maps, IoT monitoring, acoustic modeling, and solutions for cities and industry in Colombia.'
+    'Geotrends: ingeniería acústica y analítica geoespacial. Mapas de ruido, monitoreo IoT, modelación acústica y soluciones para ciudades e industria en Colombia.',
+    'Geotrends: acoustic engineering and geospatial analytics. Noise maps, IoT monitoring, acoustic modeling, and solutions for cities and industry in Colombia.'
   );
 
   swapTitle(
-    'Nosotros | Ingeniería Acústica, Mapas de Ruido, IoT y Analítica Geoespacial Colombia | GeoPlataforma',
-    'About Us | Acoustic Engineering, Noise Maps, IoT and Geospatial Analytics in Colombia | GeoPlataforma'
+    'Nosotros | Ingeniería Acústica, Mapas de Ruido, IoT y Analítica Geoespacial Colombia | Geotrends',
+    'About Us | Acoustic Engineering, Noise Maps, IoT and Geospatial Analytics in Colombia | Geotrends'
   );
   swapDescription(
-    'Conoce a GeoPlataforma: startup de base tecnológica en ingeniería acústica y análisis espacial. Medellín, Colombia.',
-    'Meet GeoPlataforma: a technology-based startup in acoustic engineering and spatial analysis. Medellín, Colombia.'
+    'Conoce a Geotrends: startup de base tecnológica en ingeniería acústica y análisis espacial. Medellín, Colombia.',
+    'Meet Geotrends: a technology-based startup in acoustic engineering and spatial analysis. Medellín, Colombia.'
   );
 
   swapTitle(
-    'Contacto | Consultoría Acústica, Mapas de Ruido, IoT y Analítica Geoespacial | GeoPlataforma',
-    'Contact | Acoustic Consulting, Noise Maps, IoT and Geospatial Analytics | GeoPlataforma'
+    'Contacto | Consultoría Acústica, Mapas de Ruido, IoT y Analítica Geoespacial | Geotrends',
+    'Contact | Acoustic Consulting, Noise Maps, IoT and Geospatial Analytics | Geotrends'
   );
   swapDescription(
-    'Contacta a GeoPlataforma. Consultoría en ingeniería acústica, mapas de ruido y analítica geoespacial. Medellín, Colombia.',
-    'Contact GeoPlataforma. Consulting in acoustic engineering, noise maps, and geospatial analytics. Medellín, Colombia.'
+    'Contacta a Geotrends. Consultoría en ingeniería acústica, mapas de ruido y analítica geoespacial. Medellín, Colombia.',
+    'Contact Geotrends. Consulting in acoustic engineering, noise maps, and geospatial analytics. Medellín, Colombia.'
   );
 
   swapTitle(
-    'Trabaja con nosotros | Carreras e ingeniería acústica | GeoPlataforma',
-    'Work with us | Careers and acoustic engineering | GeoPlataforma'
+    'Trabaja con nosotros | Carreras e ingeniería acústica | Geotrends',
+    'Work with us | Careers and acoustic engineering | Geotrends'
   );
   swapDescription(
     'Únete a Geotrends: acústica, IoT, analítica geoespacial y equipos multidisciplinarios en Medellín, Colombia.',
@@ -540,46 +540,46 @@ function translateMeta(html) {
   );
 
   swapTitle(
-    'Blog | Ingeniería Acústica, Mapas de Ruido, IoT y Analítica Geoespacial | GeoPlataforma',
-    'Blog | Acoustic Engineering, Noise Maps, IoT and Geospatial Analytics | GeoPlataforma'
+    'Blog | Ingeniería Acústica, Mapas de Ruido, IoT y Analítica Geoespacial | Geotrends',
+    'Blog | Acoustic Engineering, Noise Maps, IoT and Geospatial Analytics | Geotrends'
   );
   swapDescription(
-    'Blog de GeoPlataforma: ingeniería acústica, analítica geoespacial, mapas de ruido y gestión ambiental. Artículos y novedades.',
-    "GeoPlataforma's blog: acoustic engineering, geospatial analytics, noise maps, and environmental management. Articles and updates."
+    'Blog de Geotrends: ingeniería acústica, analítica geoespacial, mapas de ruido y gestión ambiental. Artículos y novedades.',
+    "Geotrends's blog: acoustic engineering, geospatial analytics, noise maps, and environmental management. Articles and updates."
   );
 
-  swapTitle('Artículo del Blog - GeoPlataforma', 'Blog Article - GeoPlataforma');
+  swapTitle('Artículo del Blog - Geotrends', 'Blog Article - Geotrends');
   swapDescription(
-    'Artículo del blog de GeoPlataforma sobre ingeniería acústica, analítica geoespacial y gestión ambiental.',
-    "GeoPlataforma blog article about acoustic engineering, geospatial analytics, and environmental management."
+    'Artículo del blog de Geotrends sobre ingeniería acústica, analítica geoespacial y gestión ambiental.',
+    "Geotrends blog article about acoustic engineering, geospatial analytics, and environmental management."
   );
 
-  swapTitle('Políticas de Privacidad - GeoPlataforma', 'Privacy Policy - GeoPlataforma');
+  swapTitle('Políticas de Privacidad - Geotrends', 'Privacy Policy - Geotrends');
   swapDescription(
-    'Políticas de privacidad y cookies de GeoPlataforma. Información sobre el tratamiento de datos y uso de cookies.',
-    'GeoPlataforma privacy policy and cookies. Information about data processing and cookie usage.'
-  );
-
-  swapTitle(
-    'Servicios Ciudades: IoT, Mapas de Ruido, WEBGIS, Descontaminación Acústica y Analítica Geoespacial | GeoPlataforma',
-    'City Services: IoT, Noise Maps, WEBGIS, Acoustic Remediation and Geospatial Analytics | GeoPlataforma'
-  );
-  swapDescription(
-    'Servicios en ciudades: IoT, mapas de ruido, ecosistemas WEBGIS, planes de descontaminación acústica y analítica geoespacial. GeoPlataforma.',
-    'City services: IoT, noise maps, WEBGIS ecosystems, acoustic remediation plans, and geospatial analytics. GeoPlataforma.'
+    'Políticas de privacidad y cookies de Geotrends. Información sobre el tratamiento de datos y uso de cookies.',
+    'Geotrends privacy policy and cookies. Information about data processing and cookie usage.'
   );
 
   swapTitle(
-    'Servicios Industria: Control de Ruido, Holografía Acústica, Modelación, Vibraciones, Ruido Subacuático, Fotogrametría y Analítica Geoespacial | GeoPlataforma',
-    'Industry Services: Noise Control, Acoustic Holography, Modeling, Vibrations, Underwater Noise, Photogrammetry and Geospatial Analytics | GeoPlataforma'
-  );
-  swapTitle(
-    'Servicios Industria: Control de Ruido, Holografía Acústica, Modelación, Vibraciones, Fotogrametría y Analítica Geoespacial | GeoPlataforma',
-    'Industry Services: Noise Control, Acoustic Holography, Modeling, Vibrations, Photogrammetry and Geospatial Analytics | GeoPlataforma'
+    'Servicios Ciudades: IoT, Mapas de Ruido, WEBGIS, Descontaminación Acústica y Analítica Geoespacial | Geotrends',
+    'City Services: IoT, Noise Maps, WEBGIS, Acoustic Remediation and Geospatial Analytics | Geotrends'
   );
   swapDescription(
-    'Servicios en industria: control de ruido, holografía acústica, modelación, medición de vibraciones, fotogrametría y analítica geoespacial. GeoPlataforma.',
-    'Industry services: noise control, acoustic holography, modeling, vibration measurement, photogrammetry, and geospatial analytics. GeoPlataforma.'
+    'Servicios en ciudades: IoT, mapas de ruido, ecosistemas WEBGIS, planes de descontaminación acústica y analítica geoespacial. Geotrends.',
+    'City services: IoT, noise maps, WEBGIS ecosystems, acoustic remediation plans, and geospatial analytics. Geotrends.'
+  );
+
+  swapTitle(
+    'Servicios Industria: Control de Ruido, Holografía Acústica, Modelación, Vibraciones, Ruido Subacuático, Fotogrametría y Analítica Geoespacial | Geotrends',
+    'Industry Services: Noise Control, Acoustic Holography, Modeling, Vibrations, Underwater Noise, Photogrammetry and Geospatial Analytics | Geotrends'
+  );
+  swapTitle(
+    'Servicios Industria: Control de Ruido, Holografía Acústica, Modelación, Vibraciones, Fotogrametría y Analítica Geoespacial | Geotrends',
+    'Industry Services: Noise Control, Acoustic Holography, Modeling, Vibrations, Photogrammetry and Geospatial Analytics | Geotrends'
+  );
+  swapDescription(
+    'Servicios en industria: control de ruido, holografía acústica, modelación, medición de vibraciones, fotogrametría y analítica geoespacial. Geotrends.',
+    'Industry services: noise control, acoustic holography, modeling, vibration measurement, photogrammetry, and geospatial analytics. Geotrends.'
   );
 
   return html;

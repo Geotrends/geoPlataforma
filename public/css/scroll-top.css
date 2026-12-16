@@ -5,7 +5,7 @@
     right: 2rem;
     width: 50px;
     height: 50px;
-    background: rgba(49, 49, 49, 0.85);
+    background: rgba(60, 60, 59, 0.85);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.1);
@@ -29,7 +29,7 @@
 }
 
 .scroll-top-btn:hover {
-    background: rgba(49, 49, 49, 0.95);
+    background: rgba(60, 60, 59, 0.95);
     transform: translateY(-3px);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
 }
@@ -41,7 +41,7 @@
 .scroll-top-btn svg {
     width: 24px;
     height: 24px;
-    stroke: #fff;
+    stroke: var(--gt-blanco);
     fill: none;
     transition: transform 0.2s ease;
 }
@@ -63,7 +63,7 @@ html:not([data-theme="dark"]) .scroll-top-btn:hover {
 }
 
 html:not([data-theme="dark"]) .scroll-top-btn svg {
-    stroke: #313131;
+    stroke: var(--gt-gris-profundo);
     fill: none;
 }
 

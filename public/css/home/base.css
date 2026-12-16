@@ -14,7 +14,7 @@ html,
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     min-height: 100vh;
-    color: #fff;
+    color: var(--gt-blanco);
     overflow-x: hidden;
     margin: 0;
     padding: 0;
@@ -45,8 +45,8 @@ p {
     left: 0;
     z-index: 10000;
     padding: 0.75rem 1.25rem;
-    background: #fff;
-    color: #111;
+    background: var(--gt-blanco);
+    color: var(--gt-gris-profundo);
     font-weight: 600;
     text-decoration: none;
     border-radius: 0 0 8px 0;
@@ -66,16 +66,16 @@ main:focus {
 
 /* Doble anillo (claro + oscuro): visible sobre fondos claros, oscuros y vídeo */
 :focus-visible {
-    outline: 2px solid #fff;
+    outline: 2px solid var(--gt-blanco);
     outline-offset: 2px;
-    box-shadow: 0 0 0 4px #111;
+    box-shadow: 0 0 0 4px var(--gt-gris-profundo);
 }
 
 /* En elementos con foco heredado de un contenedor, evitar anillo doble en inputs ya cubiertos abajo */
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-    outline: 2px solid #fff;
+    outline: 2px solid var(--gt-blanco);
     outline-offset: 1px;
 }
 
@@ -93,13 +93,13 @@ select:focus-visible {
     justify-content: center;
     border: 1px solid rgba(255, 255, 255, 0.35);
     border-radius: 50%;
-    background: rgba(17, 17, 17, 0.85);
-    color: #fff;
+    background: rgba(60, 60, 59, 0.85);
+    color: var(--gt-blanco);
     cursor: pointer;
 }
 
 .motion-toggle:hover {
-    background: rgba(17, 17, 17, 1);
+    background: rgba(60, 60, 59, 1);
 }
 
 /* Texto solo para lectores de pantalla */

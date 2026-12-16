@@ -92,7 +92,6 @@ body {
   .navbar .logo-img {
     height: 38px;
     max-width: 160px;
-    filter: brightness(0) invert(1) !important; /* Logo blanco en responsive */
   }
 }
 
@@ -101,7 +100,6 @@ body {
   .navbar .logo-img {
     height: 36px;
     max-width: 150px;
-    filter: brightness(0) invert(1) !important; /* Logo blanco en responsive */
   }
 }
 
@@ -110,7 +108,6 @@ body {
   .navbar .logo-img {
     height: 34px;
     max-width: 140px;
-    filter: brightness(0) invert(1) !important; /* Logo blanco en responsive */
   }
 }
 
@@ -148,13 +145,12 @@ body {
   .hero-title {
     font-size: 1rem;
     line-height: 1.35;
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
+    color: var(--gt-blanco) !important;
+    -webkit-text-fill-color: var(--gt-blanco) !important;
   }
 
   .hero-data-logo .hero-logo-img,
   .hero-data-logo svg {
-    filter: brightness(0) invert(1) drop-shadow(0 2px 12px rgba(0, 0, 0, 0.35));
   }
   .nav-container {
     padding: 0.5rem 0.75rem;
@@ -166,7 +162,6 @@ body {
   .navbar .logo-img {
     height: 32px;
     max-width: 130px;
-    filter: brightness(0) invert(1) !important; /* Logo blanco en responsive */
   }
 
   .navbar.nav-mobile-open .nav-links {
@@ -208,8 +203,8 @@ body {
   .hero-title {
     font-size: 0.9rem;
     line-height: 1.35;
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
+    color: var(--gt-blanco) !important;
+    -webkit-text-fill-color: var(--gt-blanco) !important;
   }
 
   .hero-data-logo {
@@ -219,7 +214,6 @@ body {
 
   .hero-data-logo .hero-logo-img,
   .hero-data-logo svg {
-    filter: brightness(0) invert(1) drop-shadow(0 2px 12px rgba(0, 0, 0, 0.35));
   }
   .nav-container {
     padding: 0.4rem 0.5rem;
@@ -233,7 +227,6 @@ body {
   .navbar .logo-img {
     height: 28px;
     max-width: 100px;
-    filter: brightness(0) invert(1) !important; /* Logo blanco en responsive */
   }
 
   .navbar.nav-mobile-open .nav-links {
@@ -285,13 +278,12 @@ body {
   .hero-title {
     font-size: clamp(1rem, 3.5vw, 1.35rem);
     line-height: 1.3;
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
+    color: var(--gt-blanco) !important;
+    -webkit-text-fill-color: var(--gt-blanco) !important;
   }
 
   .hero-data-logo .hero-logo-img,
   .hero-data-logo svg {
-    filter: brightness(0) invert(1) drop-shadow(0 2px 12px rgba(0, 0, 0, 0.35));
   }
 
   .hero-top-shade {
@@ -302,8 +294,8 @@ body {
 @media (max-height: 500px) {
   .hero-title {
     font-size: clamp(0.95rem, 3vw, 1.2rem);
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
+    color: var(--gt-blanco) !important;
+    -webkit-text-fill-color: var(--gt-blanco) !important;
   }
 
   .hero-data-logo {

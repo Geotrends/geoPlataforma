@@ -1,7 +1,7 @@
 /* Página Trabaja con nosotros: hero dos columnas + panel texto (glass navbar) + carrusel tipo cover flow */
 /*
  * .contacto-page tiene min-height: 100vh (contacto.css). Si el hero + contenido es más bajo que el viewport,
- * queda una franja del fondo #313131 del main antes del footer. En esta página solo hay hero: quitamos ese mínimo.
+ * queda una franja del fondo var(--gt-gris-profundo) del main antes del footer. En esta página solo hay hero: quitamos ese mínimo.
  */
 body.page-trabaja .contacto-page {
   min-height: unset;
@@ -151,7 +151,7 @@ body.page-trabaja .contacto-hero:has(.trabaja-carousel--vacancy-modal-open) {
 /* Mismo cristal oscuro que .navbar.scrolled .nav-container */
 .trabaja-hero-copy-panel {
   padding: 1.75rem 1.85rem 2rem;
-  background: rgba(15, 20, 25, 0.65);
+  background: rgba(60, 60, 59, 0.65);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -171,7 +171,7 @@ body.page-trabaja .contacto-hero:has(.trabaja-carousel--vacancy-modal-open) {
 .trabaja-hero-title {
   font-size: clamp(1.85rem, 3.5vw, 2.75rem);
   font-weight: 700;
-  color: #fff;
+  color: var(--gt-blanco);
   margin: 0 0 0.65rem;
   letter-spacing: -0.03em;
   line-height: 1.15;
@@ -183,7 +183,7 @@ body.page-trabaja .contacto-hero:has(.trabaja-carousel--vacancy-modal-open) {
   width: 56px;
   height: 4px;
   margin: 0 0 1.35rem;
-  background: #fff;
+  background: var(--gt-blanco);
   border-radius: 2px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
@@ -212,23 +212,23 @@ html:not([data-theme="dark"]) body.page-trabaja .trabaja-hero-copy-panel {
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-hero-title {
-  color: #1a1a1a;
+  color: var(--gt-gris-profundo);
   text-shadow: none;
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-hero-intro {
-  color: rgba(30, 30, 30, 0.88);
+  color: rgba(60, 60, 59, 0.88);
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-hero-underline {
-  background: var(--geo-military-green, #5c6b4a);
+  background: var(--gt-acento, var(--gt-verde-bosque));
   box-shadow: none;
 }
 
 /* Tarjeta Proceso: mismo ancho y cristal que el panel superior */
 .trabaja-hero-process-panel {
   padding: 1.35rem 1.85rem 1.55rem;
-  background: rgba(15, 20, 25, 0.65);
+  background: rgba(60, 60, 59, 0.65);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -248,7 +248,7 @@ html:not([data-theme="dark"]) body.page-trabaja .trabaja-hero-underline {
 .trabaja-hero-process-title {
   font-size: clamp(1.15rem, 2vw, 1.4rem);
   font-weight: 700;
-  color: #fff;
+  color: var(--gt-blanco);
   margin: 0 0 0.7rem;
   letter-spacing: -0.02em;
   line-height: 1.2;
@@ -271,11 +271,11 @@ html:not([data-theme="dark"]) body.page-trabaja .trabaja-hero-process-panel {
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-hero-process-title {
-  color: #1a1a1a;
+  color: var(--gt-gris-profundo);
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-hero-process-text {
-  color: rgba(30, 30, 30, 0.88);
+  color: rgba(60, 60, 59, 0.88);
 }
 
 .trabaja-hero-process-panel .contacto-email-link {
@@ -285,15 +285,15 @@ html:not([data-theme="dark"]) body.page-trabaja .trabaja-hero-process-text {
 }
 
 .trabaja-hero-process-panel .contacto-email-link:hover {
-  color: #fff;
+  color: var(--gt-blanco);
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-hero-process-panel .contacto-email-link {
-  color: var(--geo-military-green, #5c6b4a);
+  color: var(--gt-acento, var(--gt-verde-bosque));
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-hero-process-panel .contacto-email-link:hover {
-  color: #3d4a32;
+  color: var(--gt-verde-bosque);
 }
 
 .trabaja-hero-contact {
@@ -332,7 +332,7 @@ html:not([data-theme="dark"]) body.page-trabaja .trabaja-hero-process-panel .con
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #fff;
+  color: var(--gt-blanco);
   text-decoration: none;
   font-size: 0.86rem;
   font-weight: 600;
@@ -356,11 +356,11 @@ html:not([data-theme="dark"]) body.page-trabaja .trabaja-hero-contact {
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-hero-contact-text {
-  color: rgba(30, 30, 30, 0.88);
+  color: rgba(60, 60, 59, 0.88);
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-hero-contact-link {
-  color: #1a1a1a;
+  color: var(--gt-gris-profundo);
   background: rgba(0, 0, 0, 0.05);
   border-color: rgba(0, 0, 0, 0.1);
 }
@@ -597,7 +597,7 @@ body.trabaja-vacancy-modal-open .trabaja-vacancy-conv-note {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   /* Mismo cristal que .trabaja-hero-copy-panel / .trabaja-hero-process-panel (tarjeta sin extender) */
-  background: rgba(15, 20, 25, 0.65);
+  background: rgba(60, 60, 59, 0.65);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -610,7 +610,7 @@ body.trabaja-vacancy-modal-open .trabaja-vacancy-conv-note {
 /* Vista expandida (desktop) o modal móvil: panel denso */
 .trabaja-carousel--flip-expanded .trabaja-vacancy-face,
 body.trabaja-vacancy-modal-open .trabaja-vacancy-face--back.is-modal-mounted {
-  background: rgba(15, 20, 25, 0.92);
+  background: rgba(60, 60, 59, 0.92);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
@@ -687,7 +687,7 @@ body.trabaja-vacancy-modal-open {
   font-weight: 700;
   line-height: 1.3;
   letter-spacing: -0.02em;
-  color: #fff;
+  color: var(--gt-blanco);
 }
 
 .trabaja-vacancy-conv-p {
@@ -703,7 +703,7 @@ body.trabaja-vacancy-modal-open {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(246, 246, 246, 0.82);
 }
 
 .trabaja-vacancy-conv-list {
@@ -723,7 +723,7 @@ body.trabaja-vacancy-modal-open {
 }
 
 .trabaja-vacancy-conv-link {
-  color: #fff;
+  color: var(--gt-blanco);
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
@@ -738,7 +738,7 @@ body.trabaja-vacancy-modal-open {
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   font-size: 0.8rem;
   line-height: 1.5;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(246, 246, 246, 0.82);
 }
 
 .trabaja-vacancy-back-label {
@@ -747,7 +747,7 @@ body.trabaja-vacancy-modal-open {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(246, 246, 246, 0.82);
 }
 
 .trabaja-vacancy-reqs {
@@ -839,7 +839,7 @@ body.trabaja-vacancy-modal-open {
 .trabaja-vacancy-img {
   flex: 1;
   min-height: 46%;
-  background-color: #1a1f26;
+  background-color: var(--gt-gris-profundo);
   background-image: url('../../img_video/trabaja/b96bd895-ef15-4ecd-9639-6cbcb5633a99.webp');
   background-size: cover;
   background-position: center top;
@@ -859,7 +859,7 @@ body.trabaja-vacancy-modal-open {
   font-size: clamp(0.88rem, 2vw, 1.12rem);
   font-weight: 700;
   line-height: 1.35;
-  color: #fff;
+  color: var(--gt-blanco);
   letter-spacing: -0.02em;
 }
 
@@ -884,19 +884,21 @@ body.trabaja-vacancy-modal-open {
 }
 
 .trabaja-vacancy-date-open {
-  color: #4ade80;
+  color: var(--gt-lime);
 }
 
 .trabaja-vacancy-date-close {
-  color: #f87171;
+  color: var(--gt-blanco);
+  font-weight: 600;
 }
 
 .trabaja-vacancy-conv-dates .trabaja-vacancy-date-open {
-  color: #4ade80;
+  color: var(--gt-lime);
 }
 
 .trabaja-vacancy-conv-dates .trabaja-vacancy-date-close {
-  color: #f87171;
+  color: var(--gt-blanco);
+  font-weight: 600;
 }
 
 .trabaja-vacancy-btn {
@@ -906,8 +908,8 @@ body.trabaja-vacancy-modal-open {
   padding: 0.5rem 1.2rem;
   font-size: 0.875rem;
   font-weight: 600;
-  color: #1a1a1a;
-  background: #fff;
+  color: var(--gt-gris-profundo);
+  background: var(--gt-blanco);
   border: none;
   border-radius: 999px;
   text-decoration: none;
@@ -951,10 +953,10 @@ body.trabaja-vacancy-modal-open {
   height: 44px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.35);
-  background: rgba(15, 20, 25, 0.55);
+  background: rgba(60, 60, 59, 0.55);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  color: #fff;
+  color: var(--gt-blanco);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -985,7 +987,7 @@ body.trabaja-vacancy-modal-open {
 }
 
 .trabaja-carousel-dot[aria-current="true"] {
-  background: #fff;
+  background: var(--gt-blanco);
   transform: scale(1.15);
 }
 
@@ -999,8 +1001,8 @@ body.trabaja-vacancy-modal-open {
   font-size: 0.9rem;
   line-height: 1.35;
   text-align: center;
-  color: #fff;
-  background: rgba(12, 16, 22, 0.92);
+  color: var(--gt-blanco);
+  background: rgba(60, 60, 59, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 12px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
@@ -1021,7 +1023,7 @@ body.trabaja-vacancy-modal-open {
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel-toast {
-  color: #1a1a1a;
+  color: var(--gt-gris-profundo);
   background: rgba(255, 255, 255, 0.96);
   border-color: rgba(0, 0, 0, 0.1);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
@@ -1038,7 +1040,7 @@ html:not([data-theme="dark"]) body.page-trabaja .trabaja-vacancy-face:not(.is-mo
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel--flip-expanded .trabaja-vacancy-face,
 html:not([data-theme="dark"]) body.trabaja-vacancy-modal-open .trabaja-vacancy-face--back.is-modal-mounted {
-  background: rgba(15, 20, 25, 0.92);
+  background: rgba(60, 60, 59, 0.92);
   border-color: rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
@@ -1046,66 +1048,68 @@ html:not([data-theme="dark"]) body.trabaja-vacancy-modal-open .trabaja-vacancy-f
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel:not(.trabaja-carousel--flip-expanded) .trabaja-vacancy-title {
-  color: #313131;
+  color: var(--gt-gris-profundo);
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel:not(.trabaja-carousel--flip-expanded) .trabaja-vacancy-btn:not(.trabaja-vacancy-btn--ghost) {
-  background: #313131;
-  color: #fff;
+  background: var(--gt-gris-profundo);
+  color: var(--gt-blanco);
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel:not(.trabaja-carousel--flip-expanded) .trabaja-vacancy-btn:not(.trabaja-vacancy-btn--ghost):hover {
-  background: #1a1a1a;
+  background: var(--gt-gris-profundo);
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel:not(.trabaja-carousel--flip-expanded) .trabaja-vacancy-back-role {
-  color: #1a1a1a;
+  color: var(--gt-gris-profundo);
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel:not(.trabaja-carousel--flip-expanded) .trabaja-vacancy-back-label {
-  color: rgba(30, 30, 30, 0.5);
+  color: rgba(60, 60, 59, 0.5);
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel:not(.trabaja-carousel--flip-expanded) .trabaja-vacancy-back-scroll:focus-visible {
-  outline-color: rgba(30, 30, 30, 0.35);
+  outline-color: rgba(60, 60, 59, 0.35);
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel:not(.trabaja-carousel--flip-expanded) .trabaja-vacancy-conv-p,
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel:not(.trabaja-carousel--flip-expanded) .trabaja-vacancy-conv-list {
-  color: rgba(30, 30, 30, 0.9);
+  color: rgba(60, 60, 59, 0.9);
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel:not(.trabaja-carousel--flip-expanded) .trabaja-vacancy-conv-sub {
-  color: rgba(30, 30, 30, 0.55);
+  color: rgba(60, 60, 59, 0.55);
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel:not(.trabaja-carousel--flip-expanded) .trabaja-vacancy-conv-link {
-  color: #1a5a8a;
+  color: var(--gt-verde-bosque);
+  text-decoration: underline;
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel:not(.trabaja-carousel--flip-expanded) .trabaja-vacancy-conv-link:hover {
-  color: #134a72;
+  color: var(--gt-gris-profundo);
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel:not(.trabaja-carousel--flip-expanded) .trabaja-vacancy-conv-note {
-  color: rgba(30, 30, 30, 0.72);
+  color: rgba(60, 60, 59, 0.72);
   border-top-color: rgba(0, 0, 0, 0.1);
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel:not(.trabaja-carousel--flip-expanded) .trabaja-vacancy-date-open {
-  color: #15803d;
+  color: var(--gt-verde-bosque);
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel:not(.trabaja-carousel--flip-expanded) .trabaja-vacancy-date-close {
-  color: #b91c1c;
+  color: var(--gt-gris-profundo);
+  font-weight: 600;
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel:not(.trabaja-carousel--flip-expanded) .trabaja-vacancy-reqs {
-  color: rgba(30, 30, 30, 0.88);
+  color: rgba(60, 60, 59, 0.88);
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel:not(.trabaja-carousel--flip-expanded) .trabaja-vacancy-btn--ghost {
-  color: #313131;
+  color: var(--gt-gris-profundo);
   border-color: rgba(0, 0, 0, 0.22);
 }
 
@@ -1122,43 +1126,45 @@ html:not([data-theme="dark"]) body.trabaja-vacancy-modal-open .trabaja-vacancy-c
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel--flip-expanded .trabaja-vacancy-conv-sub,
 html:not([data-theme="dark"]) body.trabaja-vacancy-modal-open .trabaja-vacancy-conv-sub {
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(246, 246, 246, 0.82);
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel--flip-expanded .trabaja-vacancy-conv-note,
 html:not([data-theme="dark"]) body.trabaja-vacancy-modal-open .trabaja-vacancy-conv-note {
-  color: rgba(255, 255, 255, 0.75);
+  color: rgba(246, 246, 246, 0.82);
   border-top-color: rgba(255, 255, 255, 0.12);
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel--flip-expanded .trabaja-vacancy-conv-link,
 html:not([data-theme="dark"]) body.trabaja-vacancy-modal-open .trabaja-vacancy-conv-link {
-  color: #93c5fd;
+  color: var(--gt-lime);
+  text-decoration: underline;
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel--flip-expanded .trabaja-vacancy-conv-link:hover,
 html:not([data-theme="dark"]) body.trabaja-vacancy-modal-open .trabaja-vacancy-conv-link:hover {
-  color: #bfdbfe;
+  color: var(--gt-blanco);
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel--flip-expanded .trabaja-vacancy-back-role,
 html:not([data-theme="dark"]) body.trabaja-vacancy-modal-open .trabaja-vacancy-back-role {
-  color: #fff;
+  color: var(--gt-blanco);
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel--flip-expanded .trabaja-vacancy-date-open,
 html:not([data-theme="dark"]) body.trabaja-vacancy-modal-open .trabaja-vacancy-date-open {
-  color: #4ade80;
+  color: var(--gt-lime);
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel--flip-expanded .trabaja-vacancy-date-close,
 html:not([data-theme="dark"]) body.trabaja-vacancy-modal-open .trabaja-vacancy-date-close {
-  color: #f87171;
+  color: var(--gt-blanco);
+  font-weight: 600;
 }
 
 html:not([data-theme="dark"]) body.page-trabaja .trabaja-carousel--flip-expanded .trabaja-vacancy-btn--ghost,
 html:not([data-theme="dark"]) body.trabaja-vacancy-modal-open .trabaja-vacancy-btn--ghost {
-  color: #fff;
+  color: var(--gt-blanco);
   border-color: rgba(255, 255, 255, 0.35);
 }
 
@@ -1174,20 +1180,18 @@ body.page-trabaja .navbar .logo {
 
 body.page-trabaja .navbar .logo-img {
   opacity: 1 !important;
-  filter: brightness(0) invert(1) !important;
-  -webkit-filter: brightness(0) invert(1) !important;
 }
 
 body.page-trabaja .scroll-top-btn {
   opacity: 1 !important;
   visibility: visible !important;
   transform: none !important;
-  background: rgba(30, 35, 42, 0.92);
+  background: rgba(60, 60, 59, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
 body.page-trabaja .scroll-top-btn svg {
-  stroke: #fff !important;
+  stroke: var(--gt-blanco) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1198,4 +1202,14 @@ body.page-trabaja .scroll-top-btn svg {
   .trabaja-vacancy-flip {
     transition-duration: 0.01ms;
   }
+}
+/* Fecha de cierre: el Terracota va como indicador (no como texto) para cumplir contraste AA */
+.trabaja-vacancy-date-close::before {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-right: 0.4em;
+  border-radius: 50%;
+  background: var(--gt-terracota);
 }

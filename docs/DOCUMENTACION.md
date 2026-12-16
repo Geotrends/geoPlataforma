@@ -128,7 +128,7 @@ Todas las páginas siguen la misma plantilla mental:
 ```
 <head>
   meta SEO + JSON-LD
-  data-theme="dark" (inline)
+  <script src="/js/theme.js"> (fija data-theme antes de pintar)
   index.css          ← base global (navbar, footer, tema)
   [página].css       ← estilos específicos
   transitions.css    ← animaciones entre páginas
@@ -228,7 +228,7 @@ Express actúa como **servidor de archivos estáticos selectivo** + **enrutador 
 | `/img_video/*` | `public/img_video/` (MP4 sin caché agresiva) |
 | `/cookies/*` | `public/cookies/` |
 | `/proyectos/data/*` | `public/html/proyectos/data/` |
-| `/favicon.ico` | `public/img_video/home/favicon-hero.png` |
+| `/favicon.ico` | `public/img_video/brand/favicon-192.png` |
 | `/sitemap.xml`, `/robots.txt` | `public/` |
 
 > Express **no** sirve `public/html/` como estático directo. Las páginas HTML se entregan mediante rutas dedicadas para soportar URLs limpias.
@@ -323,8 +323,10 @@ Aunque se llama `index.css`, se importa en **casi todas las páginas** como base
 
 ### `theme.css`
 
-- Define variables CSS (`--geo-military-green`, `--geo-beige`, etc.).
-- Modo oscuro con `[data-theme="dark"]` en `<html>`.
+- Tokens de marca en `css/brand.css` (`--gt-verde-bosque`, `--gt-gris-profundo`, `--gt-blanco`, `--gt-lime`, etc.), según el Brandbook GT. Acentos finales en `css/brand-accents.css`.
+- Tema oscuro por defecto y claro opcional: `data-theme="dark"|"light"` en `<html>`, botón en el navbar y preferencia en `localStorage` (`gt-theme`).
+- Inter es la única tipografía de texto; Kumbh Sans es exclusiva del logotipo (ya viene dentro de las imágenes).
+- Logos y ondas: `img_video/brand/` (generados con `node scripts/brand-assets.mjs <carpeta-oficial>`).
 - Estilos glassmorphism para navbar, cards y componentes en dark mode.
 - El tema se fuerza a oscuro vía script inline en `<head>` y `theme.js`.
 
@@ -363,7 +365,7 @@ Todos los scripts usan **IIFE** (`(function() { ... })();`) sin módulos ES6. Se
 | `lazy-videos.js` | Carga diferida de `<video>`; expone `window.geoLazyVideosRefresh()` |
 | `lang-nav.js` | Calcula URLs ES/EN; escribe cookie `site_lang` al cambiar idioma |
 | `nav.js` | Dropdowns Servicios/Proyectos, menú hamburguesa móvil, overlay |
-| `theme.js` | Aplica `data-theme="dark"`, logo y favicon |
+| `theme.js` | Aplica `data-theme` (oscuro por defecto, claro opcional) e inyecta el botón de tema en el navbar |
 | `smooth-wheel.js` | Scroll suave con rueda en desktop (respeta `prefers-reduced-motion`) |
 | `scroll-top.js` | Crea y controla botón flotante “volver arriba” |
 | `cookies/cookie-banner.js` | Banner GDPR; carga GA4 solo tras aceptar |

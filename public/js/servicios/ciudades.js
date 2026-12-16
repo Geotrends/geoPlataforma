@@ -12,7 +12,6 @@
 })();
 
 var sectionContent = document.querySelector('.section-content');
-var firstCardId = 'servicio-iot';
 var isEnglish = (document.documentElement.lang || '').toLowerCase().startsWith('en') || window.location.pathname.startsWith('/en/');
 var serviciosCiudades = [
     { id: 'servicio-iot', label: 'IoT' },
@@ -49,18 +48,12 @@ function renderServicesBarMobile() {
 }
 
 function setActivePanelFromHash() {
-    var hash = window.location.hash;
-    var id = hash ? hash.slice(1) : firstCardId;
-    if (!hash) window.location.replace('ciudades.html#' + firstCardId);
-    document.querySelectorAll('.section-content .section-card').forEach(function(c) { c.classList.remove('active-panel'); });
-    var card = document.getElementById(id);
-    if (card && card.classList.contains('section-card')) {
-        card.classList.add('active-panel');
-    }
+    // Todas las tarjetas se muestran juntas; el hash solo resalta el óvalo del servicio al que se desplazó el usuario.
+    var id = window.location.hash ? window.location.hash.slice(1) : '';
     document.querySelectorAll('.section-service-pill').forEach(function(p) {
-        var href = p.getAttribute('href') || '';
-        p.classList.toggle('active', href === '#' + id);
-        p.setAttribute('aria-current', href === '#' + id ? 'page' : null);
+        var on = (p.getAttribute('href') || '') === '#' + id;
+        p.classList.toggle('active', on);
+        if (on) p.setAttribute('aria-current', 'location'); else p.removeAttribute('aria-current');
     });
 }
 
@@ -76,18 +69,9 @@ function setActivePanelFromHash() {
             dropdown.setAttribute('aria-hidden', isExpanded);
         });
         
-        // Cerrar dropdown al hacer clic en un pill y evitar scroll
+        // Cerrar dropdown al elegir un servicio (el enlace desplaza a su tarjeta)
         dropdown.addEventListener('click', function(e) {
             if (e.target.classList.contains('section-service-pill')) {
-                e.preventDefault();
-                var href = e.target.getAttribute('href');
-                if (href) {
-                    var id = href.slice(1);
-                    // Cambiar el hash sin hacer scroll
-                    history.replaceState(null, null, '#' + id);
-                    // Actualizar el panel activo
-                    setActivePanelFromHash();
-                }
                 toggle.setAttribute('aria-expanded', 'false');
                 dropdown.setAttribute('aria-hidden', 'true');
             }

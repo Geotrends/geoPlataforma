@@ -1,0 +1,129 @@
+/* Geotrends — tokens de marca (Brandbook GT). Se carga primero; el resto del CSS solo consume estas variables.
+   Base: Verde Bosque, Gris Profundo, Blanco Natural. Secundarios solo como acento (ver brandbook, paleta). */
+
+:root {
+  /* Paleta principal */
+  --gt-verde-bosque: #3A513B;
+  --gt-gris-profundo: #3C3C3B;
+  --gt-blanco: #F6F6F6;
+  /* Paleta secundaria (acentos; ver notas de contraste abajo) */
+  --gt-lime: #B9D36C;        /* innovación, sensor OK. Texto solo sobre oscuro (5,5:1 sobre #3C3C3B) */
+  --gt-terracota: #E6733C;   /* alertas, mapas de calor. NO usar como texto (2,9:1 / 3,3:1): solo borde, icono o relleno */
+  --gt-spatial-blue: #5F879F; /* gráficos neutros, iconos, bordes. NO como texto ni enlace (3,5:1 / 2,9:1) */
+  --gt-beige: #FAF3DF;
+  --gt-grid-gray: #98A09D;   /* bordes y estados inactivos. NO como texto (2,5:1) */
+  --gt-tierra: #624534;
+
+  /* Borde suave sobre claro: Grid Gray mezclado con Blanco Natural */
+  --gt-borde: color-mix(in srgb, var(--gt-grid-gray) 40%, var(--gt-blanco));
+
+  /* Semánticos: tema oscuro (predeterminado) */
+  --gt-superficie: var(--gt-gris-profundo);
+  --gt-superficie-alt: var(--gt-verde-bosque);
+  --gt-texto: var(--gt-blanco);
+  --gt-acento: var(--gt-lime);
+  --gt-acento-hover-bg: rgba(185, 211, 108, 0.16);
+  --gt-sobre-acento: var(--gt-gris-profundo); /* texto sobre relleno de acento (Lime): 5,5:1 */
+  --gt-enlace: var(--gt-lime);
+  --gt-ok: var(--gt-lime);
+  --gt-foco: var(--gt-lime);
+
+  /* Tipografía: Inter en toda la web. Kumbh Sans es exclusiva del logotipo (no se usa en texto). */
+  --gt-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Bordes redondeados */
+  --gt-r-ctrl: 12px;
+  --gt-r-card: 16px;
+  --gt-r-pill: 9999px;
+}
+
+/* Tema claro (opcional): Blanco Natural como lienzo, Gris Profundo para texto, Verde Bosque como acento y enlaces */
+html:not([data-theme="dark"]) {
+  --gt-superficie: var(--gt-blanco);
+  --gt-superficie-alt: var(--gt-beige);
+  --gt-texto: var(--gt-gris-profundo);
+  --gt-acento: var(--gt-verde-bosque);
+  --gt-acento-hover-bg: rgba(58, 81, 59, 0.12);
+  --gt-sobre-acento: var(--gt-blanco); /* texto sobre Verde Bosque: 9,1:1 */
+  --gt-enlace: var(--gt-verde-bosque);
+  --gt-ok: var(--gt-verde-bosque);
+  --gt-foco: var(--gt-verde-bosque);
+}
+
+/* Foco visible con contraste suficiente en ambos temas */
+:focus-visible {
+  outline: 2px solid var(--gt-foco);
+  outline-offset: 2px;
+}
+
+/* Tagline como "badge" (cápsula): puente entre identidad corporativa y UI */
+.gt-badge {
+  display: inline-block;
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--gt-grid-gray);
+  border-radius: var(--gt-r-pill);
+  font: 600 0.6875rem/1.2 var(--gt-font);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gt-texto);
+}
+
+/* Ondas acústicas: textura decorativa. Se colocan en ::before de la sección y no capturan clics. */
+.gt-ondas {
+  position: relative;
+  isolation: isolate;
+}
+.gt-ondas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--gt-ondas, url('../img_video/brand/ondas-01.webp')) no-repeat right center / auto 100%;
+  opacity: 0.9;
+}
+
+/* Mensajes de estado: el color de alerta (Terracota) va en borde e icono; el texto mantiene contraste AA */
+.gt-estado-error {
+  border-left: 4px solid var(--gt-terracota);
+  color: var(--gt-texto);
+}
+
+/* Botón de tema (navbar siempre sobre cristal oscuro: icono en Blanco Natural) */
+.nav-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: 0.5rem;
+  padding: 0;
+  border: 1px solid var(--gt-grid-gray);
+  border-radius: var(--gt-r-pill);
+  background: transparent;
+  color: var(--gt-blanco);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.nav-theme-btn:hover {
+  background: rgba(246, 246, 246, 0.14);
+  border-color: var(--gt-blanco);
+}
+
+/* Logo del navbar (mobile-first). Móvil: solo isotipo (reducción máxima, versión sin tagline no disponible).
+   Escritorio: logotipo + tagline a 180 px (mínimo del manual: 177 px). Los !important sustituyen una cascada
+   heredada de ~15 reglas por página que fijaban altura y ancho del logo. */
+html body .navbar .logo .logo-img {
+  width: 40px !important;
+  height: auto !important;
+  max-width: none !important;
+  max-height: none !important;
+}
+.navbar .logo {
+  padding: 0.25rem 0.5rem; /* área de seguridad: aire alrededor del logo */
+}
+@media (min-width: 901px) {
+  html body .navbar .logo .logo-img {
+    width: 180px !important;
+  }
+}

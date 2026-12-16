@@ -45,7 +45,7 @@
 .recon-title {
     font-size: clamp(1.75rem, 3vw, 2.25rem);
     font-weight: 700;
-    color: #FAFAFA;
+    color: var(--gt-blanco);
     margin-bottom: 0.5rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -75,7 +75,7 @@
     border-radius: 50%;
     border: 2px solid rgba(57, 81, 59, 0.4);
     background: rgba(57, 81, 59, 0.1);
-    color: #313131;
+    color: var(--gt-gris-profundo);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -130,7 +130,7 @@
 .recon-label {
     font-size: 0.9rem;
     font-weight: 700;
-    color: #FAFAFA;
+    color: var(--gt-blanco);
     text-align: center;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -147,9 +147,9 @@
     border-radius: 20px;
     background-size: cover;
     background-position: center;
-    background-color: #313131;
+    background-color: var(--gt-gris-profundo);
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
-    border: 3px solid #313131;
+    border: 3px solid var(--gt-gris-profundo);
     position: relative;
     overflow: hidden;
     transition: transform 0.18s ease, box-shadow 0.18s ease;
@@ -176,13 +176,13 @@
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     border-radius: 24px;
-    border: 2px solid #313131;
+    border: 2px solid var(--gt-gris-profundo);
     transition: background 0.18s ease, border-color 0.18s ease;
 }
 
 .recon-item:hover {
     background: rgba(255, 255, 255, 0.4);
-    border-color: #313131;
+    border-color: var(--gt-gris-profundo);
 }
 
 @media (max-width: 768px) {

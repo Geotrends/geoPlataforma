@@ -7,7 +7,7 @@
     padding-top: 0;
     margin-top: 3rem; /* Espacio entre navbar y selector de opciones */
     margin-bottom: 2.5rem; /* Espacio inferior para separar del footer */
-    background: #313131;
+    background: var(--gt-gris-profundo);
     gap: 0;
 }
 
@@ -28,10 +28,10 @@
 
 /* Modo claro en Servicios: toda la zona subrayada (óvalos + contenido) con fondo blanco */
 html:not([data-theme="dark"]) body.page-servicios .section-view {
-    background: #FAFAFA;
+    background: var(--gt-blanco);
 }
 html:not([data-theme="dark"]) body.page-servicios .section-content {
-    background: #FAFAFA;
+    background: var(--gt-blanco);
 }
 
 /* Sección superior: óvalos de servicios (estilo Proyectos). Modo claro = fondo blanco */
@@ -44,7 +44,7 @@ html:not([data-theme="dark"]) body.page-servicios .section-content {
     gap: 0.75rem;
     flex-wrap: wrap;
     z-index: 5;
-    background: #FAFAFA;
+    background: var(--gt-blanco);
     border-bottom: none;
 }
 
@@ -61,7 +61,7 @@ html:not([data-theme="dark"]) body.page-servicios .section-content {
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #313131;
+    color: var(--gt-gris-profundo);
     background: rgba(0, 0, 0, 0.06);
     border: 1px solid rgba(0, 0, 0, 0.1);
     border-radius: 999px;
@@ -69,14 +69,14 @@ html:not([data-theme="dark"]) body.page-servicios .section-content {
 }
 
 .section-services-top .section-service-pill:hover {
-    color: #313131;
+    color: var(--gt-gris-profundo);
     background: rgba(0, 0, 0, 0.1);
     border-color: rgba(0, 0, 0, 0.15);
     transform: translateY(-2px);
 }
 
 .section-services-top .section-service-pill.active {
-    color: #313131;
+    color: var(--gt-gris-profundo);
     background: rgba(255, 255, 255, 0.95);
     border-color: rgba(255, 255, 255, 0.9);
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
@@ -88,7 +88,7 @@ html:not([data-theme="dark"]) body.page-servicios .section-content {
 }
 
 [data-theme="dark"] .section-services-top .section-service-pill {
-    color: #fff;
+    color: var(--gt-blanco);
     background: transparent;
     border: none;
 }
@@ -97,7 +97,7 @@ html:not([data-theme="dark"]) body.page-servicios .section-content {
 [data-theme="dark"] .section-services-top .section-service-pill.active {
     background: rgba(255, 255, 255, 0.18);
     border: none;
-    color: #fff;
+    color: var(--gt-blanco);
 }
 
 [data-theme="dark"] .section-services-top .section-service-pill.active {
@@ -135,7 +135,7 @@ html:not([data-theme="dark"]) body.page-servicios .section-content {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: #FAFAFA;
+    background: var(--gt-blanco);
     border-right: none;
 }
 
@@ -150,7 +150,7 @@ html:not([data-theme="dark"]) body.page-servicios .section-content {
 .section-label-text {
     font-size: 1.75rem;
     font-weight: 700;
-    color: #313131;
+    color: var(--gt-gris-profundo);
     text-transform: uppercase;
     letter-spacing: 0.08em;
     white-space: nowrap;
@@ -168,7 +168,7 @@ html:not([data-theme="dark"]) body.page-servicios .section-content {
     transform: translateY(-50%);
     background: transparent;
     border: none;
-    color: #313131;
+    color: var(--gt-gris-profundo);
     cursor: pointer;
     padding: 0.5rem;
     width: 32px;
@@ -181,18 +181,18 @@ html:not([data-theme="dark"]) body.page-servicios .section-content {
 .section-label-toggle-icon {
     width: 20px;
     height: 20px;
-    color: #313131;
+    color: var(--gt-gris-profundo);
     transition: transform 0.3s ease;
 }
 
 [data-theme="dark"] .section-label-toggle-icon {
-    color: #fff;
+    color: var(--gt-blanco);
 }
 
 /* En responsive, el ícono del toggle debe ser blanco */
 @media (max-width: 900px) {
     .section-label-toggle-icon {
-        color: #fff;
+        color: var(--gt-blanco);
     }
 }
 
@@ -204,7 +204,7 @@ html:not([data-theme="dark"]) body.page-servicios .section-content {
     display: none; /* Oculto por defecto */
     width: 100%;
     padding: 1rem;
-    background: #313131;
+    background: var(--gt-gris-profundo);
     border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -219,7 +219,7 @@ html:not([data-theme="dark"]) body.page-servicios .section-content {
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #fff;
+    color: var(--gt-blanco);
     background: transparent;
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 8px;
@@ -235,14 +235,14 @@ html:not([data-theme="dark"]) body.page-servicios .section-content {
 }
 
 .section-label-dropdown .section-service-pill:hover {
-    color: #fff;
+    color: var(--gt-blanco);
     background: rgba(255, 255, 255, 0.1);
     border-color: rgba(255, 255, 255, 0.3);
     transform: translateX(4px);
 }
 
 .section-label-dropdown .section-service-pill.active {
-    color: #fff;
+    color: var(--gt-blanco);
     background: rgba(255, 255, 255, 0.15);
     border-color: rgba(255, 255, 255, 0.4);
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
@@ -261,7 +261,7 @@ html:not([data-theme="dark"]) body.page-servicios .section-content {
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #fff;
+    color: var(--gt-blanco);
     background: transparent;
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 8px;
@@ -272,14 +272,14 @@ html:not([data-theme="dark"]) body.page-servicios .section-content {
 }
 
 .section-services-top-mobile .section-service-pill:hover {
-    color: #fff;
+    color: var(--gt-blanco);
     background: rgba(255, 255, 255, 0.1);
     border-color: rgba(255, 255, 255, 0.3);
     transform: translateX(4px);
 }
 
 .section-services-top-mobile .section-service-pill.active {
-    color: #fff;
+    color: var(--gt-blanco);
     background: rgba(255, 255, 255, 0.15);
     border-color: rgba(255, 255, 255, 0.4);
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
@@ -309,7 +309,7 @@ html:not([data-theme="dark"]) body.page-servicios .section-content {
     gap: 0;
     align-items: stretch;
     justify-content: flex-start;
-    background: #313131;
+    background: var(--gt-gris-profundo);
     overflow: hidden;
 }
 
@@ -406,7 +406,7 @@ html:not([data-theme="dark"]) body.page-servicios .section-content {
     inset: 0;
     background-size: cover;
     background-position: center;
-    background-color: #313131;
+    background-color: var(--gt-gris-profundo);
     transition: transform 0.18s ease;
 }
 
@@ -434,7 +434,7 @@ html:not([data-theme="dark"]) body.page-servicios .section-content {
     width: 100%;
     padding: 1.5rem 0.75rem;
     background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.4) 70%, transparent 100%);
-    color: #fff;
+    color: var(--gt-blanco);
     font-size: 0.95rem;
     font-weight: 700;
     text-align: center;
@@ -467,7 +467,7 @@ html:not([data-theme="dark"]) body.page-servicios .section-content {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.05) 30%, #FAFAFA 38%, #FAFAFA 100%);
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.05) 30%, var(--gt-blanco) 38%, var(--gt-blanco) 100%);
     z-index: 0;
     pointer-events: none;
 }
@@ -511,7 +511,7 @@ html:not([data-theme="dark"]) body.page-servicios .section-content {
     object-fit: cover;
     object-position: center;
     display: block;
-    background-color: #1a1a1a00;
+    background-color: rgba(60, 60, 59, 0);
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -592,7 +592,7 @@ html:not([data-theme="dark"]) .section-card[data-servicio="geoespacial"] .sectio
 
 /* Fondo más claro en modo claro */
 html:not([data-theme="dark"]) .section-card-image {
-    background-color: #f5f5f5;
+    background-color: var(--gt-blanco);
 }
 
 .section-card-carousel-wrap {
@@ -663,8 +663,8 @@ html:not([data-theme="dark"]) .section-card-image {
     height: 44px;
     border-radius: 50%;
     border: 1px solid rgba(0, 0, 0, 0.1);
-    background: #FAFAFA;
-    color: #313131;
+    background: var(--gt-blanco);
+    color: var(--gt-gris-profundo);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -675,7 +675,7 @@ html:not([data-theme="dark"]) .section-card-image {
 
 .section-card-carousel-prev:hover,
 .section-card-carousel-next:hover {
-    background: #F4F0EF;
+    background: var(--gt-beige);
     border-color: rgba(0, 0, 0, 0.15);
 }
 
@@ -707,7 +707,7 @@ html:not([data-theme="dark"]) .section-card-image {
     height: 100%;
     background-size: cover;
     background-position: center;
-    background-color: #313131;
+    background-color: var(--gt-gris-profundo);
     object-fit: cover;
 }
 
@@ -744,7 +744,7 @@ html:not([data-theme="dark"]) .section-card-image {
     align-items: flex-start;
     text-align: left;
     -webkit-overflow-scrolling: touch;
-    background: #FAFAFA;
+    background: var(--gt-blanco);
     border: none;
     border-radius: 0;
     box-sizing: border-box;
@@ -782,7 +782,7 @@ html:not([data-theme="dark"]) .section-card-image {
 .section-card-desc-title {
     font-size: 1.6rem;
     font-weight: 700;
-    color: #313131;
+    color: var(--gt-gris-profundo);
     text-transform: uppercase;
     letter-spacing: 0.04em;
     margin: 0 0 0.75rem 0;
@@ -793,7 +793,7 @@ html:not([data-theme="dark"]) .section-card-image {
     margin: 0 0 1rem 0;
     font-size: 1rem;
     line-height: 1.7;
-    color: #313131;
+    color: var(--gt-gris-profundo);
     max-width: 56em;
 }
 
@@ -803,9 +803,9 @@ html:not([data-theme="dark"]) .section-card-image {
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: var(--geo-military-green);
+    color: var(--gt-acento);
     text-decoration: none;
-    border: 2px solid var(--geo-military-green);
+    border: 2px solid var(--gt-acento);
     padding: 0.5rem 1rem;
     border-radius: 9999px;
     transition: background 0.2s, color 0.2s;
@@ -814,20 +814,20 @@ html:not([data-theme="dark"]) .section-card-image {
 }
 
 .section-card-proyectos-link:hover {
-    background: var(--geo-military-green-hover-bg);
-    color: var(--geo-military-green);
+    background: var(--gt-acento-hover-bg);
+    color: var(--gt-acento);
 }
 
 /* Enlace "Ver proyectos" en modo claro: verde militar (en modo oscuro se sobrescribe en theme.css) */
 .section-card-desc .section-card-proyectos-link {
-    color: var(--geo-military-green);
-    border-color: var(--geo-military-green);
+    color: var(--gt-acento);
+    border-color: var(--gt-acento);
 }
 
 .section-card-desc .section-card-proyectos-link:hover {
-    background: var(--geo-military-green-hover-bg);
-    color: var(--geo-military-green);
-    border-color: var(--geo-military-green);
+    background: var(--gt-acento-hover-bg);
+    color: var(--gt-acento);
+    border-color: var(--gt-acento);
 }
 
 .section-card-proyectos-link--disabled {
@@ -876,7 +876,7 @@ html:not([data-theme="dark"]) .section-card-image {
         justify-content: space-between;
         padding: 0.5rem 1.5rem;
         position: relative;
-        background: #313131;
+        background: var(--gt-gris-profundo);
     }
 
     .section-label-text {
@@ -886,7 +886,7 @@ html:not([data-theme="dark"]) .section-card-image {
         opacity: 1;
         animation: none;
         margin: 0;
-        color: #fff;
+        color: var(--gt-blanco);
     }
 
     .section-label-toggle {
@@ -901,7 +901,7 @@ html:not([data-theme="dark"]) .section-card-image {
     .section-label-dropdown {
         display: none;
         padding: 1rem 1.5rem;
-        background: #313131;
+        background: var(--gt-gris-profundo);
         border-top: 1px solid rgba(255, 255, 255, 0.1);
     }
 
@@ -1079,7 +1079,7 @@ html:not([data-theme="dark"]) .section-card-image {
 /* Navbar blanco en modo claro solo en Servicios (Ciudades / Industria). Modo oscuro: theme.css [data-theme="dark"] */
 body.page-servicios .navbar,
 body.page-servicios .navbar.scrolled {
-    background: #FAFAFA;
+    background: var(--gt-blanco);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
@@ -1087,12 +1087,11 @@ body.page-servicios .navbar.scrolled {
 }
 
 body.page-servicios .navbar.scrolled .logo {
-    color: #313131;
+    color: var(--gt-gris-profundo);
 }
 
 body.page-servicios .navbar .logo-img,
 body.page-servicios .navbar.scrolled .logo-img {
-    filter: brightness(0) invert(1) !important;
     display: block !important;
     opacity: 1 !important;
     visibility: visible !important;
@@ -1103,17 +1102,17 @@ body.page-servicios .navbar.scrolled .logo-img {
 
 body.page-servicios .navbar.scrolled .nav-links a,
 body.page-servicios .navbar.scrolled .nav-dropdown-toggle {
-    color: #313131;
+    color: var(--gt-gris-profundo);
 }
 
 body.page-servicios .navbar.scrolled .nav-dropdown-menu {
-    background: #FAFAFA;
+    background: var(--gt-blanco);
     border: 1px solid rgba(0, 0, 0, 0.08);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
 body.page-servicios .navbar.scrolled .nav-dropdown-menu a {
-    color: #313131;
+    color: var(--gt-gris-profundo);
 }
 
 body.page-servicios .navbar.scrolled .nav-dropdown-menu a:hover {
@@ -1121,7 +1120,7 @@ body.page-servicios .navbar.scrolled .nav-dropdown-menu a:hover {
 }
 
 body.page-servicios .navbar.scrolled .nav-theme-btn {
-    color: #313131;
+    color: var(--gt-gris-profundo);
     background: rgba(0, 0, 0, 0.06);
 }
 body.page-servicios .navbar.scrolled .nav-theme-btn:hover {
@@ -1131,12 +1130,12 @@ body.page-servicios .navbar.scrolled .nav-theme-btn:hover {
 /* Hamburguesa blanco en servicios (tanto modo oscuro como claro cuando el navbar es oscuro) */
 body.page-servicios .navbar .nav-hamburger-bar,
 body.page-servicios .navbar.scrolled .nav-hamburger-bar {
-    background: #fff !important;
+    background: var(--gt-blanco) !important;
 }
 
 /* En modo claro, el navbar es blanco, así que el hamburguesa debe ser oscuro */
 html:not([data-theme="dark"]) body.page-servicios .navbar.scrolled .nav-hamburger-bar {
-    background: #313131 !important;
+    background: var(--gt-gris-profundo) !important;
 }
 
 /* Solo paneles: no hay cards, solo un panel visible; el título vertical (Ciudades/Industria) siempre se ve */
@@ -1179,7 +1178,7 @@ html:not([data-theme="dark"]) body.page-servicios .navbar.scrolled .nav-hamburge
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #fff;
+    color: var(--gt-blanco);
     text-decoration: none;
     border-radius: 9999px;
     border: 1px solid rgba(255, 255, 255, 0.6);
@@ -1194,7 +1193,7 @@ html:not([data-theme="dark"]) body.page-servicios .navbar.scrolled .nav-hamburge
 .section-service-pill.active {
     background: rgba(255, 255, 255, 0.18);
     border-color: rgba(255, 255, 255, 0.75);
-    color: #fff;
+    color: var(--gt-blanco);
 }
 
 .section-service-pill.active {
@@ -1202,7 +1201,7 @@ html:not([data-theme="dark"]) body.page-servicios .navbar.scrolled .nav-hamburge
 }
 
 [data-theme="dark"] .section-services-bar {
-    background: rgba(15, 28, 24, 0.55);
+    background: rgba(58, 81, 59, 0.55);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-top-color: rgba(255, 255, 255, 0.08);
@@ -1211,7 +1210,7 @@ html:not([data-theme="dark"]) body.page-servicios .navbar.scrolled .nav-hamburge
 [data-theme="dark"] .section-service-pill {
     background: transparent;
     border: 1px solid rgba(255, 255, 255, 0.6);
-    color: #fff;
+    color: var(--gt-blanco);
 }
 
 [data-theme="dark"] .section-service-pill:hover,
@@ -1301,5 +1300,102 @@ html:not([data-theme="dark"]) body.page-servicios .navbar.scrolled .nav-hamburge
         opacity: 1 !important; /* Siempre visible */
         visibility: visible !important; /* Siempre visible */
         transform: translateX(0) !important; /* Sin animación */
+    }
+}
+/* ===== Todos los servicios de la sección en una sola vista (apilados) =====
+   Antes solo se mostraba un servicio a la vez (.active-panel). Ahora cada sección
+   (Ciudades / Industria) muestra todas sus tarjetas en una página y los óvalos solo desplazan a cada una. */
+html body .section-view {
+    height: auto;
+    min-height: 0;
+}
+html body .section-view-body {
+    overflow: visible;
+    align-items: flex-start;
+}
+html body .section-label {
+    position: sticky;
+    top: 7rem;
+    align-self: flex-start;
+    height: 12rem;
+}
+html body .section-content,
+html body .section-content.has-expanded {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+}
+html body .section-content .section-card {
+    display: flex;
+    position: relative;
+    inset: auto;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 22rem;
+    flex: none;
+    opacity: 1;
+    transform: none;
+    animation: none;
+    scroll-margin-top: 8rem;
+    border-bottom: 1px solid var(--gt-borde);
+}
+html body .section-content .section-card:last-child {
+    border-bottom: 0;
+}
+html body .section-content .section-card .section-card-front {
+    display: none;
+}
+html body .section-content .section-card .section-card-expanded {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    padding: 2rem 0;
+}
+html body .section-content .section-card .section-card-back {
+    display: none;
+}
+html body .section-content .section-card .section-card-desc {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+html body .section-services-top .section-service-pill.active {
+    background: transparent;
+}
+@media (max-width: 900px) {
+    html body .section-view-body {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    html body .section-content {
+        width: 100%;
+    }
+    html body .section-content .section-card,
+    html body .section-content .section-card .section-card-expanded,
+    html body .section-content .section-card .section-card-image-wrap,
+    html body .section-content .section-card .section-card-desc {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        flex-basis: auto !important;
+    }
+    html body .section-content .section-card {
+        padding: 0 1rem;
+    }
+    html body .section-label {
+        position: relative;
+        top: auto;
+        height: auto;
+    }
+    html body .section-content .section-card .section-card-expanded {
+        flex-direction: column;
+        padding: 1.5rem 0;
     }
 }
