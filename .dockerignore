@@ -1,0 +1,9 @@
+# Solo entra lo que el build necesita
+*
+!package.json
+!package-lock.json
+!scripts
+!public
+!docker/nginx
+**/.DS_Store
+**/*.bak
