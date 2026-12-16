@@ -161,7 +161,7 @@
         formData.set('subject', lang === 'en'
             ? `New contact form message — ${nombre}`
             : `Nuevo mensaje del formulario de contacto — ${nombre}`);
-        formData.set('from_name', 'GeoPlataforma · Web');
+        formData.set('from_name', 'Geotrends · Web');
         formData.set('replyto', email);
         // Mensaje vacío opcional → ponemos placeholder para que no quede en blanco
         if (!mensaje) {

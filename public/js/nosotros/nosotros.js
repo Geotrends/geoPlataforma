@@ -345,4 +345,36 @@
         }
     })();
 
+
+    // Movimiento: barra de progreso, parallax del fondo y revelado de bandas
+    (function() {
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var bar = document.createElement('div');
+        bar.className = 'about-progress';
+        bar.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(bar);
+        var video = document.querySelector('.about-bg-video');
+        var ticking = false;
+        function update() {
+            var max = document.documentElement.scrollHeight - window.innerHeight;
+            var y = window.pageYOffset || 0;
+            bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
+            if (video && !reduce) video.style.transform = 'translate3d(0,' + Math.round(y * -0.06) + 'px,0) scale(1.08)';
+            ticking = false;
+        }
+        window.addEventListener('scroll', function() {
+            if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+        }, { passive: true });
+        update();
+
+        if (reduce || !('IntersectionObserver' in window)) return;
+        var targets = document.querySelectorAll('.about-equipo-grid-wrap, .about-equipo-detalle-wrap');
+        var io = new IntersectionObserver(function(entries) {
+            entries.forEach(function(e) {
+                if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+            });
+        }, { threshold: 0.08 });
+        targets.forEach(function(t) { t.classList.add('about-reveal'); io.observe(t); });
+    })();
+
 })();
