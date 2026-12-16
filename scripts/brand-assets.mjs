@@ -37,7 +37,9 @@ const jobs = [
 
 for (const [file, name, width, fmt] of jobs) {
     const base = sharp(path.join(SRC, file));
-    const p = name.startsWith('favicon') ? base.resize(width, width, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }) : base.resize({ width, withoutEnlargement: true });
+    const p = name.startsWith('favicon')
+        ? base.resize(width, width, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+        : base.resize({ width, withoutEnlargement: true });
     const out = path.join(OUT, `${name}.${fmt}`);
     await (fmt === 'png' ? p.png({ compressionLevel: 9 }) : p.webp({ quality: 75, alphaQuality: 80 })).toFile(out);
     console.log(name, fmt, (fs.statSync(out).size / 1024).toFixed(0) + ' KB');
