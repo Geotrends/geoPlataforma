@@ -1,10 +1,10 @@
 /* Contacto: hero + formulario + tarjeta lateral + 3 cards + mapa (estilo limpio, bordes redondeados) */
 :root {
-  --contacto-ink: #313131;
-  --contacto-muted: rgba(49, 49, 49, 0.72);
-  --contacto-border: #E4E4E4;
-  --contacto-hero-bg: #F4F0EF;
-  --contacto-card-bg: #313131;
+  --contacto-ink: var(--gt-gris-profundo);
+  --contacto-muted: rgba(60, 60, 59, 0.72);
+  --contacto-border: var(--gt-borde);
+  --contacto-hero-bg: var(--gt-beige);
+  --contacto-card-bg: var(--gt-gris-profundo);
 }
 
 /* Asegurar que el body sea transparente en páginas de contacto */
@@ -30,41 +30,39 @@ html:not([data-theme="dark"]) body.page-contacto .navbar {
 }
 
 html:not([data-theme="dark"]) body.page-contacto .navbar.scrolled {
-  background: #FAFAFA;
+  background: var(--gt-blanco);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border-bottom: 1px solid #E4E4E4;
+  border-bottom: 1px solid var(--gt-borde);
 }
 
 html:not([data-theme="dark"]) body.page-contacto .navbar.scrolled .logo {
-  color: #313131;
+  color: var(--gt-gris-profundo);
 }
 
 html:not([data-theme="dark"]) body.page-contacto .navbar .logo-img {
-  filter: brightness(0) invert(1) !important;
 }
 
 html:not([data-theme="dark"]) body.page-contacto .navbar.scrolled .logo-img {
-  filter: brightness(0) invert(1) !important; /* Logo blanco siempre en responsive */
 }
 
 html:not([data-theme="dark"]) body.page-contacto .navbar .nav-links a,
 html:not([data-theme="dark"]) body.page-contacto .navbar .nav-dropdown-toggle {
-  color: #fff;
+  color: var(--gt-blanco);
 }
 
 html:not([data-theme="dark"]) body.page-contacto .navbar.scrolled .nav-links a,
 html:not([data-theme="dark"]) body.page-contacto .navbar.scrolled .nav-dropdown-toggle {
-  color: #313131;
+  color: var(--gt-gris-profundo);
 }
 
 html:not([data-theme="dark"]) body.page-contacto .navbar.scrolled .nav-dropdown-menu {
-  background: #FAFAFA;
-  border: 1px solid #E4E4E4;
+  background: var(--gt-blanco);
+  border: 1px solid var(--gt-borde);
 }
 
 html:not([data-theme="dark"]) body.page-contacto .navbar.scrolled .nav-dropdown-menu a {
-  color: #313131;
+  color: var(--gt-gris-profundo);
 }
 
 html:not([data-theme="dark"]) body.page-contacto .navbar.scrolled .nav-dropdown-menu a:hover {
@@ -72,13 +70,13 @@ html:not([data-theme="dark"]) body.page-contacto .navbar.scrolled .nav-dropdown-
 }
 
 html:not([data-theme="dark"]) body.page-contacto .navbar .nav-theme-btn {
-  color: #fff;
+  color: var(--gt-blanco);
   background: rgba(255, 255, 255, 0.1);
 }
 
 html:not([data-theme="dark"]) body.page-contacto .navbar.scrolled .nav-theme-btn {
-  color: #313131;
-  background: #F4F0EF;
+  color: var(--gt-gris-profundo);
+  background: var(--gt-beige);
 }
 
 html:not([data-theme="dark"]) body.page-contacto .navbar.scrolled .nav-theme-btn:hover {
@@ -88,15 +86,15 @@ html:not([data-theme="dark"]) body.page-contacto .navbar.scrolled .nav-theme-btn
 /* Icono de hamburguesa blanco en página Contacto */
 body.page-contacto .navbar .nav-hamburger-bar,
 body.page-contacto .navbar.scrolled .nav-hamburger-bar {
-  background: #fff !important;
+  background: var(--gt-blanco) !important;
 }
 
 html:not([data-theme="dark"]) body.page-contacto .contacto-page {
-  background: #FAFAFA;
+  background: var(--gt-blanco);
 }
 
 html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
-  background: #313131;
+  background: var(--gt-gris-profundo);
 }
 
 /* Modo oscuro: header y lo que está arriba del header, misma tonalidad */
@@ -245,7 +243,7 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
 .contacto-hero-title {
   font-size: clamp(1.75rem, 3.2vw, 2.5rem);
   font-weight: 700;
-  color: #fff;
+  color: var(--gt-blanco);
   margin: 0 0 0.75rem 0;
   letter-spacing: -0.02em;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
@@ -272,11 +270,12 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
   width: 56px;
   height: 4px;
   margin: 0 auto 1.25rem;
-  background: var(--geo-military-green);
+  background: var(--gt-acento);
   border-radius: 2px;
   opacity: 0;
   transform: translateY(20px);
   animation: contacto-hero-fade-in 0.6s ease-out 0.6s forwards;
+  color: var(--gt-sobre-acento);
 }
 
 @keyframes contacto-hero-fade-in {
@@ -318,7 +317,7 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
 }
 
 .contacto-form-col {
-  background: #FAFAFA;
+  background: var(--gt-blanco);
   border-radius: 16px;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
   padding: 2rem 2.25rem;
@@ -354,7 +353,7 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
   padding: 0.85rem 1rem;
   border: 1px solid var(--contacto-border);
   border-radius: 12px;
-  background: #FAFAFA;
+  background: var(--gt-blanco);
   font-size: 1rem;
   color: var(--contacto-ink);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -366,12 +365,12 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
 }
 
 .contacto-input:focus {
-  border-color: var(--geo-military-green);
+  border-color: var(--gt-acento);
   box-shadow: 0 0 0 3px rgba(57, 81, 59, 0.12);
 }
 
 .contacto-input:focus-visible {
-  outline: 2px solid var(--geo-military-green);
+  outline: 2px solid var(--gt-acento);
   outline-offset: 2px;
 }
 
@@ -383,9 +382,9 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
 .contacto-submit {
   padding: 0.9rem 1.75rem;
   margin-top: 1rem;
-  background: var(--geo-military-green);
-  color: #fff;
-  border: 1px solid #ffffff;
+  background: var(--gt-acento);
+  color: var(--gt-sobre-acento);
+  border: 1px solid var(--gt-blanco);
   border-radius: 9999px;
   font-size: 1rem;
   font-weight: 600;
@@ -399,8 +398,9 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
 }
 
 .contacto-submit:hover {
-  background: var(--geo-military-green-hover-bg);
-  border-color: #ffffff;
+  background: var(--gt-blanco);
+  color: var(--gt-gris-profundo);
+  border-color: var(--gt-blanco);
   transform: translateY(-1px);
 }
 
@@ -435,13 +435,14 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
 .contacto-form-mensaje-success {
   background: rgba(57, 81, 59, 0.1);
   border: 1px solid rgba(57, 81, 59, 0.3);
-  color: var(--geo-military-green);
+  color: var(--gt-acento);
 }
 
 .contacto-form-mensaje-error {
-  background: rgba(220, 38, 38, 0.1);
-  border: 1px solid rgba(220, 38, 38, 0.3);
-  color: #dc2626;
+  background: rgba(230, 115, 60, 0.12);
+  border: 1px solid rgba(230, 115, 60, 0.5);
+  border-left: 4px solid var(--gt-terracota);
+  color: var(--gt-texto);
 }
 
 /* Región aria-live siempre presente en el DOM: vacía no ocupa espacio */
@@ -457,29 +458,32 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
 
 .contacto-field-error {
   margin-top: 0.35rem;
+  padding-left: 0.5rem;
+  border-left: 3px solid var(--gt-terracota);
+  font-weight: 500;
   font-size: 0.85rem;
   line-height: 1.4;
-  color: #dc2626;
+  color: var(--gt-texto);
 }
 
 [data-theme="dark"] .contacto-field-error {
-  color: #ff8a8a;
+  color: var(--gt-texto);
 }
 
 .contacto-input[aria-invalid="true"] {
-  border-color: #dc2626;
+  border-color: var(--gt-texto);
 }
 
 [data-theme="dark"] .contacto-form-mensaje-success {
   background: rgba(57, 81, 59, 0.2);
   border-color: rgba(57, 81, 59, 0.4);
-  color: #7cb342;
+  color: var(--gt-lime);
 }
 
 [data-theme="dark"] .contacto-form-mensaje-error {
-  background: rgba(220, 38, 38, 0.2);
-  border-color: rgba(220, 38, 38, 0.4);
-  color: #ef4444;
+  background: rgba(230, 115, 60, 0.2);
+  border-color: rgba(230, 115, 60, 0.4);
+  color: var(--gt-texto);
 }
 
 @keyframes slideIn {
@@ -503,7 +507,7 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
   background: var(--contacto-card-bg);
   border-radius: 16px;
   padding: 2rem 1.75rem;
-  color: #fff;
+  color: var(--gt-blanco);
   box-shadow: 0 8px 32px rgba(30, 58, 50, 0.25);
 }
 
@@ -511,7 +515,7 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
   font-size: 1.25rem;
   font-weight: 700;
   margin: 0 0 1rem 0;
-  color: #fff;
+  color: var(--gt-blanco);
   letter-spacing: -0.01em;
 }
 
@@ -577,15 +581,15 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
   height: 44px;
   border-radius: 50%;
   background: transparent;
-  border: 2px solid rgba(255, 255, 255, 0.4);
-  color: rgba(255, 255, 255, 0.9);
+  border: 2px solid var(--gt-grid-gray);
+  color: var(--gt-texto);
   transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .contacto-social-icon:hover {
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.6);
+  background: var(--gt-acento-hover-bg);
+  color: var(--gt-texto);
+  border-color: var(--gt-texto);
   transform: scale(1.08);
 }
 
@@ -608,7 +612,7 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
 [data-theme="dark"] .contacto-social-icon:hover {
   background: rgba(255, 255, 255, 0.2);
   border-color: rgba(255, 255, 255, 0.6);
-  color: #fff;
+  color: var(--gt-blanco);
 }
 
 /* Tres tarjetas: Teléfono, Correo, Ubicación */
@@ -627,7 +631,7 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
 }
 
 .contacto-info-card {
-  background: #FAFAFA;
+  background: var(--gt-blanco);
   border-radius: 16px;
   padding: 1.75rem 1.5rem;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
@@ -686,7 +690,7 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
 .contacto-map-container {
   width: 100%;
   height: 420px;
-  background: #E4E4E4;
+  background: var(--gt-borde);
 }
 
 .contacto-map-iframe {
@@ -760,16 +764,16 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
 
 /* Modo oscuro */
 [data-theme="dark"] .contacto-page {
-  background: #313131;
+  background: var(--gt-gris-profundo);
   color: rgba(255, 255, 255, 0.92);
 }
 
 [data-theme="dark"] .contacto-hero {
-  background: #313131;
+  background: var(--gt-gris-profundo);
 }
 
 [data-theme="dark"] .contacto-hero-title {
-  color: #fff;
+  color: var(--gt-blanco);
 }
 
 [data-theme="dark"] .contacto-hero-desc {
@@ -777,7 +781,7 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
 }
 
 [data-theme="dark"] .contacto-form-col {
-  background: #313131;
+  background: var(--gt-gris-profundo);
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
 }
 
@@ -788,31 +792,31 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
 [data-theme="dark"] .contacto-input {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.15);
-  color: #fff;
+  color: var(--gt-blanco);
 }
 
 [data-theme="dark"] .contacto-input::placeholder {
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(246, 246, 246, 0.82);
 }
 
 [data-theme="dark"] .contacto-card {
-  background: #313131;
+  background: var(--gt-gris-profundo);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
 }
 
 [data-theme="dark"] .contacto-info-card {
-  background: #313131;
+  background: var(--gt-gris-profundo);
   border-color: rgba(255, 255, 255, 0.08);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
 }
 
 [data-theme="dark"] .contacto-info-card-title,
 [data-theme="dark"] .contacto-info-card-value {
-  color: #fff;
+  color: var(--gt-blanco);
 }
 
 [data-theme="dark"] .contacto-info-card-desc {
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(246, 246, 246, 0.82);
 }
 
 [data-theme="dark"] .contacto-info-icon {

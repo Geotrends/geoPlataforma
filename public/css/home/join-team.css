@@ -1,107 +1,151 @@
-/* Home: bloque “únete al equipo” antes del footer */
+/* Home: "Únete al equipo" — tarjeta compacta (Verde Bosque + ondas), mismo lenguaje de bordes redondeados del resto del sitio.
+   Mobile-first: columna en móvil, dos columnas desde 860 px. Funciona igual en tema oscuro y claro. */
 .home-join-section {
-  position: relative;
-  padding: 4.5rem 2rem 5rem;
-  background: rgba(0, 0, 0, 0.06);
-  overflow: hidden;
+  padding: 1.25rem 1rem;
+  background: var(--gt-superficie); /* mismo tono que las demás secciones (Gris Profundo / Blanco Natural) */
 }
 
 .home-join-inner {
   position: relative;
-  z-index: 1;
-  max-width: 900px;
+  isolation: isolate;
+  overflow: hidden;
+  max-width: 1200px;
   margin: 0 auto;
-  text-align: center;
+  padding: 1.75rem 1.5rem;
+  display: grid;
+  gap: 1.5rem;
+  background: var(--gt-verde-bosque);
+  border: 1px solid color-mix(in srgb, var(--gt-lime) 30%, transparent);
+  border-radius: 24px;
+  color: var(--gt-blanco);
+  text-align: left;
+}
+.home-join-inner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('../../img_video/brand/ondas-04.webp') no-repeat right bottom / cover;
+  opacity: 0.5;
+}
+
+.home-join-eyebrow {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  padding: 0.2rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gt-gris-profundo);
+  background: var(--gt-lime);
+  border-radius: var(--gt-r-pill);
 }
 
 .home-join-title {
-  font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.4rem, 3vw, 2rem);
   font-weight: 700;
-  color: #313131;
+  line-height: 1.2;
   letter-spacing: -0.02em;
-  line-height: 1.25;
-  margin: 0 0 1rem;
+  color: var(--gt-blanco);
 }
 
 .home-join-lead {
-  font-size: clamp(1rem, 1.8vw, 1.125rem);
-  color: rgba(49, 49, 49, 0.85);
-  margin: 0 0 1.5rem;
+  text-align: left;
+  margin: 0 0 1.25rem;
+  font-size: 1rem;
   line-height: 1.5;
-}
-
-.home-join-tags {
-  list-style: none;
-  margin: 0 0 2rem;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.65rem 0.75rem;
-}
-
-.home-join-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.45rem 1rem;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: #313131;
-  background: #fff;
-  border: 1px solid rgba(49, 49, 49, 0.12);
-  border-radius: 999px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  color: rgba(246, 246, 246, 0.9);
 }
 
 .home-join-cta {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 0.75rem 1.5rem;
-  font-size: 1rem;
+  gap: 0.5rem;
+  padding: 0.7rem 1.4rem;
+  font-size: 0.95rem;
   font-weight: 600;
-  color: #fff;
-  background: #313131;
-  border-radius: 999px;
+  color: var(--gt-gris-profundo);
+  background: var(--gt-lime);
+  border: 1px solid var(--gt-lime);
+  border-radius: var(--gt-r-pill);
   text-decoration: none;
-  transition: background 0.2s ease, transform 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.home-join-cta::after {
+  content: "→";
+  transition: transform 0.2s ease;
+}
+.home-join-cta:hover,
+.home-join-cta:focus-visible {
+  background: var(--gt-blanco);
+  border-color: var(--gt-blanco);
+  color: var(--gt-gris-profundo);
+}
+.home-join-cta:hover::after {
+  transform: translateX(4px);
 }
 
-.home-join-cta:hover {
-  background: #1a1a1a;
-  transform: translateY(-1px);
+/* Intereses: chips con punto Lime; en móvil, una fila con scroll horizontal para ahorrar alto */
+.home-join-tags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 0.6rem;
+  align-content: center;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.home-join-tags::-webkit-scrollbar {
+  display: none;
+}
+.home-join-tag {
+  flex: none;
+  scroll-snap-align: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--gt-blanco);
+  background: rgba(246, 246, 246, 0.08);
+  border: 1px solid rgba(246, 246, 246, 0.28);
+  border-radius: var(--gt-r-pill);
+  backdrop-filter: blur(6px);
+  transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+.home-join-tag::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--gt-lime);
+}
+.home-join-tag:hover {
+  background: rgba(246, 246, 246, 0.16);
+  border-color: var(--gt-lime);
+  transform: translateY(-2px);
 }
 
-[data-theme="dark"] .home-join-section {
-  background: #1a1a1a;
-}
-
-[data-theme="dark"] .home-join-title {
-  color: #fff;
-}
-
-[data-theme="dark"] .home-join-lead {
-  color: rgba(255, 255, 255, 0.72);
-}
-
-[data-theme="dark"] .home-join-tag {
-  color: rgba(255, 255, 255, 0.92);
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: none;
-}
-
-[data-theme="dark"] .home-join-cta {
-  background: #fff;
-  color: #313131;
-}
-
-[data-theme="dark"] .home-join-cta:hover {
-  background: rgba(255, 255, 255, 0.9);
-}
-
-@media (max-width: 520px) {
+@media (min-width: 860px) {
   .home-join-section {
-    padding: 3.25rem 1.25rem 3.5rem;
+    padding: 1.5rem 2rem;
+  }
+  .home-join-inner {
+    grid-template-columns: 1.35fr 1fr;
+    align-items: center;
+    gap: 2.5rem;
+    padding: 1.75rem 2.5rem;
+  }
+  .home-join-tags {
+    flex-wrap: wrap;
+    overflow: visible;
+    justify-content: flex-end;
+    gap: 0.7rem;
   }
 }

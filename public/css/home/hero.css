@@ -7,7 +7,7 @@ body.page-home {
 /* Asegurar que no haya espacio antes del hero */
 body.page-home .navbar {
     position: fixed !important;
-    top: 0;
+    top: 1rem; /* misma separación superior que el resto de páginas */
 }
 
 /* En home, mantener SIEMPRE pegado arriba incluso cuando entra .scrolled */
@@ -15,14 +15,13 @@ body.page-home .navbar.scrolled,
 body.page-home .navbar.scrolled.section-image,
 body.page-home .navbar.scrolled.section-dark {
     position: fixed !important;
-    top: 0 !important;
+    top: 1rem !important;
 }
 
 /* Logo blanco en página de inicio */
 body.page-home .navbar .logo-img,
 body.page-home .navbar:not(.scrolled) .logo-img,
 body.page-home .navbar.scrolled .logo-img {
-    filter: brightness(0) invert(1) !important; /* Logo blanco siempre en inicio */
 }
 
 .hero {
@@ -172,7 +171,7 @@ body.page-home .navbar.scrolled .logo-img {
     width: clamp(88px, 18vw, 160px);
     height: clamp(88px, 18vw, 160px);
     margin: 1rem auto 0.75rem;
-    color: #fff;
+    color: var(--gt-blanco);
     opacity: 0;
     overflow: hidden;
     border-radius: 50%;
@@ -219,8 +218,8 @@ body.page-home .navbar.scrolled .logo-img {
     line-height: 1.25;
     margin: 0;
     letter-spacing: -0.02em;
-    color: #ffffff;
-    -webkit-text-fill-color: #ffffff;
+    color: var(--gt-blanco);
+    -webkit-text-fill-color: var(--gt-blanco);
     text-shadow: 
         0 0 4px rgba(0, 0, 0, 0.8),
         0 0 8px rgba(0, 0, 0, 0.6),
@@ -248,8 +247,8 @@ body.page-home .navbar.scrolled .logo-img {
 .hero-tagline {
     font-size: clamp(0.95rem, 1.5vw, 1.1rem);
     font-weight: 400;
-    color: #ffffff;
-    -webkit-text-fill-color: #ffffff;
+    color: var(--gt-blanco);
+    -webkit-text-fill-color: var(--gt-blanco);
     margin-bottom: 2rem;
     letter-spacing: 0.01em;
     line-height: 1.5;
@@ -277,12 +276,12 @@ body.page-home .navbar.scrolled .logo-img {
     gap: 0.5rem;
     padding: 0.875rem 1.75rem;
     background: transparent;
-    color: #fff;
+    color: var(--gt-blanco);
     font-weight: 600;
     font-size: 1rem;
     text-decoration: none;
     border-radius: 9999px;
-    border: 2px solid var(--geo-military-green);
+    border: 2px solid var(--gt-acento);
     cursor: pointer;
     transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
@@ -292,8 +291,8 @@ body.page-home .navbar.scrolled .logo-img {
 .hero-cta:hover,
 .hero-cta:active,
 .hero-cta:focus {
-    background: var(--geo-military-green-hover-bg);
-    border-color: var(--geo-military-green);
+    background: var(--gt-acento-hover-bg);
+    border-color: var(--gt-acento);
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(57, 81, 59, 0.25);
 }
@@ -315,10 +314,10 @@ body.page-home .navbar.scrolled .logo-img {
     background: linear-gradient(
         to bottom,
         transparent 0%,
-        rgba(49, 49, 49, 0.15) 20%,
-        rgba(49, 49, 49, 0.4) 45%,
-        rgba(49, 49, 49, 0.75) 75%,
-        #313131 100%
+        rgba(60, 60, 59, 0.15) 20%,
+        rgba(60, 60, 59, 0.4) 45%,
+        rgba(60, 60, 59, 0.75) 75%,
+        var(--gt-gris-profundo) 100%
     );
 }
 
@@ -327,8 +326,8 @@ body.page-home .navbar.scrolled .logo-img {
 [data-theme="dark"] .hero .hero-tagline,
 body.page-home .hero .hero-title,
 body.page-home .hero .hero-tagline {
-    color: #ffffff;
-    -webkit-text-fill-color: #ffffff;
+    color: var(--gt-blanco);
+    -webkit-text-fill-color: var(--gt-blanco);
 }
 
 /* Hero responsive: tablet */
@@ -340,19 +339,18 @@ body.page-home .hero .hero-tagline {
     .hero-content {
         max-width: 100%;
         margin-top: 1rem;
-        color: #ffffff;
+        color: var(--gt-blanco);
     }
     /* Blanco puro en viewport estrechos (evita aspecto gris por herencia, sombras o subpixel) */
     .hero-title,
     .hero-tagline {
-        color: #ffffff !important;
-        -webkit-text-fill-color: #ffffff !important;
+        color: var(--gt-blanco) !important;
+        -webkit-text-fill-color: var(--gt-blanco) !important;
         text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
     }
     .hero-data-logo .hero-logo-img,
     .hero-data-logo svg {
         opacity: 1;
-        filter: brightness(0) invert(1) drop-shadow(0 2px 12px rgba(0, 0, 0, 0.35));
     }
     .hero-title {
         font-size: clamp(1.75rem, 4.5vw, 2.75rem);
