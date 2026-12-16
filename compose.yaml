@@ -100,6 +100,42 @@ services:
       s3:
         condition: service_healthy
 
+  # Acceso con doble factor, igual que en producción: docker compose --profile acceso up -d
+  traefik:
+    image: traefik:v3.7.22
+    profiles: [acceso]
+    command:
+      - --entrypoints.web.address=:8443
+      - --providers.file.filename=/acceso.yml
+    environment: &acceso
+      ACCESO_DOMINIO: geotrends.localhost
+      ACCESO_HOST: acceso.geotrends.localhost
+      ACCESO_CMS_HOST: cms.geotrends.localhost
+      ACCESO_PUERTO: ":${ACCESO_PORT:-8443}"
+    volumes:
+      - ./docker/traefik/acceso.yml:/acceso.yml:ro
+    ports:
+      - "127.0.0.1:${ACCESO_PORT:-8443}:8443"
+    depends_on:
+      authelia:
+        condition: service_healthy
+    restart: unless-stopped
+
+  authelia:
+    image: authelia/authelia:4.39.28
+    profiles: [acceso]
+    environment:
+      <<: *acceso
+      X_AUTHELIA_CONFIG_FILTERS: template
+      AUTHELIA_SESSION_SECRET: ${ACCESO_SESSION_SECRET:-}
+      AUTHELIA_STORAGE_ENCRYPTION_KEY: ${ACCESO_STORAGE_KEY:-}
+    volumes:
+      - ./docker/authelia/configuration.yml:/config/configuration.yml:ro
+      - ${ACCESO_USERS_DIR:-./docker/authelia}:/users:ro
+      - authelia-data:/data
+    restart: unless-stopped
+
 volumes:
+  authelia-data:
   postgres-data:
   s3-data:
