@@ -6,10 +6,10 @@ Documento de diseño. **Nada de esto está implementado todavía.** Las tareas y
 
 | Tema | Decisión |
 |---|---|
-| Contenido | Directus sobre Postgres |
+| Contenido | Directus sobre Postgres. **Todo** el contenido, incluidos inicio, servicios, menús y SEO |
 | Archivos (imágenes, videos, adjuntos) | S3 (nunca en Postgres ni en disco). Directus guarda solo la referencia |
 | Sitio | Estático, **generado en el build** con el contenido de Directus |
-| Servidor | Dokploy en una EC2; el sitio sale de un contenedor nginx |
+| Servidor | Dokploy en la EC2 existente (`t2.medium`, 4 GB); el sitio sale de un contenedor nginx |
 | Medios | S3 privado detrás de CloudFront |
 | Credenciales AWS | Rol de instancia (sin llaves en variables de entorno) |
 | Build y despliegue | Dokploy construye con un Dockerfile multi-etapa y despliega. GitHub Actions queda solo para el CI de los PR |
@@ -19,7 +19,7 @@ Documento de diseño. **Nada de esto está implementado todavía.** Las tareas y
 
 ```mermaid
 flowchart LR
-  A[Editor publica en Directus] --> B[Webhook por red interna]
+  A[Editor pulsa Publicar sitio en Directus] --> B[Webhook por red interna]
   B --> C[Contenedor de respaldos]
   C --> D[pg_dump con usuario de solo lectura]
   D --> E[Subida a S3 con hash del commit]
