@@ -1,0 +1,198 @@
+# Geotrends v2 · Arquitectura objetivo (borrador)
+
+Documento de diseño. **Nada de esto está implementado todavía.** Sirve para acordar el alcance antes de abrir `v2/docker` y `v2/cms-directus`.
+
+## Decisiones tomadas
+
+| Tema | Decisión |
+|---|---|
+| Contenido | Directus sobre Postgres |
+| Archivos (imágenes, videos, adjuntos) | S3 (nunca en Postgres ni en disco). Directus guarda solo la referencia |
+| Sitio | Estático, **generado en el build** con el contenido de Directus |
+| Servidor | Dokploy en una EC2; el sitio sale de un contenedor nginx |
+| Medios | S3 privado detrás de CloudFront |
+| Credenciales AWS | Rol de instancia (sin llaves en variables de entorno) |
+| Build y despliegue | GitHub Actions, integrado con Dokploy |
+| Respaldos | Dump de Postgres a S3 antes de cada build, versionado y con retención |
+
+## Flujo de publicación
+
+```mermaid
+flowchart LR
+  A[Editor publica en Directus] --> B[Webhook / Flow]
+  B --> C[GitHub Actions]
+  C --> D[Respaldo: pg_dump a S3 con hash del commit]
+  D --> E[Build: lee la API de Directus y genera dist/]
+  E --> F[Imagen Docker con nginx]
+  F --> G[Dokploy despliega]
+  G --> H[Sitio en línea]
+  E -. falla .-> I[No se despliega; sigue la versión anterior]
+```
+
+Si el respaldo o el build fallan, el flujo se detiene y la versión en línea no cambia.
+
+## Respaldos y retención
+
+| Qué | Dónde | Protección |
+|---|---|---|
+| Contenido | Postgres → dump en bucket de respaldos | Versionado + retención (abajo) |
+| Archivos | Bucket de medios | Versionado del bucket |
+| Sitio generado | Imágenes de Dokploy | Rollback redesplegando la imagen anterior |
+| Disco de la EC2 | EBS | Snapshots diarios (DLM, pendiente en la plantilla) |
+
+Retención del dump (mismo nombre de archivo, bucket con versionado):
+- Siempre se conservan las **5 versiones más recientes**, sin importar su edad.
+- A los **30 días** pasan a Glacier Instant Retrieval; a los **730 días** (2 años) se borran, salvo que estén entre las 5 más recientes.
+- Cada dump lleva como metadato el **hash del commit** desplegado.
+
+Restaurar una versión exacta = dump de Postgres + estado del bucket de medios (versiones) + commit de código.
+
+## Plantilla de CloudFormation (borrador, sin validar)
+
+No se ha ejecutado `cfn-lint` ni desplegado. Falta añadir la política de snapshots (DLM) y el dominio propio de CloudFront.
+
+```yaml
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Geotrends v2 - medios, respaldos y rol de instancia
+
+Parameters:
+  Env: { Type: String, Default: prod }
+
+Resources:
+  MediaBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration: { Status: Enabled }
+      LifecycleConfiguration:
+        Rules:
+          - Id: limpiar-versiones-antiguas
+            Status: Enabled
+            NoncurrentVersionExpiration: { NoncurrentDays: 90 }
+            AbortIncompleteMultipartUpload: { DaysAfterInitiation: 7 }
+
+  BackupsBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration: { Status: Enabled }
+      LifecycleConfiguration:
+        Rules:
+          - Id: retencion-respaldos
+            Status: Enabled
+            NoncurrentVersionTransitions:
+              - { StorageClass: GLACIER_IR, TransitionInDays: 30 }
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 730
+              NewerNoncurrentVersions: 5
+            AbortIncompleteMultipartUpload: { DaysAfterInitiation: 7 }
+
+  MediaOAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "geotrends-media-${Env}"
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  MediaDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Origins:
+          - Id: media
+            DomainName: !GetAtt MediaBucket.RegionalDomainName
+            S3OriginConfig: { OriginAccessIdentity: "" }
+            OriginAccessControlId: !GetAtt MediaOAC.Id
+        DefaultCacheBehavior:
+          TargetOriginId: media
+          ViewerProtocolPolicy: redirect-to-https
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6  # CachingOptimized
+          Compress: true
+
+  MediaBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref MediaBucket
+      PolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal: { Service: cloudfront.amazonaws.com }
+            Action: s3:GetObject
+            Resource: !Sub "${MediaBucket.Arn}/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${MediaDistribution}"
+
+  InstanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ec2.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+      Policies:
+        - PolicyName: medios-y-respaldos
+          PolicyDocument:
+            Statement:
+              - Effect: Allow
+                Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+                Resource: !Sub "${MediaBucket.Arn}/*"
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt MediaBucket.Arn
+              - Effect: Allow
+                Action: s3:PutObject          # solo escribir; sin borrar respaldos
+                Resource: !Sub "${BackupsBucket.Arn}/*"
+
+  InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties: { Roles: [!Ref InstanceRole] }
+
+Outputs:
+  MediaBucketName: { Value: !Ref MediaBucket }
+  BackupsBucketName: { Value: !Ref BackupsBucket }
+  MediaCdnDomain: { Value: !GetAtt MediaDistribution.DomainName }
+  InstanceProfileName: { Value: !Ref InstanceProfile }
+```
+
+Requisito en la EC2: `HttpPutResponseHopLimit = 2` (IMDSv2), para que los contenedores lean las credenciales del rol.
+
+## Orden de ramas
+
+1. `v2/docker`, solo en local: compose con Postgres, MinIO (S3 local) y el sitio en nginx.
+2. `v2/cms-directus`: Directus en ese compose, colecciones, migración de contenido, build que lee la API.
+3. Despliegue: plantilla de CloudFormation, Dokploy en EC2, GitHub Actions y respaldos.
+
+`v2/db` no se abre salvo que aparezcan tablas propias fuera de Directus.
+
+## Pendientes de decisión
+
+- **El dump corre donde está Postgres (la EC2), no en el runner de GitHub.** Propuesta: el workflow lanza el respaldo con **AWS SSM Run Command** (usa el rol de instancia, sin abrir puertos ni SSH). Alternativa: SSH.
+- Quién puede publicar en Directus y con qué rol (borrador vs publicado).
+- Cuánto tarda el build con el volumen real de contenido (si crece, se podrá regenerar solo lo que cambió).
+- Dominio propio para medios (por ejemplo `media.geotrends.co`) y certificado.
+- Token de Directus para el build: solo lectura, guardado como secreto en GitHub.
