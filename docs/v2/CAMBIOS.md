@@ -16,7 +16,7 @@ git log --oneline main..v2/main   # todo lo que difiere de producción
 | `v2/optimizacion` | Rendimiento, accesibilidad, seguridad, build, CI y pruebas | `perf`, `feat(a11y)`, `fix(seguridad)`, `build`, `ci`, `test` |
 | `v2/brandbook` | Identidad visual, tema claro/oscuro, estructura de páginas | `feat(brand)`, `style(brand)`, `refactor(html)`, `feat(ui)` |
 | `v2/docker` | Contenedores y entorno local | `build(docker)` |
-| `v2/cms-directus` | CMS con Directus | `feat(cms)` |
+| `v2/cms-strapi` | CMS con Strapi | `feat(cms)` |
 | `v2/despliegue` | AWS, Dokploy, S3 y respaldos | `feat(infra)`, `ci(deploy)` |
 | `v2/db` | Base de datos (solo si hace falta) | `feat(db)` |
 
@@ -28,8 +28,8 @@ Reglas: las ramas nuevas parten del `v2/main` actualizado; commits en formato Co
 |---|---|---|---|
 | Optimización | `v2/optimizacion` | Hecho, integrado en `v2/main` | `v2.0.0-alpha.1` |
 | Brandbook | `v2/brandbook` | Hecho, integrado en `v2/main` | `v2.0.0-alpha.2` |
-| Docker + Dokploy + S3 | `v2/docker` | Pendiente (1.º) | — |
-| CMS Directus | `v2/cms-directus` | Pendiente (2.º) | — |
+| Docker | `v2/docker` | Hecho, integrado en `v2/main` | `v2.0.0-alpha.3` |
+| CMS Strapi | `v2/cms-strapi` | Pendiente (2.º) | — |
 | Despliegue | `v2/despliegue` | Pendiente (3.º) | — |
 | Base de datos | `v2/db` | Solo si hace falta | — |
 
@@ -58,6 +58,16 @@ Reglas: las ramas nuevas parten del `v2/main` actualizado; commits en formato Co
 - Contraste por revisar: descripción de tarjetas de proyecto (oscuro), subtítulo en Trabaja con nosotros (claro), chips de etiquetas en proyectos.
 - No existe versión del logo sin tagline.
 - Lighthouse no se ha vuelto a ejecutar tras el rediseño.
+
+## Docker · `v2/docker`
+
+- **Sitio en nginx:** imagen multi-etapa sin root, rutas limpias, 404 por idioma, caché y cabeceras de seguridad.
+- **Entorno local:** Postgres y S3 (SeaweedFS) con `docker compose`.
+- **CI:** construye la imagen y corre contra ella las pruebas y Lighthouse.
+- **`/version.json`:** commit y fecha de lo publicado.
+- **Corrección:** teléfono y WhatsApp del footer en 12 páginas.
+
+Guía: [DOCKER.md](DOCKER.md).
 
 ## Siguientes ramas
 

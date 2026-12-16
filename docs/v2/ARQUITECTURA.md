@@ -6,11 +6,14 @@ Documento de diseño. **Nada de esto está implementado todavía.** Las tareas y
 
 | Tema | Decisión |
 |---|---|
-| Contenido | Directus sobre Postgres. **Todo** el contenido, incluidos inicio, servicios, menús y SEO |
-| Archivos (imágenes, videos, adjuntos) | S3 (nunca en Postgres ni en disco). Directus guarda solo la referencia |
-| Sitio | Estático, **generado en el build** con el contenido de Directus |
+| Contenido | Strapi sobre Postgres. **Todo** el contenido, incluidos inicio, servicios, menús y SEO |
+| Archivos (imágenes, videos, adjuntos) | S3 (nunca en Postgres ni en disco). Strapi guarda solo la referencia |
+| Sitio | Estático, **generado en el build** con el contenido de Strapi |
 | Servidor | Dokploy en la EC2 existente (`t2.medium`, 4 GB); el sitio sale de un contenedor nginx |
 | Medios | S3 privado detrás de CloudFront |
+| Acceso al CMS | Authelia delante del panel: contraseña y código de Google Authenticator; después, el usuario de Strapi |
+| Imagen de Strapi | Se construye en GitHub Actions (pide unos 2,4 GB) y la EC2 solo la descarga |
+| Historial de contenido | Extensión propia de Strapi, guardada en Postgres |
 | Credenciales AWS | Rol de instancia (sin llaves en variables de entorno) |
 | Build y despliegue | Dokploy construye con un Dockerfile multi-etapa y despliega. GitHub Actions queda solo para el CI de los PR |
 | Respaldos | Dump de Postgres a S3 antes de cada build, versionado y con retención |
@@ -19,12 +22,12 @@ Documento de diseño. **Nada de esto está implementado todavía.** Las tareas y
 
 ```mermaid
 flowchart LR
-  A[Editor pulsa Publicar sitio en Directus] --> B[Webhook por red interna]
+  A[Editor pulsa Publicar sitio en Strapi] --> B[Webhook por red interna]
   B --> C[Contenedor de respaldos]
   C --> D[pg_dump con usuario de solo lectura]
   D --> E[Subida a S3 con hash del commit]
   E --> F[API de despliegue de Dokploy]
-  F --> G[Build en Dokploy: lee la API de Directus y genera dist/]
+  F --> G[Build en Dokploy: lee la API de Strapi y genera dist/]
   G --> H[Imagen Docker con nginx]
   H --> I[Dokploy despliega]
   I --> J[Sitio en línea]
@@ -36,10 +39,10 @@ Si el respaldo o el build fallan, el flujo se detiene y la versión en línea no
 
 ### Contenedor de respaldos
 
-- Corre en el mismo compose que Postgres y Directus, en la red interna; no se publica ningún puerto.
+- Corre en el mismo compose que Postgres y Strapi, en la red interna; no se publica ningún puerto.
 - Se conecta con un usuario de Postgres que solo tiene el rol `pg_read_all_data`: puede leer y volcar, no modificar.
 - Escribe en S3 con el rol de instancia, que solo permite `PutObject` en el bucket de respaldos.
-- Expone un endpoint interno protegido con un secreto compartido que Directus envía en su webhook.
+- Expone un endpoint interno protegido con un secreto compartido que Strapi envía en su webhook.
 - Al terminar el dump con éxito llama a la API de Dokploy para iniciar el build, con un token guardado como secreto. No hace falta ningún token de GitHub en el servidor.
 
 ## Respaldos y retención
@@ -194,16 +197,16 @@ Requisito en la EC2: `HttpPutResponseHopLimit = 2` (IMDSv2), para que los conten
 ## Orden de ramas
 
 1. `v2/docker`, solo en local: compose con Postgres, un S3 local y el sitio en nginx. MinIO queda descartado: ya no publica imágenes Docker y está en mantenimiento.
-2. `v2/cms-directus`: Directus en ese compose, colecciones, migración de contenido, build que lee la API.
+2. `v2/cms-strapi`: Strapi en ese compose, colecciones, migración de contenido, build que lee la API.
 3. `v2/despliegue`: plantilla de CloudFormation, Dokploy en EC2 y respaldos. GitHub Actions sigue como CI de PR.
 
-`v2/db` no se abre salvo que aparezcan tablas propias fuera de Directus.
+`v2/db` no se abre salvo que aparezcan tablas propias fuera de Strapi.
 
 ## Pendientes de decisión
 
-- Tamaño de la EC2: el build corre en la misma instancia que Postgres y Directus. Dimensionarla (CPU y memoria) con el build real; si es pesado, mover esa etapa a GitHub Actions es un cambio pequeño porque el Dockerfile es el mismo.
+- Tamaño de la EC2: el build corre en la misma instancia que Postgres y Strapi. Dimensionarla (CPU y memoria) con el build real; si es pesado, mover esa etapa a GitHub Actions es un cambio pequeño porque el Dockerfile es el mismo.
 - Permisos y rotación del token de la API de Dokploy que usa el contenedor de respaldos.
-- Quién puede publicar en Directus y con qué rol (borrador vs publicado).
+- Quién puede publicar en Strapi y con qué rol (borrador vs publicado).
 - Cuánto tarda el build con el volumen real de contenido (si crece, se podrá regenerar solo lo que cambió).
 - Dominio propio para medios (por ejemplo `media.geotrends.co`) y certificado.
-- Token de Directus para el build: solo lectura, guardado como secreto del build en Dokploy.
+- Token de Strapi para el build: solo lectura, guardado como secreto del build en Dokploy.
