@@ -1,6 +1,6 @@
 # Geotrends v2 · Arquitectura objetivo (borrador)
 
-Documento de diseño. **Nada de esto está implementado todavía.** Sirve para acordar el alcance antes de abrir `v2/docker` y `v2/cms-directus`.
+Documento de diseño. **Nada de esto está implementado todavía.** Las tareas y las decisiones abiertas están en [PLAN.md](PLAN.md).
 
 ## Decisiones tomadas
 
@@ -23,7 +23,7 @@ flowchart LR
   B --> C[Contenedor de respaldos]
   C --> D[pg_dump con usuario de solo lectura]
   D --> E[Subida a S3 con hash del commit]
-  E --> F[Webhook de despliegue de Dokploy]
+  E --> F[API de despliegue de Dokploy]
   F --> G[Build en Dokploy: lee la API de Directus y genera dist/]
   G --> H[Imagen Docker con nginx]
   H --> I[Dokploy despliega]
@@ -40,7 +40,7 @@ Si el respaldo o el build fallan, el flujo se detiene y la versión en línea no
 - Se conecta con un usuario de Postgres que solo tiene el rol `pg_read_all_data`: puede leer y volcar, no modificar.
 - Escribe en S3 con el rol de instancia, que solo permite `PutObject` en el bucket de respaldos.
 - Expone un endpoint interno protegido con un secreto compartido que Directus envía en su webhook.
-- Al terminar el dump con éxito llama al webhook de despliegue de Dokploy para iniciar el build. No hace falta ningún token de GitHub en el servidor.
+- Al terminar el dump con éxito llama a la API de Dokploy para iniciar el build, con un token guardado como secreto. No hace falta ningún token de GitHub en el servidor.
 
 ## Respaldos y retención
 
@@ -48,7 +48,7 @@ Si el respaldo o el build fallan, el flujo se detiene y la versión en línea no
 |---|---|---|
 | Contenido | Postgres → dump en bucket de respaldos | Versionado + retención (abajo) |
 | Archivos | Bucket de medios | Versionado del bucket |
-| Sitio generado | Imágenes de Dokploy | Rollback redesplegando la imagen anterior |
+| Sitio generado | Imágenes en un registro (ECR) | Rollback desde Dokploy; requiere configurar ese registro |
 | Disco de la EC2 | EBS | Snapshots diarios (DLM, pendiente en la plantilla) |
 
 Retención del dump (mismo nombre de archivo, bucket con versionado):
@@ -193,16 +193,16 @@ Requisito en la EC2: `HttpPutResponseHopLimit = 2` (IMDSv2), para que los conten
 
 ## Orden de ramas
 
-1. `v2/docker`, solo en local: compose con Postgres, MinIO (S3 local) y el sitio en nginx.
+1. `v2/docker`, solo en local: compose con Postgres, un S3 local y el sitio en nginx. MinIO queda descartado: ya no publica imágenes Docker y está en mantenimiento.
 2. `v2/cms-directus`: Directus en ese compose, colecciones, migración de contenido, build que lee la API.
-3. Despliegue: plantilla de CloudFormation, Dokploy en EC2 y respaldos. GitHub Actions sigue como CI de PR.
+3. `v2/despliegue`: plantilla de CloudFormation, Dokploy en EC2 y respaldos. GitHub Actions sigue como CI de PR.
 
 `v2/db` no se abre salvo que aparezcan tablas propias fuera de Directus.
 
 ## Pendientes de decisión
 
 - Tamaño de la EC2: el build corre en la misma instancia que Postgres y Directus. Dimensionarla (CPU y memoria) con el build real; si es pesado, mover esa etapa a GitHub Actions es un cambio pequeño porque el Dockerfile es el mismo.
-- Cómo proteger el webhook de despliegue de Dokploy (secreto, red interna).
+- Permisos y rotación del token de la API de Dokploy que usa el contenedor de respaldos.
 - Quién puede publicar en Directus y con qué rol (borrador vs publicado).
 - Cuánto tarda el build con el volumen real de contenido (si crece, se podrá regenerar solo lo que cambió).
 - Dominio propio para medios (por ejemplo `media.geotrends.co`) y certificado.
