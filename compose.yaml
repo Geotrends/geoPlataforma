@@ -1,0 +1,74 @@
+# Entorno local de la v2: sitio en nginx, Postgres y almacenamiento S3.
+# Uso: cp .env.example .env && docker compose up -d --build   (guía: docs/v2/DOCKER.md)
+# Solo para desarrollo: en producción S3 es AWS y las credenciales salen del rol de la EC2.
+name: geotrends
+
+services:
+  web:
+    build:
+      context: .
+      args:
+        SOURCE_COMMIT: ${SOURCE_COMMIT:-desarrollo}
+    image: geotrends-web:dev
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17.12-alpine3.24
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?copia .env.example a .env}
+      POSTGRES_USER: ${POSTGRES_USER:?copia .env.example a .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copia .env.example a .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  # SeaweedFS hace de S3. MinIO dejó de publicar imágenes Docker.
+  s3:
+    image: chrislusf/seaweedfs:4.58
+    command: server -dir=/data -ip=s3 -ip.bind=0.0.0.0 -s3 -s3.port=8333 -volume.max=20 -master.volumeSizeLimitMB=1024
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?copia .env.example a .env}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?copia .env.example a .env}
+    ports:
+      - "127.0.0.1:${S3_PORT:-8333}:8333"
+    volumes:
+      - s3-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8333/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    restart: unless-stopped
+
+  # Crea los buckets con versionado y termina
+  s3-init:
+    image: amazon/aws-cli:2.44.2
+    entrypoint: ["/bin/sh", "/init-buckets.sh"]
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?copia .env.example a .env}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?copia .env.example a .env}
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://s3:8333
+      BUCKETS: ${S3_MEDIA_BUCKET:-geotrends-media} ${S3_BACKUPS_BUCKET:-geotrends-backups}
+    volumes:
+      - ./docker/s3/init-buckets.sh:/init-buckets.sh:ro
+    depends_on:
+      s3:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  s3-data:
