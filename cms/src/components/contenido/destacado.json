@@ -1,0 +1,8 @@
+{
+  "collectionName": "componentes_contenido_destacados",
+  "info": { "displayName": "Destacado", "icon": "quote", "description": "Introducción o conclusión resaltada" },
+  "options": {},
+  "attributes": {
+    "texto": { "type": "text", "required": true }
+  }
+}

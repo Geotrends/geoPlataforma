@@ -1,4 +1,4 @@
-# Entorno local de la v2: sitio en nginx, Postgres y almacenamiento S3.
+# Entorno local de la v2: sitio en nginx, CMS (Strapi), Postgres y almacenamiento S3.
 # Uso: cp .env.example .env && docker compose up -d --build   (guía: docs/v2/DOCKER.md)
 # Solo para desarrollo: en producción S3 es AWS y las credenciales salen del rol de la EC2.
 name: geotrends
@@ -14,6 +14,36 @@ services:
       - "127.0.0.1:${WEB_PORT:-8080}:8080"
     read_only: true
     tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  cms:
+    build: ./cms
+    image: geotrends-cms:dev
+    environment:
+      DATABASE_HOST: postgres
+      DATABASE_NAME: ${POSTGRES_DB:?copia .env.example a .env}
+      DATABASE_USERNAME: ${POSTGRES_USER:?copia .env.example a .env}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?copia .env.example a .env}
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?copia .env.example a .env}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?copia .env.example a .env}
+      S3_ENDPOINT: http://s3:8333
+      S3_MEDIA_BUCKET: ${S3_MEDIA_BUCKET:-geotrends-media}
+      S3_PUBLIC_URL: http://localhost:${S3_PORT:-8333}/${S3_MEDIA_BUCKET:-geotrends-media}
+      STRAPI_PLUGIN_I18N_INIT_LOCALE_CODE: es
+      APP_KEYS: ${CMS_APP_KEYS:?copia .env.example a .env}
+      API_TOKEN_SALT: ${CMS_API_TOKEN_SALT:?copia .env.example a .env}
+      ADMIN_JWT_SECRET: ${CMS_ADMIN_JWT_SECRET:?copia .env.example a .env}
+      TRANSFER_TOKEN_SALT: ${CMS_TRANSFER_TOKEN_SALT:?copia .env.example a .env}
+      ENCRYPTION_KEY: ${CMS_ENCRYPTION_KEY:?copia .env.example a .env}
+    ports:
+      - "127.0.0.1:${CMS_PORT:-1337}:1337"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      s3-init:
+        condition: service_completed_successfully
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
@@ -62,6 +92,7 @@ services:
       AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?copia .env.example a .env}
       AWS_DEFAULT_REGION: us-east-1
       AWS_ENDPOINT_URL: http://s3:8333
+      MEDIA_BUCKET: ${S3_MEDIA_BUCKET:-geotrends-media}
       BUCKETS: ${S3_MEDIA_BUCKET:-geotrends-media} ${S3_BACKUPS_BUCKET:-geotrends-backups}
     volumes:
       - ./docker/s3/init-buckets.sh:/init-buckets.sh:ro

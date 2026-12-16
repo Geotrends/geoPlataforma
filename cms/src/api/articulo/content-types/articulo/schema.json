@@ -1,0 +1,49 @@
+{
+  "kind": "collectionType",
+  "collectionName": "articulos",
+  "info": {
+    "singularName": "articulo",
+    "pluralName": "articulos",
+    "displayName": "Artículo del blog",
+    "description": "Entradas del blog"
+  },
+  "options": { "draftAndPublish": true },
+  "pluginOptions": { "i18n": { "localized": true } },
+  "attributes": {
+    "titulo": {
+      "type": "string",
+      "required": true,
+      "maxLength": 120,
+      "pluginOptions": { "i18n": { "localized": true } }
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "titulo",
+      "required": true,
+      "pluginOptions": { "i18n": { "localized": true } }
+    },
+    "resumen": {
+      "type": "text",
+      "required": true,
+      "maxLength": 220,
+      "pluginOptions": { "i18n": { "localized": true } }
+    },
+    "portada": {
+      "type": "media",
+      "multiple": false,
+      "required": true,
+      "allowedTypes": ["images"],
+      "pluginOptions": { "i18n": { "localized": false } }
+    },
+    "cuerpo": {
+      "type": "dynamiczone",
+      "components": ["contenido.texto", "contenido.imagen", "contenido.destacado"],
+      "pluginOptions": { "i18n": { "localized": true } }
+    },
+    "relacionados": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::articulo.articulo"
+    }
+  }
+}

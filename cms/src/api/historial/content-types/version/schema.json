@@ -1,0 +1,28 @@
+{
+  "kind": "collectionType",
+  "collectionName": "historial_versiones",
+  "info": {
+    "singularName": "version",
+    "pluralName": "versiones",
+    "displayName": "Versión del historial",
+    "description": "La escribe src/historial; no se edita desde el panel ni se expone en la API"
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {
+    "content-manager": { "visible": false },
+    "content-type-builder": { "visible": false }
+  },
+  "attributes": {
+    "tipo": { "type": "string", "required": true },
+    "documento": { "type": "string", "required": true },
+    "idioma": { "type": "string" },
+    "accion": {
+      "type": "enumeration",
+      "enum": ["previo", "guardado", "publicado", "despublicado", "descartado", "restaurado", "borrado"],
+      "required": true
+    },
+    "autor": { "type": "string" },
+    "autorId": { "type": "integer" },
+    "contenido": { "type": "json", "required": true }
+  }
+}
