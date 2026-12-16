@@ -19,17 +19,28 @@ Documento de diseño. **Nada de esto está implementado todavía.** Sirve para a
 
 ```mermaid
 flowchart LR
-  A[Editor publica en Directus] --> B[Webhook / Flow]
-  B --> C[GitHub Actions]
-  C --> D[Respaldo: pg_dump a S3 con hash del commit]
-  D --> E[Build: lee la API de Directus y genera dist/]
-  E --> F[Imagen Docker con nginx]
-  F --> G[Dokploy despliega]
-  G --> H[Sitio en línea]
-  E -. falla .-> I[No se despliega; sigue la versión anterior]
+  A[Editor publica en Directus] --> B[Webhook por red interna]
+  B --> C[Contenedor de respaldos]
+  C --> D[pg_dump con usuario de solo lectura]
+  D --> E[Subida a S3 con hash del commit]
+  E --> F[repository_dispatch a GitHub]
+  F --> G[GitHub Actions: build leyendo la API de Directus]
+  G --> H[Imagen Docker con nginx]
+  H --> I[Dokploy despliega]
+  I --> J[Sitio en línea]
+  D -. falla .-> K[No hay build; sigue la versión anterior]
+  G -. falla .-> K
 ```
 
-Si el respaldo o el build fallan, el flujo se detiene y la versión en línea no cambia.
+Si el respaldo o el build fallan, el flujo se detiene y la versión en línea no cambia. El respaldo va primero por construcción: el build solo se dispara cuando el dump ya está en S3.
+
+### Contenedor de respaldos
+
+- Corre en el mismo compose que Postgres y Directus, en la red interna; no se publica ningún puerto.
+- Se conecta con un usuario de Postgres que solo tiene el rol `pg_read_all_data`: puede leer y volcar, no modificar.
+- Escribe en S3 con el rol de instancia, que solo permite `PutObject` en el bucket de respaldos.
+- Expone un endpoint interno protegido con un secreto compartido que Directus envía en su webhook.
+- Al terminar el dump con éxito llama a GitHub (`repository_dispatch`) para iniciar el build. Requiere un token de acceso fino limitado a este repositorio, guardado como secreto del contenedor.
 
 ## Respaldos y retención
 
@@ -153,7 +164,7 @@ Resources:
             Principal: { Service: ec2.amazonaws.com }
             Action: sts:AssumeRole
       ManagedPolicyArns:
-        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore  # opcional: solo si se usa SSM
       Policies:
         - PolicyName: medios-y-respaldos
           PolicyDocument:
@@ -191,7 +202,7 @@ Requisito en la EC2: `HttpPutResponseHopLimit = 2` (IMDSv2), para que los conten
 
 ## Pendientes de decisión
 
-- **El dump corre donde está Postgres (la EC2), no en el runner de GitHub.** Propuesta: el workflow lanza el respaldo con **AWS SSM Run Command** (usa el rol de instancia, sin abrir puertos ni SSH). Alternativa: SSH.
+- Alcance exacto del token de GitHub que usa el contenedor de respaldos para lanzar el build (token fino, solo este repo). Alternativa sin token en el servidor: lanzar el respaldo desde el workflow con AWS SSM Run Command.
 - Quién puede publicar en Directus y con qué rol (borrador vs publicado).
 - Cuánto tarda el build con el volumen real de contenido (si crece, se podrá regenerar solo lo que cambió).
 - Dominio propio para medios (por ejemplo `media.geotrends.co`) y certificado.
