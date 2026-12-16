@@ -145,7 +145,7 @@ default-src 'self'; script-src 'self' 'sha256-j+KSE5JJYc/uTtb0z4gr+eE4uFv607aB4D
 ```
 
 - Los scripts inline se sacaron a archivos (`js/about-animacion.js`, `js/redirect-proyectos.js`, `js/blog/blog-detalle*.js`). Queda **un** inline por página (fija `data-theme` antes de pintar); su hash es el `sha256-…` de arriba. Si se edita ese script, recalcular el hash.
-- `style-src 'unsafe-inline'` sigue hasta que se muevan los `style=""` y el `@font-face` inline (Fase 7).
+- `style-src 'unsafe-inline'` sigue hasta que se muevan los `style=""` y el `@font-face` inline.
 - Sin endpoint `report-uri`, las violaciones solo aparecen en la consola del navegador. Tras unos días sin avisos, cambiar el nombre de la cabecera a `Content-Security-Policy`.
 - Google puede usar dominios regionales (`www.google.com.co`, etc.) para su píxel de audiencias; si aparecen otros, son inocuos para el sitio.
 
