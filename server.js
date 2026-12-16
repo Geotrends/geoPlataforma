@@ -239,14 +239,10 @@ app.use('/proyectos/data', express.static(path.join(SITE_DIR, 'html', 'proyectos
 
 app.use(redirectUrlToMatchLangCookie);
 
-/** Mismo ícono que theme.js (logo-geo.png); respaldo si falta el archivo principal. */
+/** Isotipo oficial de marca (img_video/brand/favicon-192.png). */
 function resolveFaviconFilePath() {
-    const dir = path.join(SITE_DIR, 'img_video', 'home');
-    for (const name of ['logo-geo.png', 'favicon-hero.png', 'isologo-01.png']) {
-        const full = path.join(dir, name);
-        if (fs.existsSync(full)) return full;
-    }
-    return null;
+    const full = path.join(SITE_DIR, 'img_video', 'brand', 'favicon-192.png');
+    return fs.existsSync(full) ? full : null;
 }
 
 app.get('/favicon.ico', (req, res) => {
