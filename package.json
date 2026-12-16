@@ -9,8 +9,8 @@
     "build": "node scripts/build.mjs",
     "preview": "SITE_DIR=dist node server.js",
     "lint": "eslint .",
-    "format": "prettier --write server.js scripts eslint.config.mjs playwright.config.mjs tests",
-    "format:check": "prettier --check server.js scripts eslint.config.mjs playwright.config.mjs tests",
+    "format": "prettier --write server.js scripts eslint.config.mjs playwright.config.mjs lighthouserc.cjs tests",
+    "format:check": "prettier --check server.js scripts eslint.config.mjs playwright.config.mjs lighthouserc.cjs tests",
     "test": "playwright test",
     "optimize:media": "node scripts/optimize-media.mjs"
   },
