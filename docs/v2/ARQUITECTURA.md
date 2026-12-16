@@ -12,7 +12,7 @@ Documento de diseño. **Nada de esto está implementado todavía.** Sirve para a
 | Servidor | Dokploy en una EC2; el sitio sale de un contenedor nginx |
 | Medios | S3 privado detrás de CloudFront |
 | Credenciales AWS | Rol de instancia (sin llaves en variables de entorno) |
-| Build y despliegue | GitHub Actions, integrado con Dokploy |
+| Build y despliegue | Dokploy construye con un Dockerfile multi-etapa y despliega. GitHub Actions queda solo para el CI de los PR |
 | Respaldos | Dump de Postgres a S3 antes de cada build, versionado y con retención |
 
 ## Flujo de publicación
@@ -23,8 +23,8 @@ flowchart LR
   B --> C[Contenedor de respaldos]
   C --> D[pg_dump con usuario de solo lectura]
   D --> E[Subida a S3 con hash del commit]
-  E --> F[repository_dispatch a GitHub]
-  F --> G[GitHub Actions: build leyendo la API de Directus]
+  E --> F[Webhook de despliegue de Dokploy]
+  F --> G[Build en Dokploy: lee la API de Directus y genera dist/]
   G --> H[Imagen Docker con nginx]
   H --> I[Dokploy despliega]
   I --> J[Sitio en línea]
@@ -40,7 +40,7 @@ Si el respaldo o el build fallan, el flujo se detiene y la versión en línea no
 - Se conecta con un usuario de Postgres que solo tiene el rol `pg_read_all_data`: puede leer y volcar, no modificar.
 - Escribe en S3 con el rol de instancia, que solo permite `PutObject` en el bucket de respaldos.
 - Expone un endpoint interno protegido con un secreto compartido que Directus envía en su webhook.
-- Al terminar el dump con éxito llama a GitHub (`repository_dispatch`) para iniciar el build. Requiere un token de acceso fino limitado a este repositorio, guardado como secreto del contenedor.
+- Al terminar el dump con éxito llama al webhook de despliegue de Dokploy para iniciar el build. No hace falta ningún token de GitHub en el servidor.
 
 ## Respaldos y retención
 
@@ -164,7 +164,6 @@ Resources:
             Principal: { Service: ec2.amazonaws.com }
             Action: sts:AssumeRole
       ManagedPolicyArns:
-        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore  # opcional: solo si se usa SSM
       Policies:
         - PolicyName: medios-y-respaldos
           PolicyDocument:
@@ -196,14 +195,15 @@ Requisito en la EC2: `HttpPutResponseHopLimit = 2` (IMDSv2), para que los conten
 
 1. `v2/docker`, solo en local: compose con Postgres, MinIO (S3 local) y el sitio en nginx.
 2. `v2/cms-directus`: Directus en ese compose, colecciones, migración de contenido, build que lee la API.
-3. Despliegue: plantilla de CloudFormation, Dokploy en EC2, GitHub Actions y respaldos.
+3. Despliegue: plantilla de CloudFormation, Dokploy en EC2 y respaldos. GitHub Actions sigue como CI de PR.
 
 `v2/db` no se abre salvo que aparezcan tablas propias fuera de Directus.
 
 ## Pendientes de decisión
 
-- Alcance exacto del token de GitHub que usa el contenedor de respaldos para lanzar el build (token fino, solo este repo). Alternativa sin token en el servidor: lanzar el respaldo desde el workflow con AWS SSM Run Command.
+- Tamaño de la EC2: el build corre en la misma instancia que Postgres y Directus. Dimensionarla (CPU y memoria) con el build real; si es pesado, mover esa etapa a GitHub Actions es un cambio pequeño porque el Dockerfile es el mismo.
+- Cómo proteger el webhook de despliegue de Dokploy (secreto, red interna).
 - Quién puede publicar en Directus y con qué rol (borrador vs publicado).
 - Cuánto tarda el build con el volumen real de contenido (si crece, se podrá regenerar solo lo que cambió).
 - Dominio propio para medios (por ejemplo `media.geotrends.co`) y certificado.
-- Token de Directus para el build: solo lectura, guardado como secreto en GitHub.
+- Token de Directus para el build: solo lectura, guardado como secreto del build en Dokploy.

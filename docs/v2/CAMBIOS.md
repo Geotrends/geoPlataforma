@@ -15,9 +15,9 @@ git log --oneline main..v2/main   # todo lo que difiere de producción
 | `v2/main` | Integración; reemplazará a `main` | — |
 | `v2/optimizacion` | Rendimiento, accesibilidad, seguridad, build, CI y pruebas | `perf`, `feat(a11y)`, `fix(seguridad)`, `build`, `ci`, `test` |
 | `v2/brandbook` | Identidad visual, tema claro/oscuro, estructura de páginas | `feat(brand)`, `style(brand)`, `refactor(html)`, `feat(ui)` |
-| `v2/db` | Base de datos | `feat(db)` |
 | `v2/docker` | Docker, Dokploy y S3 (adjuntos e imágenes) | `build(docker)`, `ci(deploy)` |
 | `v2/cms-directus` | CMS con Directus | `feat(cms)` |
+| `v2/db` | Base de datos (solo si hace falta) | `feat(db)` |
 
 Reglas: las ramas nuevas parten del `v2/main` actualizado; commits en formato Conventional Commits; un tag `v2.0.0-alpha.N` por hito.
 
@@ -27,9 +27,9 @@ Reglas: las ramas nuevas parten del `v2/main` actualizado; commits en formato Co
 |---|---|---|---|
 | Optimización | `v2/optimizacion` | Hecho, integrado en `v2/main` | `v2.0.0-alpha.1` |
 | Brandbook | `v2/brandbook` | Hecho, pendiente de integrar en `v2/main` | `v2.0.0-alpha.2` |
-| Base de datos | `v2/db` | Pendiente | — |
-| Docker + Dokploy + S3 | `v2/docker` | Pendiente | — |
-| CMS Directus | `v2/cms-directus` | Pendiente | — |
+| Docker + Dokploy + S3 | `v2/docker` | Pendiente (1.º) | — |
+| CMS Directus | `v2/cms-directus` | Pendiente (2.º) | — |
+| Base de datos | `v2/db` | Solo si hace falta | — |
 
 ---
 
@@ -57,11 +57,15 @@ Reglas: las ramas nuevas parten del `v2/main` actualizado; commits en formato Co
 - No existe versión del logo sin tagline.
 - Lighthouse no se ha vuelto a ejecutar tras el rediseño.
 
-## Base de datos · `v2/db`
-Pendiente.
+## Siguientes ramas (ver [ARQUITECTURA.md](ARQUITECTURA.md))
+
+Orden acordado: primero `v2/docker` (local), luego `v2/cms-directus` y al final el despliegue con Dokploy, S3 y CloudFront. `v2/db` no se abre salvo que aparezcan tablas propias fuera de Directus.
 
 ## Docker + Dokploy + S3 · `v2/docker`
-Pendiente. Incluirá migrar el despliegue desde la configuración actual de AWS, y mover adjuntos e imágenes a S3.
+Pendiente. Compose local con Postgres, MinIO y el sitio en nginx; después, despliegue en Dokploy sobre EC2.
 
 ## CMS Directus · `v2/cms-directus`
-Pendiente.
+Pendiente. Colecciones, migración de contenido y build que lee la API de Directus. Incluye el contenedor de respaldos.
+
+## Base de datos · `v2/db`
+Pendiente, solo si hace falta.
