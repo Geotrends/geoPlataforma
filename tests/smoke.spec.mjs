@@ -1,3 +1,4 @@
+/* global document, getComputedStyle */
 import { test, expect } from '@playwright/test';
 
 const PAGES = [
@@ -152,4 +153,40 @@ test('404 real en rutas inexistentes (ES y EN)', async ({ page }) => {
 test('proyecto-detalle redirige a proyectos conservando la query', async ({ page }) => {
     await page.goto('/proyecto-detalle.html?proyecto=arclad', { waitUntil: 'networkidle' });
     await expect(page).toHaveURL(/proyectos(\.html)?\?proyecto=arclad/);
+});
+
+test('marca: logo oficial en navbar (≥177 px en escritorio), Inter y sin Kumbh Sans', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const logo = page.locator('.navbar .logo-img');
+    await expect(logo).toBeVisible();
+    expect(await logo.evaluate((img) => img.currentSrc)).toContain('logo-negativo');
+    expect((await logo.boundingBox()).width).toBeGreaterThanOrEqual(177);
+    expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain('Inter');
+    const css = await page.evaluate(async () => {
+        const hrefs = [...document.querySelectorAll('link[rel=stylesheet]')].map((l) => l.href);
+        return (await Promise.all(hrefs.map((h) => fetch(h).then((r) => r.text())))).join('\n');
+    });
+    expect(css.toLowerCase()).not.toContain('kumbh');
+    expect(css).not.toContain('invert(1) !important; /* Logo');
+});
+
+test('marca: en móvil el navbar usa solo el isotipo', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const logo = page.locator('.navbar .logo-img');
+    expect(await logo.evaluate((img) => img.currentSrc)).toContain('isotipo-lime');
+});
+
+test('tema: oscuro por defecto, alterna a claro, persiste y no usa script inline', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    expect(await page.locator('head script:not([src]):not([type])').count()).toBe(0);
+    const btn = page.locator('.nav-theme-btn');
+    await expect(btn).toHaveAttribute('aria-pressed', 'false');
+    await btn.click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(btn).toHaveAttribute('aria-pressed', 'true');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
