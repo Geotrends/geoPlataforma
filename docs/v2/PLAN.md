@@ -12,7 +12,7 @@ Reglas:
 - Cada rama sale del `v2/main` actualizado y entra por PR con el CI en verde.
 - Cada tarea es un commit (o pocos) y cita su número: `build(docker): nginx con rutas limpias (D2)`.
 - Producción (`main`) no se toca hasta la tarea P11. Todo push a `main` despliega el sitio actual en S3 de forma automática.
-- **Quién:** `C` = Claude, `G` = Geotrends (cuentas, accesos o decisiones), `C+G` = ambos.
+- **Quién:** `C` = Claude, `G` = Geotrends (cuentas, accesos o decisiones), `C+G` = ambos, `S` = responsable del servidor.
 
 ---
 
@@ -24,7 +24,7 @@ Reglas:
 |---|---|---|
 | 0.1 | Licencia de Directus 12 | Geotrends está dentro de los límites de la licencia gratuita. Queda registrar la clave (C1) |
 | 0.4 | Qué pasa a Directus | **Todo el contenido**: páginas, servicios, inicio, menús, footer, SEO y mensajes. Nadie toca código para cambiar contenido |
-| 0.6 | Servidor | EC2 existente, `t2.medium` (2 vCPU, 4 GB), con Dokploy 0.25.6. Hay que actualizar Dokploy (P1) |
+| 0.6 | Servidor | EC2 existente, `t2.medium` (2 vCPU, 4 GB), con Dokploy 0.25.6. Conviene actualizar Dokploy; lo decide el responsable del servidor (P1) |
 
 ### Abiertas
 
@@ -128,7 +128,7 @@ Las tres entregas siguientes son tres PR. Cada una deja el sitio funcionando, as
 
 **Objetivo:** llevarlo a AWS con respaldos probados y cambiar producción con vuelta atrás inmediata.
 
-- [ ] **P1 · Actualizar Dokploy** (G, con guía de C). **Se puede hacer ya, sin esperar a las otras ramas.** De 0.25.6 a la última estable (0.31.12 el 2026-12-16).
+- [ ] **P1 · Actualizar Dokploy** (S). Fuera del alcance de este proyecto: aquí solo se avisa y se confirma que esté hecho antes de P4. **Se puede hacer ya, sin esperar a las otras ramas.** De 0.25.6 a la última estable (0.31.12 el 2026-12-16).
   - Los avisos de seguridad publicados incluyen uno que afecta a esta versión: CVE-2026-24840, contraseña de base de datos fija en el script de instalación, corregido en 0.26.6. Varios críticos se corrigieron después, hasta la 0.31.1.
   - Antes: snapshot del disco y copia de la configuración. Leer las notas de versión: desde la 0.26 volver atrás requiere un registro de imágenes.
   - Después: cambiar credenciales y tokens, y comprobar las demás aplicaciones del servidor.
