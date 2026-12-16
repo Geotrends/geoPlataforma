@@ -46,3 +46,5 @@ geoPlataforma/
 ## 🌐 Despliegue
 
 Producción es estática: S3 + CloudFront, desplegada con GitHub Actions al hacer push a `main`. Ver `docs/AWS_DEPLOY.md`. `server.js` es solo para desarrollo local (`npm run dev`).
+
+Para levantar el sitio con Docker (nginx, Postgres y S3 local): `docs/v2/DOCKER.md`.

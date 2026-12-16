@@ -20,7 +20,7 @@ export default [
     },
     {
         // Node: servidor local, build, scripts, pruebas
-        files: ['server.js', 'scripts/**/*.{js,mjs}', 'tests/**/*.{js,mjs}', '*.config.{js,mjs}'],
+        files: ['server.js', 'scripts/**/*.{js,mjs}', 'tests/**/*.{js,mjs}', '*.config.{js,mjs}', '*.cjs'],
         languageOptions: { ecmaVersion: 2022, sourceType: 'commonjs', globals: { ...globals.node } },
     },
     { files: ['scripts/**/*.mjs', 'tests/**/*.mjs', '*.config.mjs'], languageOptions: { sourceType: 'module' } },

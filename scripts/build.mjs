@@ -3,10 +3,12 @@
  *  - CSS: resuelve los @import en un solo archivo y minifica (esbuild).
  *  - JS: minifica sin empaquetar (son scripts clásicos que comparten globales).
  *  - CSS/JS reciben hash de contenido en el nombre (index.3fa9c1d2e4.css) y las páginas HTML se reescriben.
+ *  - version.json guarda el commit y la fecha del build.
  *  - Imágenes, vídeos y fuentes se copian tal cual (se versionan por nombre de archivo).
  * Uso: npm run build   (salida en dist/, ignorada por git)
  */
 import { build } from 'esbuild';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -128,6 +130,20 @@ for (const html of htmlFiles) {
     });
     if (out !== src) fs.writeFileSync(html, out);
 }
+
+// 4) version.json: qué commit está publicado (lo usan los respaldos y sirve para verificar un despliegue)
+function currentCommit() {
+    if (process.env.SOURCE_COMMIT) return process.env.SOURCE_COMMIT;
+    try {
+        return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] })
+            .toString()
+            .trim();
+    } catch {
+        return 'desconocido'; // sin git (por ejemplo, dentro de Docker sin SOURCE_COMMIT)
+    }
+}
+const version = { commit: currentCommit(), builtAt: new Date().toISOString() };
+fs.writeFileSync(path.join(OUT, 'version.json'), JSON.stringify(version) + '\n');
 
 const kb = (n) => (n / 1024).toFixed(0) + ' KB';
 console.log(`build: ${entries.size} archivos CSS/JS con hash, ${refs} referencias reescritas`);
