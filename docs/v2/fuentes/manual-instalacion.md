@@ -212,7 +212,7 @@ Tabla: Parámetros de configuración del sistema.
 | `RESPALDOS_SECRETO` | Secreto compartido entre Strapi y respaldos | `openssl rand -base64 32` |
 | `DOKPLOY_URL`, `DOKPLOY_TOKEN`, `DOKPLOY_COMPOSE_ID` | Dirección, token de API e identificador del compose en Dokploy | Se obtienen en Dokploy |
 | `DATOS_DIR` | Carpeta del servidor con `contenido`, `contenido-borrador` y `usuarios` | `/srv/geotrends` |
-| `SITIO_HOST`, `CMS_HOST`, `PREVIEW_HOST`, `ACCESO_HOST`, `ACCESO_DOMINIO` | Dominios del sitio, CMS, vista previa y acceso | `geotrends.co`, `cms.geotrends.co`, … |
+| `SITIO_HOST`, `CMS_HOST`, `PREVIEW_HOST`, `ACCESO_HOST`, `ACCESO_DOMINIO` | Dominios del sitio, CMS, vista previa y acceso | `prueba.geoplataforma.geotrends.co`, `cms.geoplataforma.geotrends.co`, `preview.geoplataforma.geotrends.co`, `acceso.geoplataforma.geotrends.co` y `geoplataforma.geotrends.co` |
 | `ACCESO_SESSION_SECRET`, `ACCESO_STORAGE_KEY` | Secretos de Authelia | `openssl rand -base64 32` |
 
 El archivo `docker/dokploy/ejemplo.env` lista todas las variables de producción.
