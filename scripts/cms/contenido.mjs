@@ -157,6 +157,7 @@ const porOrden = (a, b) => (a.orden ?? 1e6) - (b.orden ?? 1e6) || String(a.id).l
 function derivar(listas, idioma) {
     const l = Object.fromEntries(Object.entries(listas).map(([k, v]) => [k, [...v].sort(porOrden)]));
     const servicio = l.servicio.filter((s) => s.enPagina);
+    const etiquetaDe = (c) => l.servicio.find((s) => s.clave === c)?.etiqueta ?? c;
     return {
         ...l,
         servicio,
@@ -164,6 +165,7 @@ function derivar(listas, idioma) {
         filtro: servicio
             .filter((s, i) => servicio.findIndex((x) => x.clave === s.clave) === i)
             .map((s) => ({ ...s, id: s.clave })),
+        proyecto: l.proyecto.map((p) => ({ ...p, etiquetas: p.servicios.map(etiquetaDe) })),
         integrante: l.integrante.map((i) => ({
             ...i,
             funciones: i.funciones

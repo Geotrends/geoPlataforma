@@ -1,0 +1,14 @@
+{
+  "collectionName": "componentes_proyecto_servicio_clave",
+  "info": {
+    "displayName": "Servicio"
+  },
+  "options": {},
+  "attributes": {
+    "servicio": {
+      "type": "string",
+      "required": true,
+      "regex": "^[a-z0-9-]+$"
+    }
+  }
+}

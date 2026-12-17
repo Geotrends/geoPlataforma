@@ -1,0 +1,17 @@
+{
+  "collectionName": "componentes_pagina_texto",
+  "info": {
+    "displayName": "Texto"
+  },
+  "options": {},
+  "attributes": {
+    "clave": {
+      "type": "string",
+      "required": true
+    },
+    "valor": {
+      "type": "text",
+      "required": true
+    }
+  }
+}
