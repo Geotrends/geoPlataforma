@@ -38,7 +38,16 @@ services:
       TRANSFER_TOKEN_SALT: ${CMS_TRANSFER_TOKEN_SALT:?copia .env.example a .env}
       ENCRYPTION_KEY: ${CMS_ENCRYPTION_KEY:?copia .env.example a .env}
       RESPALDOS_URL: http://respaldos:8090
+      # Con valor, al panel solo se entra por Authelia (perfil «acceso»); vacío, Strapi usa su propio login
+      ACCESO_CMS_SECRETO: ${ACCESO_CMS_SECRETO:-}
+      ACCESO_URL: https://acceso.geotrends.localhost:${ACCESO_PORT:-8443}
+      ACCESO_CMS_URL: https://cms.geotrends.localhost:${ACCESO_PORT:-8443}
+      ACCESO_PRIMER_CORREO: ${ACCESO_PRIMER_CORREO:-}
+      ACCESO_PRIMER_NOMBRE: ${ACCESO_PRIMER_NOMBRE:-}
       RESPALDOS_SECRETO: ${RESPALDOS_SECRETO:-desarrollo}
+    volumes:
+      # Lista de personas (users.yml): la escribe la pantalla «Personas» y la lee Authelia
+      - ${ACCESO_USERS_DIR:-./.build/usuarios}:/acceso
     ports:
       - "127.0.0.1:${CMS_PORT:-1337}:1337"
     depends_on:
@@ -153,6 +162,7 @@ services:
       ACCESO_CMS_HOST: cms.geotrends.localhost
       ACCESO_PREVIEW_HOST: preview.geotrends.localhost
       ACCESO_PUERTO: ":${ACCESO_PORT:-8443}"
+      ACCESO_CMS_SECRETO: ${ACCESO_CMS_SECRETO:-}
     volumes:
       - ./docker/traefik/acceso.yml:/acceso.yml:ro
     ports:
@@ -171,11 +181,20 @@ services:
       X_AUTHELIA_CONFIG_FILTERS: template
       AUTHELIA_SESSION_SECRET: ${ACCESO_SESSION_SECRET:-}
       AUTHELIA_STORAGE_ENCRYPTION_KEY: ${ACCESO_STORAGE_KEY:-}
+      AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET: ${ACCESO_JWT_SECRET:-}
     volumes:
       - ./docker/authelia/configuration.yml:/config/configuration.yml:ro
       - ./docker/authelia/notificador-archivo.yml:/config/notificador.yml:ro
-      - ${ACCESO_USERS_DIR:-./docker/authelia}:/users:ro
+      - ${ACCESO_USERS_DIR:-./.build/usuarios}:/users
       - authelia-data:/data
+    # users.yml es del usuario de Strapi; Authelia lo actualiza cuando alguien cambia su contraseña
+    cap_drop: [ALL]
+    cap_add: [DAC_OVERRIDE]
+    security_opt: ["no-new-privileges:true"]
+    # Strapi crea la lista de personas la primera vez
+    depends_on:
+      cms:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:

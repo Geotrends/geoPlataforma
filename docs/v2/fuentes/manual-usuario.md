@@ -104,36 +104,39 @@ Tabla: Requisitos para utilizar el sistema.
 |---|---|
 | Navegador | Versión reciente de Chrome, Edge, Firefox o Safari |
 | Conexión | Internet desde cualquier lugar; no se necesita VPN |
-| Usuario de acceso | Creado por el Administrador técnico en el sistema de acceso (primer factor) |
+| Invitación | Correo con el enlace para poner la contraseña, enviado por un Administrador |
 | Aplicación de códigos | Google Authenticator, Microsoft Authenticator u otra aplicación TOTP instalada en el teléfono |
-| Cuenta del panel | Correo y contraseña de la cuenta del panel, creada por el Administrador técnico |
 | Pantalla | Mínimo 1280 px de ancho para trabajar cómodamente |
 
 # Acceso al sistema
 
-El ingreso tiene dos puertas seguras: primero el **acceso con doble factor** (usuario, contraseña y código de la aplicación) y después la **cuenta del panel** (correo y contraseña).
+Se entra una sola vez, con el **correo**, la **contraseña** y el **código** de seis dígitos que muestra el teléfono.
+
+## Primer ingreso
+
+1. Abrir el correo de invitación y pulsar el enlace. Vence en 24 horas; si ya venció, en la pantalla de acceso se pulsa **Olvidé mi contraseña** para recibir otro.
+2. Escribir la contraseña propia. Nadie más la conoce, ni siquiera quien envió la invitación.
+3. Abrir la dirección del panel (`https://cms.` seguida del dominio de Geotrends) y entrar con el correo y la contraseña nueva.
+4. Pulsar **Registrar dispositivo**, escribir el código de confirmación que llega por correo y escanear el código QR con la aplicación de códigos.
 
 ## Inicio de sesión
 
-1. Abrir la dirección del panel (`https://cms.` seguida del dominio de Geotrends). El sistema redirige a la pantalla de acceso.
-2. Escribir el **usuario** (1) y la **contraseña** (2) y pulsar **Iniciar sesión** (3).
+1. Abrir la dirección del panel. El sistema muestra la pantalla de acceso.
+2. Escribir el correo en **Usuario**, escribir la **contraseña** y pulsar **Iniciar sesión**.
 
-![Pantalla de acceso con usuario y contraseña.](../img/01-acceso-usuario.png){5.2}
+![Pantalla de acceso con correo y contraseña.](../img/01-acceso-usuario.png){5.2}
 
-3. La primera vez, el sistema pide registrar el teléfono: se pulsa **Registrar dispositivo**, la persona administradora entrega el código de confirmación y se escanea el código QR con la aplicación de códigos. Desde entonces, cada ingreso pide el código de seis dígitos que muestra la aplicación.
-4. Escribir el código de seis dígitos.
+3. Escribir el código de seis dígitos de la aplicación. Se abre el panel, sin pedir nada más.
 
 ![Pantalla del segundo factor: código de la aplicación.](../img/02-acceso-codigo.png){5.2}
-
-5. Aparece el inicio de sesión del panel. Escribir el **correo electrónico** (1) y la **contraseña** (2) y pulsar **Iniciar sesión** (3).
-
-![Inicio de sesión del panel.](../img/03-inicio-sesion-strapi.png){5.2}
 
 Después de tres intentos fallidos seguidos en dos minutos, el acceso se bloquea diez minutos para ese usuario. La sesión se cierra tras una hora sin actividad y, en todo caso, a las doce horas.
 
 ## Recuperación y cambio de contraseña
 
-Las contraseñas no se recuperan por cuenta propia. Quien olvidó su contraseña o perdió el teléfono debe pedir al Administrador técnico que restablezca la contraseña o el dispositivo (sección 9.3). La contraseña de la cuenta del panel se cambia desde **Ajustes del perfil**, en el recuadro **Perfil** del inicio.
+- **Olvidé la contraseña:** en la pantalla de acceso se pulsa **Olvidé mi contraseña**, se escribe el correo y se sigue el enlace que llega.
+- **Quiero cambiarla:** en el menú **Personas**, se pulsa **Cambiar mi contraseña**.
+- **Perdí el teléfono:** se le pide a una persona con rol Administrador que quite la cuenta y la vuelva a invitar (sección 9.3). El historial se conserva.
 
 ## Cierre de sesión
 
@@ -346,17 +349,23 @@ Todos los menús, incluido **Configuraciones** (engranaje) con **Roles**, **Usua
 
 ### Procedimientos del rol
 
-#### Crear una persona usuaria
+#### Invitar a una persona
 
-1. Agregar a la persona en el sistema de acceso con doble factor (usuario y contraseña); el procedimiento está en el Manual de instalación.
-2. En **Configuraciones › Usuarios**, pulsar **Crear nuevo usuario** (1).
+1. Abrir **Personas** en el menú.
+2. En **Invitar a alguien**, escribir nombre y correo, y elegir el rol: **Redactor**, **Publicador** o **Administrador**.
+3. Pulsar **Enviar invitación**. La persona recibe un correo con un enlace para poner su propia contraseña.
 
-![Usuarios del panel.](../img/10-usuarios.png){5.6}
+![Personas: invitaciones, roles y accesos.](../img/10-personas.png){5.6}
 
-3. Llenar nombre, apellido y correo, y elegir el rol en la columna **Roles** (2): **Redactor** o **Publicador**. La persona recibe el enlace para definir su contraseña.
-4. Comprobar en la lista que el estado sea **Active**.
+#### Cambiar el rol, reenviar el enlace o quitar a alguien
 
-Para cambiar el rol o desactivar a alguien, se abre su fila y se edita.
+En la lista de **Personas**, cada fila tiene el rol y dos botones. Los cambios hacen efecto enseguida.
+
+- **Rol:** se elige otro en la columna **Rol**.
+- **Enviar enlace:** manda de nuevo el correo para poner la contraseña.
+- **Quitar:** la persona deja de poder entrar. Lo que hizo en el panel y su historial se conservan. Si perdió el teléfono, se quita y se vuelve a invitar.
+
+Nadie puede quitarse ni cambiarse el rol a sí mismo. Conviene que haya al menos dos personas con rol Administrador. La pantalla **Configuraciones › Usuarios** de Strapi muestra las cuentas, pero no permite crearlas ni cambiarlas.
 
 #### Revisar los roles
 
@@ -378,7 +387,7 @@ El proceso de construcción del sitio lee el contenido con un token que solo pue
 ### Restricciones y buenas prácticas del rol
 
 - Usar este rol solo para tareas de administración; el contenido se edita con una cuenta de Publicador.
-- Dar a cada persona el rol mínimo que necesita y desactivar a quien deje la empresa.
+- Dar a cada persona el rol mínimo que necesita y quitar a quien deje la empresa.
 - No crear tokens de acceso completo salvo para la carga inicial de contenido, y borrarlos después.
 - El constructor de tipos de contenido está bloqueado en producción: los cambios de estructura se hacen por código.
 
@@ -388,9 +397,9 @@ Tabla: Mensajes del sistema y acciones recomendadas.
 
 | Mensaje o situación | Causa | Qué hacer |
 |---|---|---|
-| «Authentication failed» o el código no se acepta | Código vencido, reloj del teléfono desfasado o usuario bloqueado | Esperar el siguiente código y, si persiste 10 minutos, pedir ayuda al Administrador |
+| «Authentication failed» o el código no se acepta | Código vencido, reloj del teléfono desfasado o usuario bloqueado | Esperar el siguiente código y, si persiste 10 minutos, pedir ayuda a un Administrador |
 | «Too many requests» | Demasiados intentos de ingreso | Esperar unos minutos y volver a intentarlo |
-| «Invalid credentials» | Correo o contraseña del panel incorrectos | Revisar los datos; pedir restablecimiento si no se recuerdan |
+| «Sin acceso al CMS» | La cuenta no tiene rol o fue desactivada | Pedir a un Administrador que revise la pantalla **Personas** |
 | Campo con borde rojo al guardar | Falta un campo obligatorio o se superó el límite de caracteres | Completar o acortar el texto |
 | «The slug is already used» o similar | La dirección corta ya existe | Cambiar `slug` o `clave` |
 | Aviso amarillo «Contenido publicado en un solo idioma» | Falta publicar la traducción | Publicar el contenido en el otro idioma |

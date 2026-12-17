@@ -11,7 +11,7 @@ Documento de diseño. **Nada de esto está implementado todavía.** Las tareas y
 | Sitio | Estático, **generado en el build** con el contenido de Strapi |
 | Servidor | Dokploy en la EC2 existente (`t2.medium`, 4 GB); el sitio sale de un contenedor nginx |
 | Medios | S3 privado detrás de CloudFront |
-| Acceso al CMS | Authelia delante del panel: contraseña y código de Google Authenticator; después, el usuario de Strapi |
+| Acceso al CMS | Authelia delante del panel: contraseña y código de Google Authenticator. Strapi abre la sesión solo, con el rol de la persona; las personas se gestionan en la pantalla «Personas» |
 | Imagen de Strapi | Se construye en GitHub Actions (pide unos 2,4 GB) y la EC2 solo la descarga |
 | Historial de contenido | Extensión propia de Strapi, guardada en Postgres |
 | Credenciales AWS | Rol de instancia (sin llaves en variables de entorno) |

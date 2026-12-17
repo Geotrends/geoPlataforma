@@ -1,7 +1,0 @@
-# Copia este archivo a docker/authelia/users.yml (ignorado por git) y pon tu contraseña cifrada:
-#   docker compose --profile acceso run --rm authelia authelia crypto hash generate argon2
-users:
-  tu-usuario:
-    displayname: Tu nombre
-    password: '$argon2id$...'
-    email: tu-correo@example.com

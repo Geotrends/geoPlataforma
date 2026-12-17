@@ -81,6 +81,16 @@ services:
       RESPALDOS_URL: http://respaldos:8090
       RESPALDOS_SECRETO: ${RESPALDOS_SECRETO:?}
       PREVIEW_URL: https://${PREVIEW_HOST:?}
+      # Un solo inicio de sesión: Strapi confía en Authelia si la petición trae este secreto, que solo pone Traefik
+      ACCESO_CMS_SECRETO: ${ACCESO_CMS_SECRETO:?}
+      ACCESO_URL: https://${ACCESO_HOST:?}
+      ACCESO_CMS_URL: https://${CMS_HOST:?}
+      # Primera persona que administra: recibe el correo para poner su contraseña. Solo se usa si la lista no existe
+      ACCESO_PRIMER_CORREO: ${ACCESO_PRIMER_CORREO:?}
+      ACCESO_PRIMER_NOMBRE: ${ACCESO_PRIMER_NOMBRE:?}
+    volumes:
+      # Lista de personas (users.yml): la escribe la pantalla «Personas» y la lee Authelia
+      - ${DATOS_DIR:?}/usuarios:/acceso
     depends_on:
       postgres:
         condition: service_healthy
@@ -91,7 +101,8 @@ services:
       traefik.http.routers.cms.rule: Host(`${CMS_HOST:?}`)
       traefik.http.routers.cms.entrypoints: websecure
       traefik.http.routers.cms.tls.certresolver: letsencrypt
-      traefik.http.routers.cms.middlewares: authelia@docker
+      traefik.http.routers.cms.middlewares: authelia@docker,secreto-cms@docker
+      traefik.http.middlewares.secreto-cms.headers.customrequestheaders.X-Acceso-Secreto: ${ACCESO_CMS_SECRETO:?}
       traefik.http.services.cms.loadbalancer.server.port: "1337"
 
   postgres:
@@ -166,11 +177,18 @@ services:
       ACCESO_PUERTO: ""
       AUTHELIA_SESSION_SECRET: ${ACCESO_SESSION_SECRET:?}
       AUTHELIA_STORAGE_ENCRYPTION_KEY: ${ACCESO_STORAGE_KEY:?}
+      AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET: ${ACCESO_JWT_SECRET:?}
     volumes:
       - ../authelia/configuration.yml:/config/configuration.yml:ro
       - ../authelia/notificador-smtp.yml:/config/notificador.yml:ro
-      - ${DATOS_DIR:?}/usuarios:/users:ro
+      - ${DATOS_DIR:?}/usuarios:/users
       - authelia-data:/data
+    # users.yml es del usuario de Strapi; Authelia lo actualiza cuando alguien cambia su contraseña
+    cap_add: [DAC_OVERRIDE]
+    # Strapi crea la lista de personas la primera vez
+    depends_on:
+      cms:
+        condition: service_healthy
     networks: [dokploy-network, interna]
     labels:
       traefik.enable: "true"

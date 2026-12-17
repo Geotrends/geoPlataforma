@@ -128,6 +128,20 @@ jobs:
         if: failure()
         run: docker compose logs cms
 
+  # Un solo inicio de sesión con doble factor: Traefik, Authelia y Strapi juntos, y los intentos de saltárselo
+  acceso:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Pruebas de acceso
+        run: cms/tests/acceso.sh
+
   # La infraestructura y el compose de producción se validan sin desplegar nada
   infraestructura:
     runs-on: ubuntu-latest

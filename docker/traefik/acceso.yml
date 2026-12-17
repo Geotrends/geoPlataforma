@@ -4,7 +4,7 @@ http:
     cms:
       rule: 'Host(`{{ env "ACCESO_CMS_HOST" }}`)'
       entryPoints: [web]
-      middlewares: [authelia]
+      middlewares: [authelia, secreto-cms]
       service: cms
       tls: {}
     acceso:
@@ -16,6 +16,13 @@ http:
     authelia:
       forwardAuth:
         address: http://authelia:9091/api/authz/forward-auth
+        # Traefik borra las que mande el navegador y pone las de Authelia
+        authResponseHeaders: [Remote-User, Remote-Groups, Remote-Email, Remote-Name]
+    # Prueba ante Strapi de que la petición pasó por aquí
+    secreto-cms:
+      headers:
+        customRequestHeaders:
+          X-Acceso-Secreto: '{{ env "ACCESO_CMS_SECRETO" }}'
   services:
     cms:
       loadBalancer:

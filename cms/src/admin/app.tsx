@@ -1,11 +1,61 @@
 import type { ContentManagerPlugin } from '@strapi/content-manager/strapi-admin';
-import { Rocket } from '@strapi/icons';
+import { Rocket, User } from '@strapi/icons';
 import type { StrapiApp } from '@strapi/strapi/admin';
 import { PanelHistorial } from './historial';
+import { PaginaPersonas } from './personas';
 import { PaginaPublicar } from './publicar';
 
 // Strapi arranca en inglés. Cada persona puede cambiarlo en su perfil.
 if (!localStorage.getItem('strapi-admin-language')) localStorage.setItem('strapi-admin-language', 'es');
+
+/**
+ * Con un solo inicio de sesión (Authelia), la pantalla de contraseña de Strapi no se usa. Cuando el panel quiere
+ * mostrarla, se va a la salida, que cierra ambas sesiones; si la sesión ya había vencido, se vuelve a entrar al panel.
+ */
+const usarUnSoloLogin = () => {
+  if (!document.cookie.split('; ').includes('acceso_unico=1')) return;
+  localStorage.removeItem('jwtToken');
+  let vencida = false;
+  const irAlLogin = () => location.replace(vencida ? '/admin' : '/admin/acceso/salir');
+
+  // Cuando vence la sesión, Authelia responde 401 (y no una redirección, que el panel no puede seguir) gracias a la
+  // cabecera; su respuesta se pasa al formato de Strapi para que el panel la reconozca y cierre.
+  const pedir = window.fetch.bind(window);
+  window.fetch = async (recurso, opciones) => {
+    const url = new URL(recurso instanceof Request ? recurso.url : recurso, location.href);
+    if (url.origin !== location.origin) return pedir(recurso, opciones);
+    const peticion = new Request(recurso, opciones);
+    peticion.headers.set('X-Requested-With', 'XMLHttpRequest');
+    const respuesta = await pedir(peticion);
+    const deStrapi = respuesta.headers.get('content-type')?.includes('json');
+    if (respuesta.status === 401 && !deStrapi) vencida = true;
+    // Strapi cierra solo en sus páginas (avisa si hay cambios sin guardar); en las nuestras hay que hacerlo aquí
+    if (
+      respuesta.status === 401 &&
+      url.pathname === '/admin/access-token' &&
+      /^\/admin\/(publicar-sitio|personas)/.test(location.pathname)
+    )
+      irAlLogin();
+    if (respuesta.status !== 401 || deStrapi) return respuesta;
+    const error = { status: 401, name: 'UnauthorizedError', message: 'La sesión venció', details: {} };
+    return Response.json({ data: null, error }, { status: 401 });
+  };
+
+  // Con la sesión vencida tampoco cargan las partes del panel que se piden sobre la marcha
+  window.addEventListener('vite:preloadError', async () => {
+    await window.fetch('/admin/init');
+    if (vencida) irAlLogin();
+  });
+
+  for (const metodo of ['pushState', 'replaceState'] as const) {
+    const original = history[metodo].bind(history);
+    history[metodo] = (datos, titulo, url) => {
+      if (url && new URL(url, location.href).pathname.startsWith('/admin/auth/login')) return irAlLogin();
+      return original(datos, titulo, url);
+    };
+  }
+};
+usarUnSoloLogin();
 
 export default {
   config: {
@@ -21,6 +71,13 @@ export default {
       icon: Rocket,
       intlLabel: { id: 'publicar.menu', defaultMessage: 'Publicar sitio' },
       Component: async () => ({ default: PaginaPublicar }),
+      permissions: [],
+    });
+    app.addMenuLink({
+      to: '/personas',
+      icon: User,
+      intlLabel: { id: 'personas.menu', defaultMessage: 'Personas' },
+      Component: async () => ({ default: PaginaPersonas }),
       permissions: [],
     });
   },

@@ -1,5 +1,6 @@
 # Puerta de entrada al CMS: contraseña más código de Google Authenticator (u otra app TOTP).
-# Las claves llegan por variables de entorno y los usuarios están en users.yml, fuera de git.
+# Las claves llegan por variables de entorno. Las personas están en users.yml, fuera de git, y se gestionan desde la
+# pantalla «Personas» de Strapi.
 theme: auto
 default_2fa_method: totp
 
@@ -14,13 +15,31 @@ totp:
 
 authentication_backend:
   refresh_interval: 1m
+  # Cada quien pone, cambia y recupera su contraseña (por correo); Authelia la guarda cifrada en users.yml
   password_change:
-    disable: true
+    disable: false
   password_reset:
-    disable: true
+    disable: false
   file:
     path: /users/users.yml
     watch: true
+    # Se entra con el correo
+    search:
+      email: true
+
+identity_validation:
+  # Enlace para poner la contraseña: también es la invitación, por eso dura un día
+  reset_password:
+    jwt_lifespan: 1 day
+  # Quien ya registró su teléfono lo necesita para cambiar la contraseña o el teléfono: el correo solo no basta
+  elevated_session:
+    require_second_factor: true
+    skip_second_factor: true
+
+password_policy:
+  zxcvbn:
+    enabled: true
+    min_score: 3
 
 access_control:
   default_policy: deny

@@ -25,7 +25,7 @@ Reglas:
 | 0.1 | CMS | **Strapi 5**, edición Community (MIT). Directus se descartó: su versión 12 es gratuita solo bajo ciertos límites |
 | 0.2 | S3 local | SeaweedFS. Probado con Strapi: subida de imágenes y versionado |
 | 0.9 | Historial de cambios | Desarrollo propio (C5): en Strapi es una función de pago. No se usa ni se copia código de sus carpetas `ee/` |
-| 0.10 | Acceso al CMS | Desde cualquier lugar, con doble factor obligatorio. **Authelia** (Apache 2.0) delante del panel, con Google Authenticator u otra app de códigos, y después el usuario de Strapi (P7) |
+| 0.10 | Acceso al CMS | Desde cualquier lugar, con doble factor obligatorio. **Authelia** (Apache 2.0) delante del panel, con Google Authenticator u otra app de códigos; un solo inicio de sesión para Authelia y Strapi (P7) |
 | 0.4 | Qué pasa a Strapi | **Todo el contenido**: páginas, servicios, inicio, menús, footer, SEO y mensajes. Nadie toca código para cambiar contenido |
 | 0.6 | Servidor | EC2 existente, `t2.medium` (2 vCPU, 4 GB), con Dokploy 0.25.6. Conviene actualizar Dokploy; lo decide el responsable del servidor (P1) |
 
