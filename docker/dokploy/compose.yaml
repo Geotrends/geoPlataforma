@@ -1,0 +1,185 @@
+# Producción en Dokploy: Strapi, Postgres, Authelia, respaldos y el sitio, en un solo compose.
+# En Dokploy: Compose → fuente Git (este repositorio, rama main) → ruta docker/dokploy/compose.yaml.
+# Carpetas en el servidor (DATOS_DIR): contenido, contenido-borrador y usuarios; se crean una vez (docs/v2/DESPLIEGUE.md).
+# Las variables se cargan en la pestaña Environment (lista y significado: docs/v2/DESPLIEGUE.md).
+# Nada se publica en puertos del servidor: Traefik (el de Dokploy) es la única entrada, con TLS y Authelia.
+name: geotrends-v2
+
+x-seguridad: &seguridad
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+services:
+  # ---- Sitio público: nginx con los archivos generados ----
+  web:
+    <<: *seguridad
+    build:
+      context: ../..
+      args:
+        SOURCE_COMMIT: ${SOURCE_COMMIT:-produccion}
+      # Carpeta que deja el contenedor de respaldos: si el contenido cambia, Docker no reutiliza el build anterior
+      additional_contexts:
+        contenido: ${DATOS_DIR:?}/contenido
+    image: geotrends-web:${SOURCE_COMMIT:-produccion}
+    read_only: true
+    tmpfs: [/tmp]
+    networks: [dokploy-network, interna]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: dokploy-network
+      traefik.http.routers.sitio.rule: Host(`${SITIO_HOST:?}`)
+      traefik.http.routers.sitio.entrypoints: websecure
+      traefik.http.routers.sitio.tls.certresolver: letsencrypt
+      traefik.http.services.sitio.loadbalancer.server.port: "8080"
+
+  # ---- Vista previa: el mismo sitio, pero construido con los borradores; detrás de Authelia ----
+  # Se activa con el perfil «vista-previa» (ver docs/v2/DESPLIEGUE.md). No la construye el botón de publicar.
+  vista-previa:
+    <<: *seguridad
+    profiles: [vista-previa]
+    build:
+      context: ../..
+      args:
+        SOURCE_COMMIT: ${SOURCE_COMMIT:-produccion}
+      additional_contexts:
+        contenido: ${DATOS_DIR:?}/contenido-borrador
+    image: geotrends-previa:${SOURCE_COMMIT:-produccion}
+    read_only: true
+    tmpfs: [/tmp]
+    networks: [dokploy-network, interna]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: dokploy-network
+      traefik.http.routers.previa.rule: Host(`${PREVIEW_HOST:?}`)
+      traefik.http.routers.previa.entrypoints: websecure
+      traefik.http.routers.previa.tls.certresolver: letsencrypt
+      traefik.http.routers.previa.middlewares: authelia@docker
+      traefik.http.services.previa.loadbalancer.server.port: "8080"
+
+  # ---- CMS: Strapi, detrás de Authelia ----
+  cms:
+    <<: *seguridad
+    image: ${CMS_IMAGEN:?}
+    environment:
+      DATABASE_HOST: postgres
+      DATABASE_NAME: ${POSTGRES_DB:-geotrends}
+      DATABASE_USERNAME: ${POSTGRES_USER:-geotrends}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?}
+      # Sin llaves de AWS: las credenciales salen del rol de la instancia
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      S3_MEDIA_BUCKET: ${S3_MEDIA_BUCKET:?}
+      S3_PUBLIC_URL: ${S3_PUBLIC_URL:?}
+      STRAPI_PLUGIN_I18N_INIT_LOCALE_CODE: es
+      APP_KEYS: ${CMS_APP_KEYS:?}
+      API_TOKEN_SALT: ${CMS_API_TOKEN_SALT:?}
+      ADMIN_JWT_SECRET: ${CMS_ADMIN_JWT_SECRET:?}
+      TRANSFER_TOKEN_SALT: ${CMS_TRANSFER_TOKEN_SALT:?}
+      ENCRYPTION_KEY: ${CMS_ENCRYPTION_KEY:?}
+      RESPALDOS_URL: http://respaldos:8090
+      RESPALDOS_SECRETO: ${RESPALDOS_SECRETO:?}
+      PREVIEW_URL: https://${PREVIEW_HOST:?}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [dokploy-network, interna]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: dokploy-network
+      traefik.http.routers.cms.rule: Host(`${CMS_HOST:?}`)
+      traefik.http.routers.cms.entrypoints: websecure
+      traefik.http.routers.cms.tls.certresolver: letsencrypt
+      traefik.http.routers.cms.middlewares: authelia@docker
+      traefik.http.services.cms.loadbalancer.server.port: "1337"
+
+  postgres:
+    <<: *seguridad
+    image: postgres:17.12-alpine3.24
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-geotrends}
+      POSTGRES_USER: ${POSTGRES_USER:-geotrends}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      RESPALDOS_CLAVE: ${RESPALDOS_CLAVE_BD:?}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ../postgres/lector.sh:/docker-entrypoint-initdb.d/20-lector.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [interna]
+    # Postgres necesita estas capacidades al arrancar
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+
+  # ---- Respaldo y orden de construcción (lo dispara el botón «Publicar sitio» de Strapi) ----
+  respaldos:
+    <<: *seguridad
+    image: ${RESPALDOS_IMAGEN:?}
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ${POSTGRES_DB:-geotrends}
+      PGUSER: respaldos
+      PGPASSWORD: ${RESPALDOS_CLAVE_BD:?}
+      RESPALDOS_SECRETO: ${RESPALDOS_SECRETO:?}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      S3_BACKUPS_BUCKET: ${S3_BACKUPS_BUCKET:?}
+      CMS_URL: http://cms:1337
+      CMS_TOKEN: ${CMS_TOKEN_BUILD:?}
+      CONTENIDO_DIR: /contenido
+      BORRADOR_DIR: /contenido-borrador
+      DOKPLOY_URL: ${DOKPLOY_URL:?}
+      DOKPLOY_TOKEN: ${DOKPLOY_TOKEN:?}
+      DOKPLOY_RUTA: compose.deploy
+      DOKPLOY_APPLICATION_ID: ${DOKPLOY_COMPOSE_ID:?}
+      SITIO_VERSION_URL: http://web:8080/version.json
+    volumes:
+      - ${DATOS_DIR:?}/contenido:/contenido
+      - ${DATOS_DIR:?}/contenido-borrador:/contenido-borrador
+    read_only: true
+    tmpfs: [/tmp]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [interna]
+
+  # ---- Doble factor: contraseña + código de la app (Google Authenticator) ----
+  authelia:
+    <<: *seguridad
+    image: authelia/authelia:4.39.28
+    environment:
+      X_AUTHELIA_CONFIG_FILTERS: template
+      ACCESO_DOMINIO: ${ACCESO_DOMINIO:?}
+      ACCESO_HOST: ${ACCESO_HOST:?}
+      ACCESO_CMS_HOST: ${CMS_HOST:?}
+      ACCESO_PREVIEW_HOST: ${PREVIEW_HOST:?}
+      ACCESO_PUERTO: ""
+      AUTHELIA_SESSION_SECRET: ${ACCESO_SESSION_SECRET:?}
+      AUTHELIA_STORAGE_ENCRYPTION_KEY: ${ACCESO_STORAGE_KEY:?}
+    volumes:
+      - ../authelia/configuration.yml:/config/configuration.yml:ro
+      - ${DATOS_DIR:?}/usuarios:/users:ro
+      - authelia-data:/data
+    networks: [dokploy-network, interna]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: dokploy-network
+      traefik.http.routers.acceso.rule: Host(`${ACCESO_HOST:?}`)
+      traefik.http.routers.acceso.entrypoints: websecure
+      traefik.http.routers.acceso.tls.certresolver: letsencrypt
+      traefik.http.services.acceso.loadbalancer.server.port: "9091"
+      traefik.http.middlewares.authelia.forwardauth.address: http://authelia:9091/api/authz/forward-auth
+      traefik.http.middlewares.authelia.forwardauth.trustForwardHeader: "false"
+      traefik.http.middlewares.authelia.forwardauth.authResponseHeaders: Remote-User,Remote-Groups,Remote-Email,Remote-Name
+
+networks:
+  dokploy-network:
+    external: true
+  # Red privada del compose: Postgres, respaldos y las conexiones internas entre servicios
+  interna:
+    internal: false
+
+volumes:
+  postgres-data:
+  authelia-data:

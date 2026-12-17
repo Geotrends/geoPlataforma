@@ -25,7 +25,9 @@ authentication_backend:
 access_control:
   default_policy: deny
   rules:
-    - domain: '{{ env "ACCESO_CMS_HOST" }}'
+    - domain:
+        - '{{ env "ACCESO_CMS_HOST" }}'
+        - '{{ env "ACCESO_PREVIEW_HOST" }}'
       policy: two_factor
 
 session:
@@ -47,7 +49,7 @@ storage:
   local:
     path: /data/db.sqlite3
 
-# Aquí llega el código que confirma el registro de un teléfono nuevo. En producción será correo (P7).
+# Aquí llega el código que confirma el registro de un teléfono nuevo: se lee en este archivo (docs/v2/DESPLIEGUE.md).
 notifier:
   filesystem:
     filename: /data/notificaciones.txt

@@ -1,10 +1,12 @@
 import type { Core } from '@strapi/strapi';
 import { activarHistorial } from './historial';
 import { rutasHistorial } from './historial/rutas';
+import { rutasPublicar } from './publicar/rutas';
 
 export default {
   register({ strapi }: { strapi: Core.Strapi }) {
     rutasHistorial(strapi);
+    rutasPublicar(strapi);
   },
 
   async bootstrap({ strapi }: { strapi: Core.Strapi }) {

@@ -61,6 +61,8 @@ test('sin credenciales no se lee ni se escribe nada', async () => {
     assert.equal((await pedir('GET', '/admin/users')).estado, 401);
     assert.equal((await pedir('GET', '/content-manager/collection-types/api::servicio.servicio')).estado, 401);
     assert.equal((await pedir('GET', '/historial/version/1')).estado, 401);
+    assert.equal((await pedir('POST', '/publicar')).estado, 401);
+    assert.equal((await pedir('GET', '/publicar/estado')).estado, 401);
     assert.equal((await pedir('POST', '/historial/version/1/restaurar')).estado, 401);
 });
 
@@ -176,6 +178,8 @@ test('los permisos de rol funcionan: un rol sin acceso no ve el contenido', asyn
     ])
         assert.equal((await pedir('GET', ruta, { token: t })).estado, 403, ruta);
     assert.equal((await pedir('POST', '/historial/version/1/restaurar', { token: t })).estado, 403);
+    assert.equal((await pedir('POST', '/publicar', { token: t })).estado, 403);
+    assert.equal((await pedir('GET', '/publicar/estado', { token: t })).estado, 403);
 });
 
 test('el login limita los intentos y no revela si el correo existe (va al final: bloquea la IP unos minutos)', async () => {

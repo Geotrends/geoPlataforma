@@ -2,6 +2,7 @@
 // pg_dump y Dokploy se simulan: aquí se prueba el orden y la seguridad del flujo, no a Postgres.
 import assert from 'node:assert/strict';
 import { chmodSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -61,6 +62,7 @@ const nuevo = (pgDump, clave = `prueba/${Date.now()}-${Math.random()}.dump`) => 
         dokployUrl: `http://127.0.0.1:${puertoDokploy}`,
         dokployToken: 'token-dokploy',
         dokployApp: 'app1',
+        dokployRuta: 'application.deploy',
         versionUrl: '',
         pgDump,
     };
@@ -153,5 +155,76 @@ test('sin el secreto correcto no se puede publicar ni ver el estado', async () =
     assert.equal((await llamar(base, '/salud', { secreto: null })).status, 200);
     assert.equal(llamadas.length, 0);
     assert.equal((await llamar(base, '/otra', {})).status, 404);
+    s.servidor.close();
+});
+
+test('deja el contenido de Strapi para el build y, si llega incompleto, no despliega', async () => {
+    let respuesta = { es: { paginas: [{ clave: 'index' }] }, en: { paginas: [{ clave: 'index' }] } };
+    let autorizacion;
+    const cms = createServer((req, res) => {
+        autorizacion = req.headers.authorization;
+        res.writeHead(200);
+        res.end(JSON.stringify(respuesta));
+    });
+    await new Promise((ok) => cms.listen(0, '127.0.0.1', ok));
+    const carpeta = mkdtempSync(join(tmpdir(), 'contenido-'));
+    const s = nuevo(dumpBueno);
+    Object.assign(s.cfg, {
+        cmsUrl: `http://127.0.0.1:${cms.address().port}`,
+        cmsToken: 'token-build',
+        contenidoDir: carpeta,
+    });
+    const base = await escuchar(s);
+    await llamar(base, '/publicar', { metodo: 'POST', cuerpo: {} });
+    await s.esperar();
+    assert.equal(s.estado.ultimo.ok, true, s.estado.ultimo.mensaje);
+    assert.equal(autorizacion, 'Bearer token-build');
+    assert.equal(JSON.parse(readFileSync(join(carpeta, 'sitio.json'), 'utf8')).es.paginas[0].clave, 'index');
+    assert.equal(llamadas.length, 1);
+
+    llamadas.length = 0;
+    respuesta = { es: { paginas: [] }, en: { paginas: [] } };
+    await llamar(base, '/publicar', { metodo: 'POST', cuerpo: {} });
+    await s.esperar();
+    assert.equal(llamadas.length, 0);
+    assert.match(s.estado.ultimo.mensaje, /incompleto.*anterior del sitio sigue en línea/);
+    assert.equal(
+        JSON.parse(readFileSync(join(carpeta, 'sitio.json'), 'utf8')).es.paginas.length,
+        1,
+        'no pisa el contenido bueno'
+    );
+    assert.ok(!existsSync(join(carpeta, 'sitio.json.nuevo')));
+    cms.closeAllConnections();
+    cms.close();
+    s.servidor.close();
+});
+
+test('la vista previa no hace respaldo ni toca el contenido publicado', async () => {
+    const cms = createServer((req, res) => {
+        res.writeHead(200);
+        res.end(JSON.stringify({ es: { paginas: [{ clave: req.url }] }, en: { paginas: [{ clave: req.url }] } }));
+    });
+    await new Promise((ok) => cms.listen(0, '127.0.0.1', ok));
+    const publicado = mkdtempSync(join(tmpdir(), 'publicado-'));
+    const borrador = mkdtempSync(join(tmpdir(), 'borrador-'));
+    const s = nuevo(dumpMalo); // si intentara un respaldo, fallaría
+    Object.assign(s.cfg, {
+        cmsUrl: `http://127.0.0.1:${cms.address().port}`,
+        cmsToken: 't',
+        contenidoDir: publicado,
+        borradorDir: borrador,
+    });
+    const base = await escuchar(s);
+    await llamar(base, '/previa', { metodo: 'POST', cuerpo: {} });
+    await s.esperar();
+    assert.equal(s.estado.ultimo.ok, true, s.estado.ultimo.mensaje);
+    assert.equal(
+        JSON.parse(readFileSync(join(borrador, 'sitio.json'), 'utf8')).es.paginas[0].clave,
+        '/api/sitio?estado=borrador'
+    );
+    assert.ok(!existsSync(join(publicado, 'sitio.json')));
+    assert.equal(llamadas.length, 1);
+    cms.closeAllConnections();
+    cms.close();
     s.servidor.close();
 });

@@ -35,12 +35,18 @@ async function cadaArchivo(nodo, fn) {
     }
 }
 
-export async function descargar({ url, token, estado = 'publicado', raiz }) {
-    if (!token) throw new Error('Falta CMS_TOKEN');
-    const r = await pedir(`${url.replace(/\/$/, '')}/api/sitio?estado=${estado}`, {
-        headers: { Authorization: `Bearer ${token}` },
-    });
-    const contenido = await r.json();
+/** El contenido sale de una copia ya descargada (`archivo`) o directamente de Strapi (`url`). */
+export async function descargar({ url, token, estado = 'publicado', raiz, archivo }) {
+    let contenido;
+    if (archivo) contenido = JSON.parse(fs.readFileSync(archivo, 'utf8'));
+    else {
+        if (!token) throw new Error('Falta CMS_TOKEN');
+        const r = await pedir(`${url.replace(/\/$/, '')}/api/sitio?estado=${estado}`, {
+            headers: { Authorization: `Bearer ${token}` },
+        });
+        contenido = await r.json();
+    }
+    if (!contenido?.es?.paginas || !contenido?.en?.paginas) throw new Error('El contenido del CMS está incompleto');
 
     // Si el archivo es el mismo que ya está en el repositorio, se usa ese: no se duplica
     const locales = new Map(
