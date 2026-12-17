@@ -23,7 +23,7 @@ Perfiles opcionales:
 
 | Perfil | Comando | Qué agrega |
 |---|---|---|
-| `acceso` | `docker compose --profile acceso up -d` | Traefik y Authelia: doble factor delante del CMS en `https://cms.geotrends.localhost:8443` (usuarios en `docker/authelia/users.yml`, ver `users.example.yml`) |
+| `acceso` | `docker compose --profile acceso up -d` | Traefik y Authelia: doble factor delante del CMS en `https://cms.geotrends.localhost:8443` (con `ACCESO_CMS_SECRETO` en `.env`, un solo inicio de sesión; las personas se gestionan en «Personas», dentro de Strapi) |
 | `publicar` | `docker compose --profile publicar up -d --build` | El contenedor de respaldos y el botón «Publicar sitio» de Strapi. Dokploy no existe en local: `DOKPLOY_URL` apunta a un servidor de prueba |
 
 Los puertos solo escuchan en tu equipo. Si alguno está ocupado, se cambia en `.env`.
@@ -57,7 +57,7 @@ Sin `CMS_URL`, el build usa la copia que está en el HTML. Con `CMS_URL` o `CMS_
 # CMS (con la base vacía; usa un entorno desechable: docker compose -p geotrends-prueba ...)
 CMS_URL=http://localhost:1337 COMPOSE_PROJECT=geotrends-prueba node --test cms/tests/historial.test.mjs
 CMS_URL=http://localhost:1337 ADMIN_EMAIL=... ADMIN_PASSWORD=... node --test cms/tests/seguridad.test.mjs
-ACCESO_USUARIO=... ACCESO_CLAVE=... ACCESO_TOTP=... ACCESO_PORT=8443 node --test cms/tests/acceso.test.mjs
+cms/tests/acceso.sh   # crea y borra su propio entorno
 # Respaldos (necesita el S3 local en marcha)
 S3_ENDPOINT=http://localhost:8333 S3_BACKUPS_BUCKET=geotrends-backups AWS_ACCESS_KEY_ID=desarrollo AWS_SECRET_ACCESS_KEY=solo-para-desarrollo node --test respaldos/tests/
 

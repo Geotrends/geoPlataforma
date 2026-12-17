@@ -27,6 +27,8 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Middlewar
     'strapi::session',
     'strapi::favicon',
     'strapi::public',
+    // Un solo inicio de sesión con Authelia (solo actúa si existe ACCESO_CMS_SECRETO)
+    'global::acceso',
   ];
 };
 

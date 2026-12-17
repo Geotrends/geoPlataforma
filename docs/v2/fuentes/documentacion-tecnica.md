@@ -295,7 +295,10 @@ El contenido viaja en JSON. La respuesta de `/api/sitio` tiene la forma descrita
 ## Autenticación y autorización
 
 - Capa 1: Traefik reenvía cada petición a Authelia (forwardAuth); sin sesión se redirige al inicio de sesión con contraseña y código TOTP. La regla cubre el dominio del CMS y el de la vista previa.
-- Capa 2: Strapi exige su propio inicio de sesión. No existe registro público de administradores y el inicio de sesión tiene límite de intentos (respuesta 429 por dirección IP).
+- Un solo inicio de sesión: cuando Authelia aprueba la petición, Traefik agrega la identidad (`Remote-Email`) y un secreto (`X-Acceso-Secreto`). El middleware `cms/src/middlewares/acceso.ts` comprueba el secreto y abre la sesión de Strapi. Traefik borra las cabeceras `Remote-*` que envíe el navegador, y una petición sin el secreto se rechaza aunque venga de la red interna.
+- Cada petición comprueba que el token de Strapi sea de la misma persona que entró por Authelia. El inicio de sesión, el registro y la gestión de cuentas propios de Strapi están cerrados en producción.
+- Las personas y sus roles están en un solo lugar, `users.yml`, que se edita en la pantalla **Personas** (solo Administrador). Authelia guarda ahí las contraseñas cifradas; nadie más que su dueño las conoce. Quien ya registró el teléfono lo necesita para cambiar la contraseña desde su cuenta o registrar otro dispositivo.
+- `/api/*` queda fuera de este control porque usa tokens propios; la lee el servicio de respaldos.
 - Roles: Redactor, Publicador y Super Admin, con permisos separados (RF-07). Las rutas `/publicar*` exigen poder publicar cualquier tipo de contenido.
 - Tokens de API: el de construcción solo lee `/api/sitio`; los de solo lectura no escriben ni suben archivos.
 - El servicio de respaldos compara el secreto compartido con una comparación de tiempo constante.
@@ -331,7 +334,9 @@ Tabla: Parámetros de configuración del sistema.
 | `CMS_TOKEN_BUILD` | respaldos | Token de API que lee `/api/sitio` |
 | `RESPALDOS_SECRETO` | cms, respaldos | Secreto compartido entre el CMS y el servicio de respaldos |
 | `DOKPLOY_URL`, `DOKPLOY_TOKEN`, `DOKPLOY_COMPOSE_ID` | respaldos | Acceso a la API de Dokploy |
-| `ACCESO_SESSION_SECRET`, `ACCESO_STORAGE_KEY` | authelia | Secretos de sesión y de cifrado de Authelia |
+| `ACCESO_SESSION_SECRET`, `ACCESO_STORAGE_KEY`, `ACCESO_JWT_SECRET` | authelia | Secretos de sesión, de cifrado y de los enlaces de contraseña |
+| `ACCESO_CMS_SECRETO` | cms, Traefik | Prueba de que la petición pasó por Authelia |
+| `ACCESO_PRIMER_CORREO`, `ACCESO_PRIMER_NOMBRE` | cms | Primera persona Administradora |
 | `CMS_URL`, `CMS_TOKEN`, `CMS_ESTADO`, `CMS_ARCHIVO` | Generador | Origen del contenido durante la construcción |
 
 El archivo `docker/dokploy/ejemplo.env` lista todas las variables de producción y `.env.example` las de desarrollo.
@@ -369,8 +374,8 @@ Tabla: Estrategia de pruebas.
 | Sitio completo | Playwright | Navegación, idiomas, accesibilidad y nginx sobre el sitio construido desde Strapi | 35 correctas, 11 omitidas |
 | Historial | node:test (`cms/tests/historial.test.mjs`) | Versiones, comparación y restauración | Correcto |
 | Seguridad | node:test (`cms/tests/seguridad.test.mjs`) | Acceso sin sesión, alcance de tokens, roles, carga de archivos, límite de intentos, cabeceras | 10 de 10 |
-| Doble factor | node:test (`cms/tests/acceso.test.mjs`) | Contraseña sola no basta, TOTP, intentos de evasión | 3 de 3 |
-| Respaldos | node:test (`respaldos/tests/servicio.test.mjs`) | Orden del flujo, seguridad, fallos | 8 de 8 |
+| Acceso | node:test (`cms/tests/acceso.sh`) | TOTP, evasión, suplantación de identidad, roles, invitación y retiro de personas | 16 de 16 |
+| Respaldos | node:test (`respaldos/tests/servicio.test.mjs`) | Orden del flujo, seguridad, fallos, S3 que no contesta | 9 de 9 |
 | Migración | Verificación de conteos | Servicios 14, proyectos 12, integrantes 6, preguntas 7, vacantes 1, artículos 3, páginas 13 por idioma | Correcto |
 | Restauración | `pg_restore` en una base vacía | Los conteos de filas coinciden | Correcto |
 | Infraestructura | cfn-lint y `docker compose config` | Plantilla y compose válidos | Correcto |

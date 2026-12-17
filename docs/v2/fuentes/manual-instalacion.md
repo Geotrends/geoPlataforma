@@ -126,7 +126,8 @@ En producción se crean las carpetas que el compose monta desde el servidor:
 ```
 sudo mkdir -p /srv/geotrends/contenido /srv/geotrends/contenido-borrador /srv/geotrends/usuarios
 sudo chmod 755 /srv/geotrends /srv/geotrends/contenido /srv/geotrends/contenido-borrador
-sudo chown 1000:1000 /srv/geotrends/contenido /srv/geotrends/contenido-borrador
+sudo chown 1000:1000 /srv/geotrends/contenido /srv/geotrends/contenido-borrador /srv/geotrends/usuarios
+sudo chmod 700 /srv/geotrends/usuarios
 ```
 
 Las variables de entorno se describen en la Tabla 5 (sección 6.5).
@@ -214,7 +215,9 @@ Tabla: Parámetros de configuración del sistema.
 | `DOKPLOY_URL`, `DOKPLOY_TOKEN`, `DOKPLOY_COMPOSE_ID` | Dirección, token de API e identificador del compose en Dokploy | Se obtienen en Dokploy |
 | `DATOS_DIR` | Carpeta del servidor con `contenido`, `contenido-borrador` y `usuarios` | `/srv/geotrends` |
 | `SITIO_HOST`, `CMS_HOST`, `PREVIEW_HOST`, `ACCESO_HOST`, `ACCESO_DOMINIO` | Dominios del sitio, CMS, vista previa y acceso | `prueba.geoplataforma.geotrends.co`, `cms.geoplataforma.geotrends.co`, `preview.geoplataforma.geotrends.co`, `acceso.geoplataforma.geotrends.co` y `geoplataforma.geotrends.co` |
-| `ACCESO_SESSION_SECRET`, `ACCESO_STORAGE_KEY` | Secretos de Authelia | `openssl rand -base64 32` |
+| `ACCESO_SESSION_SECRET`, `ACCESO_STORAGE_KEY`, `ACCESO_JWT_SECRET` | Secretos de Authelia | `openssl rand -base64 32` |
+| `ACCESO_CMS_SECRETO` | Secreto con el que Strapi reconoce las peticiones que aprobó Authelia (32 caracteres o más) | `openssl rand -base64 32` |
+| `ACCESO_PRIMER_CORREO`, `ACCESO_PRIMER_NOMBRE` | Primera persona con rol Administrador; solo se usa si la lista de personas no existe | Correo y nombre reales |
 
 El archivo `docker/dokploy/ejemplo.env` lista todas las variables de producción.
 
@@ -229,20 +232,13 @@ docker compose logs -f cms
 
 Resultado esperado: el registro de `cms` termina con `Strapi started successfully`.
 
-Para probar el doble factor en local, se crea el archivo de usuarios y se registra el código TOTP:
+Para probar en local el inicio de sesión con doble factor, se escribe en `.env` un valor de 32 caracteres o más en `ACCESO_CMS_SECRETO`, se revisa `ACCESO_PRIMER_CORREO` y se levanta el perfil `acceso`. El panel queda en `https://cms.geotrends.localhost:8443`. En local los correos no se envían, se guardan en un archivo:
 
 ```
-cp docker/authelia/users.example.yml docker/authelia/users.yml
-docker run --rm authelia/authelia:4.39.28 authelia crypto hash generate argon2 --password '<contraseña>'
+docker compose --profile acceso exec authelia cat /data/notificaciones.txt
 ```
 
-Se pega el resultado en `password:` de `users.yml`, se reinicia con `docker compose --profile acceso up -d` y se genera el secreto del usuario:
-
-```
-docker compose --profile acceso exec authelia authelia storage user totp generate <usuario> --config /config/configuration.yml
-```
-
-El comando entrega una dirección `otpauth://…`; se convierte en QR (o se escribe el `secret=` a mano) en la aplicación de códigos. El panel con doble factor queda en `https://cms.geotrends.localhost:8443`.
+En la pantalla de acceso se pulsa **Olvidé mi contraseña** con el correo de `ACCESO_PRIMER_CORREO`, se abre el enlace que aparece en el archivo y se pone la contraseña. Sin `ACCESO_CMS_SECRETO`, el panel se abre en `http://localhost:1337/admin` con el inicio de sesión de Strapi.
 
 ## Instalación mediante contenedores
 
@@ -282,19 +278,10 @@ En el grupo de seguridad solo se dejan abiertos 80 y 443 al público; SSH y el p
 
 4. **Correo (Amazon SES).** En la consola de SES se verifica el dominio o el remitente (`ACCESO_SMTP_REMITENTE`), se pide la salida del modo de pruebas (sandbox) y se crean las credenciales SMTP (**SMTP settings › Create SMTP credentials**). Usuario y clave se guardan en Dokploy como `ACCESO_SMTP_USUARIO` y `ACCESO_SMTP_CLAVE`. Estas credenciales son un caso aparte: SES no admite el rol de la instancia para enviar por SMTP.
 
-5. **Carpetas y usuarios de acceso.** En la EC2 se crean las carpetas de la sección 5.2 y el archivo `/srv/geotrends/usuarios/users.yml` con una persona por entrada (contraseña generada con `authelia crypto hash generate argon2`, igual que en 6.6):
-
-```
-users:
-  <usuario>:
-    displayname: <Nombre Apellido>
-    password: '<hash argon2>'
-    email: <correo>
-```
-
+5. **Carpetas.** En la EC2 se crean las carpetas de la sección 5.2. La lista de personas (`users.yml`) la crea el sistema en el primer arranque con `ACCESO_PRIMER_CORREO` y `ACCESO_PRIMER_NOMBRE`; no se edita a mano.
 6. **DNS.** Registros para `SITIO_HOST`, `CMS_HOST`, `PREVIEW_HOST` y `ACCESO_HOST` hacia la IP de la EC2.
 7. **Compose en Dokploy.** Crear un servicio **Compose** de origen Git (repositorio `Geotrends/geoPlataforma`, rama `main`, ruta `docker/dokploy/compose.yaml`), pegar las variables de `docker/dokploy/ejemplo.env` con valores reales y pulsar **Deploy**. Los dominios y los certificados los gestionan las etiquetas Traefik del compose.
-8. **Strapi.** Abrir `https://<CMS_HOST>/admin`: primero el acceso con doble factor (registrar el teléfono; el código de confirmación llega por correo) y después el registro del primer administrador de Strapi. Crear el token Personalizado `Sitio › find`, guardarlo en `CMS_TOKEN_BUILD` y volver a desplegar.
+8. **Primer ingreso.** Abrir `https://<CMS_HOST>/admin`, pulsar **Olvidé mi contraseña** con el correo de `ACCESO_PRIMER_CORREO`, poner la contraseña desde el enlace que llega y registrar el teléfono (el código de confirmación también llega por correo). El panel se abre con rol Administrador. Crear el token Personalizado `Sitio › find`, guardarlo en `CMS_TOKEN_BUILD` y volver a desplegar. Las demás personas se invitan desde el menú **Personas**.
 9. **Contenido inicial.** Desde la EC2, con un token temporal de acceso completo y la red interna del compose:
 
 ```
@@ -416,6 +403,9 @@ Tabla: Problemas frecuentes durante la instalación y su solución.
 | El respaldo falla con «password authentication failed» | Usuario `respaldos` sin crear o con otra clave | Ejecutar `docker/postgres/lector.sh` (sección 6.3) con `RESPALDOS_CLAVE_BD` |
 | Dokploy responde 401 o 404 al desplegar | Token o identificador incorrectos | Revisar `DOKPLOY_TOKEN` y `DOKPLOY_COMPOSE_ID` |
 | El sitio muestra contenido viejo | Se reutilizó la caché de Docker | Verificar que `/srv/geotrends/contenido/sitio.json` cambió; el compose lo toma como contexto de build |
+| No llega el correo de invitación o de contraseña | SES sigue en modo de pruebas o las credenciales SMTP son incorrectas | Revisar `docker compose logs authelia` y los pasos de SES; después, **Enviar enlace** en **Personas** |
+| «Al CMS se entra por la dirección pública, con doble factor» | Se abrió Strapi sin pasar por Traefik, o `ACCESO_CMS_SECRETO` difiere entre servicios | Entrar por `https://<CMS_HOST>/admin`; volver a desplegar el compose completo |
+| La única persona Administradora perdió el teléfono | No hay quien la vuelva a invitar | `docker compose exec authelia authelia storage user totp delete <usuario> --config /config/configuration.yml --config /config/notificador.yml` (el usuario es la clave en `users.yml`) y registrar el teléfono de nuevo |
 
 ## Ubicación de los registros
 
@@ -477,7 +467,7 @@ Tabla: Lista de verificación previa a la instalación.
 | Rol de instancia asociado e IMDSv2 con salto 2 | |
 | Credenciales SMTP de SES creadas | |
 | DNS de sitio, `cms`, `preview` y `acceso` apuntando a la EC2 | |
-| Carpetas `/srv/geotrends/…` y `users.yml` creados | |
+| Carpetas `/srv/geotrends/…` creadas, con su dueño y permisos | |
 | Secretos generados y guardados en el gestor de secretos | |
 
 # Anexo B. Registro de instalación

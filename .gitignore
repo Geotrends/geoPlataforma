@@ -41,5 +41,5 @@ playwright-report/
 .lighthouseci/
 
 # Usuarios de Authelia: contraseñas cifradas, nunca en git
-docker/authelia/users.yml
+users.yml
 .build/

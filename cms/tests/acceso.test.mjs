@@ -1,57 +1,11 @@
 // Comprueba que nadie llega al CMS sin contraseña y código de la app.
 // Espera un usuario con TOTP ya registrado: ACCESO_USUARIO, ACCESO_CLAVE y ACCESO_TOTP (secreto base32).
 import assert from 'node:assert/strict';
-import { createHmac } from 'node:crypto';
-import { request } from 'node:https';
 import { test } from 'node:test';
+import { ACCESO, CMS, codigo, pedir } from './acceso-comun.mjs';
 
-const { ACCESO_USUARIO, ACCESO_CLAVE, ACCESO_TOTP, ACCESO_PORT = '8443' } = process.env;
+const { ACCESO_USUARIO, ACCESO_CLAVE, ACCESO_TOTP } = process.env;
 assert.ok(ACCESO_USUARIO && ACCESO_CLAVE && ACCESO_TOTP, 'Faltan ACCESO_USUARIO, ACCESO_CLAVE y ACCESO_TOTP');
-const CMS = `cms.geotrends.localhost:${ACCESO_PORT}`;
-const ACCESO = `acceso.geotrends.localhost:${ACCESO_PORT}`;
-
-/** El certificado local es autofirmado; por eso solo aquí no se verifica. */
-const pedir = (host, path, { method = 'GET', cookie, cuerpo, accept = 'text/html', cabeceras = {} } = {}) =>
-    new Promise((ok, mal) => {
-        const datos = cuerpo && JSON.stringify(cuerpo);
-        const r = request(
-            {
-                host: '127.0.0.1',
-                port: ACCESO_PORT,
-                servername: /^[\d.]+$/.test(host.split(':')[0]) ? undefined : host.split(':')[0],
-                rejectUnauthorized: false,
-                path,
-                method,
-                headers: {
-                    Host: host,
-                    Accept: accept,
-                    ...cabeceras,
-                    ...(cookie ? { Cookie: cookie } : {}),
-                    ...(datos
-                        ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(datos) }
-                        : {}),
-                },
-            },
-            (res) => {
-                let texto = '';
-                res.on('data', (d) => (texto += d));
-                res.on('end', () => ok({ estado: res.statusCode, cabeceras: res.headers, texto }));
-            }
-        );
-        r.on('error', mal);
-        r.end(datos);
-    });
-
-const codigo = (secreto) => {
-    const bits = [...secreto.replace(/=+$/, '')]
-        .map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0'))
-        .join('');
-    const clave = Buffer.from(bits.match(/.{8}/g).map((b) => parseInt(b, 2)));
-    const paso = Buffer.alloc(8);
-    paso.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
-    const h = createHmac('sha1', clave).update(paso).digest();
-    return String((h.readUInt32BE(h[19] & 15) & 0x7fffffff) % 1e6).padStart(6, '0');
-};
 
 test('sin sesión, el panel y todas las API llevan al login', async () => {
     for (const ruta of [
