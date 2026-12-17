@@ -71,12 +71,16 @@ const nuevo = (pgDump, clave = `prueba/${Date.now()}-${Math.random()}.dump`) => 
 };
 const escuchar = (s) =>
     new Promise((ok) => s.servidor.listen(0, '127.0.0.1', () => ok(`http://127.0.0.1:${s.servidor.address().port}`)));
-const llamar = (base, ruta, { metodo = 'GET', secreto = 'secreto-de-prueba', cuerpo } = {}) =>
-    fetch(base + ruta, {
+// Lee la respuesta entera: si queda sin leer, la conexión sigue abierta y el servidor no cierra limpio
+const llamar = async (base, ruta, { metodo = 'GET', secreto = 'secreto-de-prueba', cuerpo } = {}) => {
+    const r = await fetch(base + ruta, {
         method: metodo,
         headers: { ...(secreto ? { authorization: `Bearer ${secreto}` } : {}), 'content-type': 'application/json' },
         body: cuerpo && JSON.stringify(cuerpo),
     });
+    const texto = await r.text();
+    return { status: r.status, json: async () => JSON.parse(texto) };
+};
 
 test('primero el respaldo en S3 y después el despliegue', async () => {
     const s = nuevo(dumpBueno);
