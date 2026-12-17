@@ -1,7 +1,7 @@
 // Ataques simulados contra el CMS ya en marcha. Necesita un administrador existente:
 // CMS_URL, ADMIN_EMAIL y ADMIN_PASSWORD (el de la prueba, nunca el de producción).
 import assert from 'node:assert/strict';
-import { before, test } from 'node:test';
+import { after, before, test } from 'node:test';
 
 const { CMS_URL, ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
 assert.ok(CMS_URL && ADMIN_EMAIL && ADMIN_PASSWORD, 'Faltan CMS_URL, ADMIN_EMAIL y ADMIN_PASSWORD');
@@ -158,16 +158,27 @@ test('las cabeceras de seguridad están puestas', async () => {
     assert.ok(!/express|koa/i.test(h.get('x-powered-by') ?? ''), 'x-powered-by revela la tecnología');
 });
 
+// Lo que las pruebas crean en el CMS se borra al terminar
+const creados = { usuarios: [], roles: [] };
+after(async () => {
+    if (creados.usuarios.length)
+        await pedir('POST', '/admin/users/batch-delete', { token: admin, cuerpo: { ids: creados.usuarios } });
+    if (creados.roles.length)
+        await pedir('POST', '/admin/roles/batch-delete', { token: admin, cuerpo: { ids: creados.roles } });
+});
+
 test('los permisos de rol funcionan: un rol sin acceso no ve el contenido', async () => {
     const rol = (
         await bien('POST', '/admin/roles', { token: admin, cuerpo: { name: `Nada ${Date.now()}`, description: '' } })
     ).data;
+    creados.roles.push(rol.id);
     const email = `nada${Date.now()}@example.com`;
     const password = `Aa1${Date.now()}xyz`;
     const { data } = await bien('POST', '/admin/users', {
         token: admin,
         cuerpo: { firstname: 'Nada', email, roles: [rol.id] },
     });
+    creados.usuarios.push(data.id);
     await bien('PUT', `/admin/users/${data.id}`, { token: admin, cuerpo: { password, isActive: true } });
     const t = (await bien('POST', '/admin/login', { cuerpo: { email, password } })).data.token;
     for (const ruta of [
@@ -206,6 +217,7 @@ test('Redactor edita pero no publica ni borra; Publicador sí publica', async ()
     const email = `${nombre}${Date.now()}@example.com`;
     const password = `Aa1${Date.now()}xyz`;
     const { data } = await bien('POST', '/admin/users', { token: admin, cuerpo: { firstname: nombre, email, roles: [rol.id] } });
+    creados.usuarios.push(data.id);
     await bien('PUT', `/admin/users/${data.id}`, { token: admin, cuerpo: { password, isActive: true } });
     return (await bien('POST', '/admin/login', { cuerpo: { email, password } })).data.token;
   };
