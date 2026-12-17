@@ -70,8 +70,12 @@ services:
       DOKPLOY_TOKEN: ${DOKPLOY_TOKEN:-desarrollo}
       DOKPLOY_APPLICATION_ID: ${DOKPLOY_APPLICATION_ID:-desarrollo}
       SITIO_VERSION_URL: http://web:8080/version.json
+      # Token «Personalizado» con el único permiso sitio → find (se crea en el panel de Strapi y se pone en .env)
+      CMS_URL: http://cms:1337
+      CMS_TOKEN: ${CMS_TOKEN_BUILD:-}
+      BORRADOR_DIR: /contenido-borrador
     read_only: true
-    tmpfs: [/tmp]
+    tmpfs: [/tmp, '/contenido:uid=1000,gid=1000', '/contenido-borrador:uid=1000,gid=1000']
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     depends_on:

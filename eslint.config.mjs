@@ -24,4 +24,9 @@ export default [
         languageOptions: { ecmaVersion: 2022, sourceType: 'commonjs', globals: { ...globals.node } },
     },
     { files: ['scripts/**/*.mjs', 'tests/**/*.mjs', '*.config.mjs'], languageOptions: { sourceType: 'module' } },
+    {
+        // Servicio de respaldos y herramientas de documentación (Node, módulos)
+        files: ['respaldos/**/*.mjs', 'docs/**/*.mjs'],
+        languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.node } },
+    },
 ];

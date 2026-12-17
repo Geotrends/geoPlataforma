@@ -30,9 +30,6 @@ export const configuracion = () => ({
     dokployRuta: process.env.DOKPLOY_RUTA || 'application.deploy',
     versionUrl: process.env.SITIO_VERSION_URL || '', // version.json del sitio en línea
     pgDump: process.env.PG_DUMP || 'pg_dump',
-    cmsUrl: process.env.CMS_URL || '', // con CMS_TOKEN: deja el contenido en CONTENIDO_DIR para el build
-    cmsToken: process.env.CMS_TOKEN || '',
-    contenidoDir: process.env.CONTENIDO_DIR || '',
     borradorDir: process.env.BORRADOR_DIR || '', // contenido con borradores, para la vista previa
     cmsUrl: process.env.CMS_URL || '', // con CMS_TOKEN: deja el contenido en CONTENIDO_DIR para el build
     cmsToken: process.env.CMS_TOKEN || '',
@@ -240,7 +237,9 @@ export const crearServicio = (cfg, { s3 = null, pedir = fetch } = {}) => {
                 let usuario = 'desconocido';
                 try {
                     usuario = String(JSON.parse(texto || '{}').usuario ?? usuario).slice(0, 120);
-                } catch {}
+                } catch {
+                    // cuerpo vacío o no JSON: se usa el usuario por defecto
+                }
                 responder(202, { resultado: publicar(usuario, previa) });
             });
             return;
