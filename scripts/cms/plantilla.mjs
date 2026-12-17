@@ -132,7 +132,11 @@ export function pintar(html, contenido, { conservarMarcas = false } = {}) {
             const lista = hueco && listaDe(hueco.split(':')[0]);
             if (lista && !esRaiz) {
                 const suyo = lista[Number(hueco.split(':')[1]) - 1];
-                return cambios.push({ ini: loc.startOffset, fin: loc.endOffset, por: suyo ? rango(n, suyo) : '' });
+                return cambios.push({
+                    ini: loc.startOffset,
+                    fin: loc.endOffset,
+                    por: suyo ? rango(n, suyo).replace(/^(<[^>]*?)\s+hidden(?=[\s>])/, '$1') : '',
+                });
             }
 
             if (!conservarMarcas) {
