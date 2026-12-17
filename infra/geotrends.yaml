@@ -14,6 +14,13 @@ Parameters:
     Default: 14
     MinValue: 1
     Description: Cuantos snapshots diarios del disco se conservan
+  ProveedorOidcExistente:
+    Type: String
+    Default: ""
+    Description: ARN del proveedor OIDC de GitHub si la cuenta ya tiene uno (aws iam list-open-id-connect-providers). Vacio = se crea
+
+Conditions:
+  CrearOidc: !Equals [!Ref ProveedorOidcExistente, ""]
 
 Resources:
   # ---------- Archivos del CMS (imagenes y videos) ----------
@@ -211,6 +218,7 @@ Resources:
   # ---------- Quien sube las imagenes desde GitHub Actions (por OIDC, sin llaves) ----------
   GithubOidc:
     Type: AWS::IAM::OIDCProvider
+    Condition: CrearOidc
     Properties:
       Url: https://token.actions.githubusercontent.com
       ClientIdList: [sts.amazonaws.com]
@@ -222,7 +230,7 @@ Resources:
       AssumeRolePolicyDocument:
         Statement:
           - Effect: Allow
-            Principal: { Federated: !Ref GithubOidc }
+            Principal: { Federated: !If [CrearOidc, !Ref GithubOidc, !Ref ProveedorOidcExistente] }
             Action: sts:AssumeRoleWithWebIdentity
             Condition:
               StringEquals: { token.actions.githubusercontent.com:aud: sts.amazonaws.com }

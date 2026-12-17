@@ -6,9 +6,9 @@ usuario: Equipo de Geotrends
 codigo: Por asignar
 version: v.1
 elaboro: Luis Ojeda
-reviso: Por asignar
-cargo_elaboro: Desarrollo de software
-cargo_reviso: Por asignar
+reviso: Jonathan Ochoa
+cargo_elaboro: Practicante de desarrollo
+cargo_reviso: Director de operaciones
 ---
 
 # Objetivos
@@ -401,7 +401,7 @@ Tabla: Limitaciones conocidas y acciones propuestas.
 | Las notificaciones de Authelia se guardan en un archivo, no se envían por correo | El restablecimiento de contraseña es manual | Configurar SMTP |
 | Las etiquetas de algunos campos del panel muestran el nombre técnico | Menor claridad para quien edita | Añadir etiquetas en español |
 | Los flujos de GitHub Actions de la imagen y de la infraestructura no se han ejecutado en GitHub | Sin verificación en la nube | Ejecutarlos tras el primer envío |
-| La plantilla crea el proveedor OIDC de GitHub; si ya existe en la cuenta, CloudFormation falla | Despliegue interrumpido | Pasar el existente como parámetro |
+| Si la cuenta ya tiene el proveedor OIDC de GitHub y no se indica en el parámetro `ProveedorOidcExistente`, CloudFormation falla | Despliegue interrumpido | Consultar `aws iam list-open-id-connect-providers` y pasar el ARN existente |
 
 # Conclusiones y recomendaciones
 

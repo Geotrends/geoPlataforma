@@ -1,6 +1,6 @@
 # Geotrends v2 · Entorno con Docker
 
-Levanta el sitio tal como se va a desplegar, junto con Strapi (el CMS), Postgres y un S3 local. Es solo para desarrollo. La producción está en [DESPLIEGUE.md](DESPLIEGUE.md).
+Levanta el sitio tal como se va a desplegar, junto con Strapi (el CMS), Postgres y un S3 local. Es solo para desarrollo. La producción está en Manual de instalación (`docs/v2/entregables/`).
 
 ## Arrancar
 

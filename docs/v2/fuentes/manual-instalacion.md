@@ -6,9 +6,9 @@ usuario: Equipo de Geotrends
 codigo: Por asignar
 version: v.1
 elaboro: Luis Ojeda
-reviso: Por asignar
-cargo_elaboro: Desarrollo de software
-cargo_reviso: Por asignar
+reviso: Jonathan Ochoa
+cargo_elaboro: Practicante de desarrollo
+cargo_reviso: Director de operaciones
 ---
 
 # Objetivos
@@ -257,10 +257,10 @@ Todo el sistema corre en contenedores. Resumen del orden de arranque en local:
 Los pasos se ejecutan en este orden. Los marcados «a cargo de quien administra el servidor» se confirman antes de continuar.
 
 1. **Dokploy actualizado y respaldo previo.** A cargo de quien administra el servidor: crear un snapshot del disco de la EC2 y actualizar Dokploy a la última versión estable.
-2. **Infraestructura de AWS.** Desde un equipo con la AWS CLI configurada:
+2. **Infraestructura de AWS.** Desde un equipo con la AWS CLI configurada. Antes, ejecutar `aws iam list-open-id-connect-providers`: si aparece un proveedor con `token.actions.githubusercontent.com`, se copia su ARN en `ProveedorOidcExistente`; si no aparece, se deja el valor vacío:
 
 ```
-aws cloudformation create-change-set --stack-name geotrends-v2 --change-set-name inicial --change-set-type CREATE --template-body file://infra/geotrends.yaml --parameters ParameterKey=Entorno,ParameterValue=prod --capabilities CAPABILITY_NAMED_IAM
+aws cloudformation create-change-set --stack-name geotrends-v2 --change-set-name inicial --change-set-type CREATE --template-body file://infra/geotrends.yaml --parameters ParameterKey=Entorno,ParameterValue=prod ParameterKey=ProveedorOidcExistente,ParameterValue=<arn-o-vacío> --capabilities CAPABILITY_NAMED_IAM
 aws cloudformation describe-change-set --stack-name geotrends-v2 --change-set-name inicial --query 'Changes[].ResourceChange.[Action,LogicalResourceId,ResourceType]' --output table
 aws cloudformation execute-change-set --stack-name geotrends-v2 --change-set-name inicial
 aws cloudformation wait stack-create-complete --stack-name geotrends-v2
@@ -421,7 +421,7 @@ Tabla: Problemas frecuentes durante la instalación y su solución.
 | El build falla con «No se pudo leer … /api/sitio» | Token inválido o Strapi detenido | Revisar `CMS_TOKEN` y que el token sea Personalizado con `Sitio › find` |
 | El build falla con «El contenido del CMS está incompleto» | No hay contenido publicado en ambos idiomas | Publicar el contenido y reintentar; el sitio anterior sigue en línea |
 | El respaldo falla con «password authentication failed» | Usuario `respaldos` sin crear o con otra clave | Ejecutar `docker/postgres/lector.sh` (sección 6.3) con `RESPALDOS_CLAVE_BD` |
-| La pila de CloudFormation falla en `GithubOidc` | El proveedor OIDC de GitHub ya existe en la cuenta | Quitar ese recurso y usar el existente en `GithubRole` |
+| La pila de CloudFormation falla en `GithubOidc` | El proveedor OIDC de GitHub ya existe en la cuenta | Repetir el despliegue con el parámetro `ProveedorOidcExistente` igual al ARN que muestra `aws iam list-open-id-connect-providers` |
 | Dokploy responde 401 o 404 al desplegar | Token o identificador incorrectos | Revisar `DOKPLOY_TOKEN` y `DOKPLOY_COMPOSE_ID` |
 | El sitio muestra contenido viejo | Se reutilizó la caché de Docker | Verificar que `/srv/geotrends/contenido/sitio.json` cambió; el compose lo toma como contexto de build |
 

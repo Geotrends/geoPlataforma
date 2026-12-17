@@ -6,9 +6,9 @@ usuario: Equipo de Geotrends
 codigo: Por asignar
 version: v.1
 elaboro: Luis Ojeda
-reviso: Por asignar
-cargo_elaboro: Desarrollo de software
-cargo_reviso: Por asignar
+reviso: Jonathan Ochoa
+cargo_elaboro: Practicante de desarrollo
+cargo_reviso: Director de operaciones
 ---
 
 # Objetivos
