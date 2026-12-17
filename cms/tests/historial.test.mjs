@@ -58,6 +58,7 @@ const articulo = (portada, titulo = 'Uno') => ({
   titulo,
   slug: `articulo-${++n}`,
   resumen: 'Resumen',
+  fecha: '2026-01-15',
   portada: portada.id,
   cuerpo: [
     { __component: 'contenido.texto', titulo: 'Sección', texto: parrafo('Hola') },
