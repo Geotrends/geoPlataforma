@@ -90,6 +90,7 @@ jobs:
 
   # Strapi con Postgres y S3 reales: historial de cambios, seguridad y respaldos
   cms:
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     env:
       CMS_URL: http://localhost:1337
@@ -121,7 +122,7 @@ jobs:
       - name: Respaldos y publicación
         run: |
           npm ci --prefix respaldos
-          node --test respaldos/tests/servicio.test.mjs
+          node --test --test-force-exit --test-timeout=60000 respaldos/tests/servicio.test.mjs
 
       - name: Registro de Strapi si algo falla
         if: failure()
