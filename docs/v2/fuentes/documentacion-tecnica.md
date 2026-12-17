@@ -375,7 +375,7 @@ Tabla: Estrategia de pruebas.
 | Historial | node:test (`cms/tests/historial.test.mjs`) | Versiones, comparación y restauración | Correcto |
 | Seguridad | node:test (`cms/tests/seguridad.test.mjs`) | Acceso sin sesión, alcance de tokens, roles, carga de archivos, límite de intentos, cabeceras | 10 de 10 |
 | Acceso | node:test (`cms/tests/acceso.sh`) | TOTP, evasión, suplantación de identidad, roles, invitación y retiro de personas | 16 de 16 |
-| Respaldos | node:test (`respaldos/tests/servicio.test.mjs`) | Orden del flujo, seguridad, fallos | 8 de 8 |
+| Respaldos | node:test (`respaldos/tests/servicio.test.mjs`) | Orden del flujo, seguridad, fallos, S3 que no contesta | 9 de 9 |
 | Migración | Verificación de conteos | Servicios 14, proyectos 12, integrantes 6, preguntas 7, vacantes 1, artículos 3, páginas 13 por idioma | Correcto |
 | Restauración | `pg_restore` en una base vacía | Los conteos de filas coinciden | Correcto |
 | Infraestructura | cfn-lint y `docker compose config` | Plantilla y compose válidos | Correcto |

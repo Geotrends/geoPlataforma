@@ -49,7 +49,7 @@ after(() => {
     dokploy.close();
 });
 
-const nuevo = (pgDump, clave = `prueba/${Date.now()}-${Math.random()}.dump`) => {
+const nuevo = (pgDump, clave = `prueba/${Date.now()}-${Math.random()}.dump`, extra = {}) => {
     llamadas = [];
     estadoDokploy = 200;
     const cfg = {
@@ -65,6 +65,7 @@ const nuevo = (pgDump, clave = `prueba/${Date.now()}-${Math.random()}.dump`) => 
         dokployRuta: 'application.deploy',
         versionUrl: '',
         pgDump,
+        ...extra,
     };
     const s = crearServicio(cfg);
     return { ...s, cfg };
@@ -94,7 +95,8 @@ test('primero el respaldo en S3 y después el despliegue', async () => {
     assert.equal(llamadas[0].clave, 'token-dokploy');
     const cliente = new S3Client({ region: 'us-east-1', endpoint: S3_ENDPOINT, forcePathStyle: true });
     const objeto = await cliente.send(new GetObjectCommand({ Bucket: s.cfg.bucket, Key: s.cfg.clave }));
-    assert.equal(objeto.ContentLength, 5000);
+    // Se lee entero antes de cerrar el cliente: cortar la descarga a medias lanza un error suelto («aborted»)
+    assert.equal((await objeto.Body.transformToByteArray()).length, 5000);
     cliente.destroy();
     assert.equal(decodeURIComponent(objeto.Metadata.usuario), 'Ana Pérez');
     assert.ok(objeto.Metadata.commit);
@@ -111,6 +113,21 @@ test('si el respaldo falla, no se despliega y el motivo queda a la vista', async
     assert.match(s.estado.ultimo.mensaje, /el sitio no se publicó.*no se pudo conectar/);
     const estado = await (await llamar(base, '/estado')).json();
     assert.equal(estado.ultimo.paso, 'respaldo');
+    s.servidor.close();
+});
+
+test('si S3 no contesta, la publicación falla con un aviso en vez de quedarse esperando', async () => {
+    const mudo = createServer(() => {});
+    await new Promise((ok) => mudo.listen(0, '127.0.0.1', ok));
+    const s = nuevo(dumpBueno, undefined, { endpoint: `http://127.0.0.1:${mudo.address().port}`, esperaS3: 300 });
+    const base = await escuchar(s);
+    await llamar(base, '/publicar', { metodo: 'POST', cuerpo: {} });
+    await s.esperar();
+    assert.equal(llamadas.length, 0);
+    assert.equal(s.estado.ultimo.paso, 'respaldo');
+    assert.equal(s.estado.fase, 'libre');
+    mudo.closeAllConnections();
+    mudo.close();
     s.servidor.close();
 });
 

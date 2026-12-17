@@ -49,6 +49,12 @@ export const crearServicio = (cfg, { s3 = null, pedir = fetch } = {}) => {
         new S3Client({
             region: cfg.region,
             credentials: fromNodeProviderChain(),
+            // Sin límite, una conexión trabada deja la publicación esperando para siempre. Cada intento se corta y se repite
+            requestHandler: {
+                connectionTimeout: 5000,
+                requestTimeout: cfg.esperaS3 ?? 60000,
+                throwOnRequestTimeout: true,
+            },
             ...(cfg.endpoint ? { endpoint: cfg.endpoint, forcePathStyle: true } : {}),
         });
 
@@ -76,7 +82,7 @@ export const crearServicio = (cfg, { s3 = null, pedir = fetch } = {}) => {
                 const dump = spawn(
                     cfg.pgDump,
                     ['--format=custom', '--no-owner', '--no-privileges', '--file', archivo],
-                    { stdio: ['ignore', 'ignore', 'pipe'] }
+                    { stdio: ['ignore', 'ignore', 'pipe'], timeout: 10 * 60 * 1000 }
                 );
                 dump.stderr.on('data', (d) => (errores = (errores + d).slice(-2000)));
                 dump.on('error', mal);
