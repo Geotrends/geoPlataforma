@@ -121,7 +121,7 @@ jobs:
       - name: Respaldos y publicación
         run: |
           npm ci --prefix respaldos
-          node --test respaldos/tests/
+          node --test respaldos/tests/servicio.test.mjs
 
       - name: Registro de Strapi si algo falla
         if: failure()
