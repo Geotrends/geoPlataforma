@@ -5,6 +5,8 @@
  *  - CSS/JS reciben hash de contenido en el nombre (index.3fa9c1d2e4.css) y las páginas HTML se reescriben.
  *  - version.json guarda el commit y la fecha del build.
  *  - Imágenes, vídeos y fuentes se copian tal cual (se versionan por nombre de archivo).
+ *  - Contenido: con CMS_URL y CMS_TOKEN sale de Strapi y, si no responde, el build falla.
+ *    Sin CMS_URL (desarrollo y CI) se usa la copia que está en el HTML. Ver scripts/cms/plantilla.mjs.
  * Uso: npm run build   (salida en dist/, ignorada por git)
  */
 import { build } from 'esbuild';
@@ -13,9 +15,12 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { aplicar, sitemap } from './cms/contenido.mjs';
+import { descargar } from './cms/descargar.mjs';
+import { pintar } from './cms/plantilla.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = path.join(ROOT, 'public');
+const SRC = path.join(ROOT, '.build'); // copia de public/ con el contenido ya puesto
 const OUT = path.join(ROOT, 'dist');
 
 const walk = (dir) =>
@@ -23,6 +28,21 @@ const walk = (dir) =>
         const p = path.join(dir, e.name);
         return e.isDirectory() ? walk(p) : [p];
     });
+
+fs.rmSync(SRC, { recursive: true, force: true });
+fs.cpSync(path.join(ROOT, 'public'), SRC, { recursive: true });
+
+const { CMS_URL, CMS_TOKEN, CMS_ESTADO } = process.env;
+let contenido = null;
+if (CMS_URL) {
+    contenido = await descargar({ url: CMS_URL, token: CMS_TOKEN, estado: CMS_ESTADO, raiz: SRC });
+    for (const aviso of aplicar(SRC, contenido)) console.warn(`aviso: ${aviso}`);
+}
+for (const f of walk(SRC).filter((x) => x.endsWith('.html'))) {
+    const html = fs.readFileSync(f, 'utf8');
+    if (html.includes('data-cms')) fs.writeFileSync(f, pintar(html, null));
+}
+sitemap(SRC);
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.cpSync(SRC, OUT, { recursive: true });
@@ -79,7 +99,7 @@ let bytesAfter = 0;
 for (const file of entries.keys()) {
     const isCss = file.endsWith('.css');
     const result = await build({
-        entryPoints: [file.replace(OUT, SRC)], // se lee de public/ (dist va perdiendo archivos)
+        entryPoints: [file.replace(OUT, SRC)], // se lee de .build/ (dist va perdiendo archivos)
         bundle: isCss,
         minify: true,
         write: false,
@@ -142,8 +162,14 @@ function currentCommit() {
         return 'desconocido'; // sin git (por ejemplo, dentro de Docker sin SOURCE_COMMIT)
     }
 }
-const version = { commit: currentCommit(), builtAt: new Date().toISOString() };
+const version = {
+    commit: currentCommit(),
+    builtAt: new Date().toISOString(),
+    contenido: contenido?.version ?? 'repositorio',
+};
 fs.writeFileSync(path.join(OUT, 'version.json'), JSON.stringify(version) + '\n');
+
+fs.rmSync(SRC, { recursive: true, force: true });
 
 const kb = (n) => (n / 1024).toFixed(0) + ' KB';
 console.log(`build: ${entries.size} archivos CSS/JS con hash, ${refs} referencias reescritas`);

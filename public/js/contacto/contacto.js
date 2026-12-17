@@ -27,37 +27,7 @@
     const submitBtn = form.querySelector('.contacto-submit');
     const mensajeBox = form.querySelector('.contacto-form-mensaje');
 
-    /** Idioma detectado por el atributo lang del <html>; ES por defecto. */
-    const lang = (document.documentElement.getAttribute('lang') || 'es').toLowerCase().startsWith('en') ? 'en' : 'es';
-
-    const i18n = {
-        es: {
-            sending: 'Enviando…',
-            send: 'Enviar mensaje',
-            success: '¡Mensaje enviado! Te responderemos lo antes posible.',
-            errorGeneric: 'No pudimos enviar el mensaje. Por favor intenta de nuevo o escríbenos a info@geotrends.co.',
-            errorNetwork: 'No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.',
-            errorMissingKey: 'El formulario aún no está configurado. Contacta al administrador.',
-            invalidEmail: 'Por favor ingresa un correo electrónico válido.',
-            requiredFields: 'Revisa los campos marcados: hay datos obligatorios sin completar.',
-            requiredName: 'Ingresa tu nombre.',
-            requiredEmail: 'Ingresa tu correo electrónico.',
-        },
-        en: {
-            sending: 'Sending…',
-            send: 'Send message',
-            success: 'Message sent! We will get back to you as soon as possible.',
-            errorGeneric: 'We could not send your message. Please try again or email us at info@geotrends.co.',
-            errorNetwork: 'No connection to the server. Check your internet and try again.',
-            errorMissingKey: 'The form is not configured yet. Please contact the administrator.',
-            invalidEmail: 'Please enter a valid email address.',
-            requiredFields: 'Please check the highlighted fields: some required data is missing.',
-            requiredName: 'Please enter your name.',
-            requiredEmail: 'Please enter your email address.',
-        },
-    };
-
-    const t = i18n[lang];
+    const t = window.GEO_TEXTOS;
 
     const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -108,7 +78,7 @@
     function setLoading(isLoading) {
         if (!submitBtn) return;
         submitBtn.disabled = isLoading;
-        submitBtn.textContent = isLoading ? t.sending : t.send;
+        submitBtn.textContent = isLoading ? t.contactoEnviando : t.contactoEnviar;
         submitBtn.setAttribute('aria-busy', isLoading ? 'true' : 'false');
     }
 
@@ -123,7 +93,7 @@
 
         if (!WEB3FORMS_ACCESS_KEY || WEB3FORMS_ACCESS_KEY === 'TU_ACCESS_KEY_DE_WEB3FORMS') {
             console.error('[contacto] Falta configurar WEB3FORMS_ACCESS_KEY en contacto.js');
-            showMessage('error', t.errorMissingKey);
+            showMessage('error', t.contactoSinConfigurar);
             return;
         }
 
@@ -134,19 +104,19 @@
         clearFieldErrors();
         let firstInvalid = null;
         if (!nombre) {
-            setFieldError('nombre', t.requiredName);
+            setFieldError('nombre', t.contactoFaltaNombre);
             firstInvalid = firstInvalid || form.elements['nombre'];
         }
         if (!email) {
-            setFieldError('email', t.requiredEmail);
+            setFieldError('email', t.contactoFaltaCorreo);
             firstInvalid = firstInvalid || form.elements['email'];
         } else if (!isValidEmail(email)) {
-            setFieldError('email', t.invalidEmail);
+            setFieldError('email', t.contactoCorreoInvalido);
             firstInvalid = firstInvalid || form.elements['email'];
         }
         if (firstInvalid) {
             // Resumen en la región aria-live y foco al primer campo con error
-            showMessage('error', t.requiredFields);
+            showMessage('error', t.contactoRevisa);
             firstInvalid.focus({ preventScroll: false });
             return;
         }
@@ -158,16 +128,12 @@
 
         const formData = new FormData(form);
         formData.set('access_key', WEB3FORMS_ACCESS_KEY);
-        formData.set('subject', lang === 'en'
-            ? `New contact form message — ${nombre}`
-            : `Nuevo mensaje del formulario de contacto — ${nombre}`);
+        formData.set('subject', `${t.contactoAsunto} — ${nombre}`);
         formData.set('from_name', 'Geotrends · Web');
         formData.set('replyto', email);
         // Mensaje vacío opcional → ponemos placeholder para que no quede en blanco
         if (!mensaje) {
-            formData.set('mensaje', lang === 'en'
-                ? '(No message provided)'
-                : '(El usuario no escribió mensaje)');
+            formData.set('mensaje', t.contactoSinMensaje);
         }
 
         setLoading(true);
@@ -179,15 +145,15 @@
             const data = await response.json().catch(() => ({}));
 
             if (response.ok && data && data.success) {
-                showMessage('success', t.success);
+                showMessage('success', t.contactoExito);
                 form.reset();
             } else {
                 console.error('[contacto] Web3Forms error:', data);
-                showMessage('error', t.errorGeneric);
+                showMessage('error', t.contactoError);
             }
         } catch (err) {
             console.error('[contacto] Network error:', err);
-            showMessage('error', t.errorNetwork);
+            showMessage('error', t.contactoSinConexion);
         } finally {
             setLoading(false);
         }

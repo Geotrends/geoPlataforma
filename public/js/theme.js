@@ -15,7 +15,6 @@
   document.addEventListener('DOMContentLoaded', function () {
     var actions = document.querySelector('.nav-actions');
     if (!actions) return;
-    var en = (root.getAttribute('lang') || 'es').indexOf('en') === 0;
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'nav-theme-btn';
@@ -23,7 +22,7 @@
       var light = root.getAttribute('data-theme') === 'light';
       btn.innerHTML = light ? MOON : SUN;
       btn.setAttribute('aria-pressed', light ? 'true' : 'false');
-      btn.setAttribute('aria-label', en ? (light ? 'Use dark theme' : 'Use light theme') : (light ? 'Usar tema oscuro' : 'Usar tema claro'));
+      btn.setAttribute('aria-label', light ? window.GEO_TEXTOS.temaOscuro : window.GEO_TEXTOS.temaClaro);
     }
     btn.addEventListener('click', function () {
       var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';

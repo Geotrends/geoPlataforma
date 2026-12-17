@@ -1,18 +1,13 @@
-/* global REFINERIA_CARTAGENA_IMAGES, ALMA_MAGDALENA_IMAGES, ARCLAD_IMAGES, SEGOVIA_IMAGES, CCR_PALAGUA_IMAGES, CERREJON_IMAGES, SPIA_IMAGES */
 /*
  * Proyectos (ciudades + industria en una sola lista).
  * - Cada card muestra badges: tipo (Ciudades / Industria) + servicios.
  * - Los chips filtran por todos, tipo o servicio. Con un servicio activo la card
  *   muestra la portada/título/descripción propios de ese servicio (si los tiene).
- * - Los textos de los badges salen de los chips de la propia página (así ES/EN
- *   se traducen en el HTML); solo hay dos servicios sin chip, definidos abajo.
+ * - Los textos de los badges salen de los chips de la propia página; los servicios
+ *   sin chip traen su nombre en data-etiquetas de la card.
  */
 (function () {
-    var isEn = document.documentElement.lang === 'en';
-    var EXTRA_LABELS = isEn
-        ? { 'clasificacion-fuentes': 'Source classification', 'medicion-vibraciones': 'Vibration measurement' }
-        : { 'clasificacion-fuentes': 'Clasificación de fuentes', 'medicion-vibraciones': 'Medición de vibraciones' };
-    var INDUSTRIA_IMAGES_BASE = '../../img_video/proyectos/industria/';
+    var T = window.GEO_TEXTOS;
 
     var page = document.querySelector('.proyectos-page');
     var cards = Array.prototype.slice.call(document.querySelectorAll('.proyecto-card'));
@@ -34,9 +29,14 @@
         var s = card.getAttribute('data-servicios') || card.getAttribute('data-servicio') || '';
         return s.toLowerCase().split(/\s+/).filter(Boolean);
     }
+    var etiquetas = {};
+    cards.forEach(function (card) {
+        var nombres = (card.getAttribute('data-etiquetas') || '').split('|');
+        serviciosOf(card).forEach(function (s, i) { etiquetas[s] = nombres[i]; });
+    });
     function labelOf(slug) {
         var chip = tags.filter(function (t) { return t.getAttribute('data-servicio') === slug; })[0];
-        return chip ? chip.textContent : (EXTRA_LABELS[slug] || slug);
+        return chip ? chip.textContent : (etiquetas[slug] || slug);
     }
     function attr(card, names) {
         for (var i = 0; i < names.length; i++) {
@@ -65,16 +65,6 @@
     });
 
     /* ---------- Portada / título / descripción según el servicio activo ---------- */
-    var arrByName = {
-        REFINERIA_CARTAGENA_IMAGES: typeof REFINERIA_CARTAGENA_IMAGES !== 'undefined' ? REFINERIA_CARTAGENA_IMAGES : [],
-        ALMA_MAGDALENA_IMAGES: typeof ALMA_MAGDALENA_IMAGES !== 'undefined' ? ALMA_MAGDALENA_IMAGES : [],
-        ARCLAD_IMAGES: typeof ARCLAD_IMAGES !== 'undefined' ? ARCLAD_IMAGES : [],
-        SEGOVIA_IMAGES: typeof SEGOVIA_IMAGES !== 'undefined' ? SEGOVIA_IMAGES : [],
-        CCR_PALAGUA_IMAGES: typeof CCR_PALAGUA_IMAGES !== 'undefined' ? CCR_PALAGUA_IMAGES : [],
-        CERREJON_IMAGES: typeof CERREJON_IMAGES !== 'undefined' ? CERREJON_IMAGES : [],
-        SPIA_IMAGES: typeof SPIA_IMAGES !== 'undefined' ? SPIA_IMAGES : []
-    };
-
     function applyVariant(card, svc) {
         var wrap = card.querySelector('.proyecto-card-img');
         if (!wrap) return;
@@ -98,20 +88,9 @@
         if (descEl && desc) descEl.textContent = desc;
 
         var video = wrap.querySelector('.proyecto-card-video');
-        var sinImagen = card.getAttribute('data-proyecto-sin-imagen' + suffix) === 'true';
-        var img = sinImagen ? '' : attr(card, ['data-proyecto-img' + suffix, 'data-proyecto-img']);
-        if (img) {
-            wrap.style.backgroundImage = "url('" + img + "')";
-            if (video) video.style.display = 'none';
-            return;
-        }
-        wrap.style.backgroundImage = '';
-        if (video) { video.style.display = sinImagen ? 'none' : ''; return; }
-        var arr = arrByName[wrap.getAttribute('data-img-from')];
-        var carpeta = card.getAttribute('data-carpeta');
-        if (arr && arr.length && carpeta) {
-            wrap.style.backgroundImage = "url('" + INDUSTRIA_IMAGES_BASE + carpeta + '/' + encodeURIComponent(arr[0]) + "')";
-        }
+        var img = attr(card, ['data-proyecto-img' + suffix, 'data-proyecto-img']);
+        wrap.style.backgroundImage = img ? "url('" + img + "')" : '';
+        if (video) video.style.display = img ? 'none' : '';
     }
 
     /* ---------- Filtros ---------- */
@@ -136,7 +115,7 @@
         if (h !== undefined) return h;
         var parts = [];
         Array.prototype.forEach.call(card.attributes, function (a) {
-            if (/^data-proyecto-/.test(a.name) && !/img|sin-imagen/.test(a.name)) parts.push(a.value);
+            if (/^data-proyecto-/.test(a.name) && !/img/.test(a.name)) parts.push(a.value);
         });
         parts.push(labelOf(tipoOf(card)));
         serviciosOf(card).forEach(function (sv) { parts.push(labelOf(sv)); });
@@ -174,7 +153,7 @@
             emptyMsg.style.display = shown ? 'none' : 'flex';
             var raw = searchInput ? searchInput.value.trim() : '';
             emptyMsg.textContent = (!shown && query)
-                ? (isEn ? 'No projects found for \u201c' + raw + '\u201d' : 'No encontramos proyectos para \u201c' + raw + '\u201d')
+                ? T.proyectosSinResultados + ' \u201c' + raw + '\u201d'
                 : emptyDefault;
         }
         if (track) { track.style.display = shown ? 'flex' : 'none'; track.scrollLeft = 0; }
@@ -184,9 +163,7 @@
             t.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
         if (statusEl) {
-            statusEl.textContent = isEn
-                ? (shown === 1 ? '1 project shown' : shown + ' projects shown')
-                : (shown === 1 ? '1 proyecto mostrado' : shown + ' proyectos mostrados');
+            statusEl.textContent = shown + ' ' + (shown === 1 ? T.proyectoMostrado : T.proyectosMostrados);
         }
         if (typeof window.geoLazyVideosRefresh === 'function') {
             window.requestAnimationFrame(function () {
@@ -277,16 +254,9 @@
     var imagenModal = document.getElementById('proyecto-imagen-modal');
     var imagenModalImg = document.getElementById('proyecto-imagen-modal-img');
 
-    // Proyecto + servicio para los que la imagen del panel se puede ampliar
-    var EXPANDIBLE = {
-        'cornare': ['mapas-ruido'],
-        'observatorio-envigado': ['geoespacial'],
-        'arclad': ['modelacion-ruido'],
-        'spia': ['modelacion-ruido-subacuatico']
-    };
-    function esExpandible(id, tipo, svc) {
-        if (tipo === 'ciudades' && svc === 'webgis') return true;
-        return !!(EXPANDIBLE[id] && EXPANDIBLE[id].indexOf(svc) !== -1);
+    /** Servicios en los que la imagen del panel se puede ampliar. */
+    function esExpandible(card, svc) {
+        return (card.getAttribute('data-ampliable') || '').split(' ').indexOf(svc) !== -1;
     }
 
     function getPanelData(card, svc) {
@@ -294,7 +264,7 @@
         var tipo = tipoOf(card);
         var desc = [];
         if (svc) desc.push('data-proyecto-desc-full' + s, 'data-proyecto-desc' + s);
-        desc.push('data-proyecto-desc-full', 'data-proyecto-desc-long', 'data-proyecto-desc');
+        desc.push('data-proyecto-desc-full', 'data-proyecto-desc');
         // Ciudades guarda la imagen del panel en data-proyecto-img; industria en data-proyecto-img-interna
         var img = tipo === 'ciudades'
             ? ['data-proyecto-img' + s, 'data-proyecto-img']
@@ -318,11 +288,11 @@
         img.alt = data.titulo;
         img.className = 'proyecto-panel-img proyecto-panel-img-fit-16-9';
         slide.appendChild(img);
-        if (esExpandible(card.getAttribute('data-proyecto'), tipoOf(card), svc)) {
+        if (esExpandible(card, svc)) {
             var btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'proyecto-panel-expand-btn';
-            btn.setAttribute('aria-label', isEn ? 'Enlarge image' : 'Ampliar imagen');
+            btn.setAttribute('aria-label', T.proyectoAmpliar);
             btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>';
             btn.addEventListener('click', function (e) {
                 e.preventDefault();

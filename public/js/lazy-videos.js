@@ -138,10 +138,7 @@
     }
 
     function motionLabel() {
-        var en = (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
-        return motionPaused
-            ? (en ? 'Play background videos' : 'Reproducir vídeos de fondo')
-            : (en ? 'Pause background videos' : 'Pausar vídeos de fondo');
+        return motionPaused ? window.GEO_TEXTOS.videosReproducir : window.GEO_TEXTOS.videosPausar;
     }
 
     function renderToggle() {
