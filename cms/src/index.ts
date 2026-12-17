@@ -2,6 +2,7 @@ import type { Core } from '@strapi/strapi';
 import { activarHistorial } from './historial';
 import { rutasHistorial } from './historial/rutas';
 import { rutasPublicar } from './publicar/rutas';
+import { asegurarRoles } from './roles';
 
 export default {
   register({ strapi }: { strapi: Core.Strapi }) {
@@ -11,6 +12,7 @@ export default {
 
   async bootstrap({ strapi }: { strapi: Core.Strapi }) {
     activarHistorial(strapi);
+    await asegurarRoles(strapi);
 
     // El español llega por STRAPI_PLUGIN_I18N_INIT_LOCALE_CODE; aquí se asegura el inglés.
     const locales = strapi.plugin('i18n').service('locales');

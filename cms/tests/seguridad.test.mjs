@@ -194,3 +194,38 @@ test('el login limita los intentos y no revela si el correo existe (va al final:
     for (let i = 0; i < 40 && !limitado; i++) limitado = (await mala('noexiste@example.com')).estado === 429;
     assert.ok(limitado, 'el login no se bloquea tras muchos intentos fallidos');
 });
+
+test('Redactor edita pero no publica ni borra; Publicador sí publica', async () => {
+  const roles = (await bien('GET', '/admin/roles', { token: admin })).data;
+  const rolDe = (code) => roles.find((r) => r.code === code);
+  const redactor = rolDe('geotrends-redactor');
+  const publicador = rolDe('geotrends-publicador');
+  assert.ok(redactor && publicador, 'faltan los roles Redactor y Publicador');
+
+  const sesion = async (rol, nombre) => {
+    const email = `${nombre}${Date.now()}@example.com`;
+    const password = `Aa1${Date.now()}xyz`;
+    const { data } = await bien('POST', '/admin/users', { token: admin, cuerpo: { firstname: nombre, email, roles: [rol.id] } });
+    await bien('PUT', `/admin/users/${data.id}`, { token: admin, cuerpo: { password, isActive: true } });
+    return (await bien('POST', '/admin/login', { cuerpo: { email, password } })).data.token;
+  };
+  const tipo = 'api::pregunta.pregunta';
+  const ruta = `/content-manager/collection-types/${tipo}`;
+  const dato = { grupo: 'general', pregunta: 'Prueba de rol', respuesta: 'Respuesta', orden: 999 };
+
+  const r = await sesion(redactor, 'redactor');
+  const creado = await pedir('POST', `${ruta}?locale=es`, { token: r, cuerpo: dato });
+  assert.ok(creado.estado < 300, `redactor crea → ${creado.estado} ${creado.texto.slice(0, 200)}`);
+  const id = creado.datos.data.documentId;
+  assert.ok((await pedir('PUT', `${ruta}/${id}?locale=es`, { token: r, cuerpo: { ...dato, respuesta: 'Otra' } })).estado < 300);
+  assert.equal((await pedir('POST', `${ruta}/${id}/actions/publish?locale=es`, { token: r, cuerpo: {} })).estado, 403);
+  assert.equal((await pedir('DELETE', `${ruta}/${id}?locale=es`, { token: r })).estado, 403);
+  assert.equal((await pedir('POST', '/publicar', { token: r })).estado, 403);
+  assert.equal((await pedir('GET', '/admin/users', { token: r })).estado, 403);
+
+  const p = await sesion(publicador, 'publicador');
+  assert.ok((await pedir('POST', `${ruta}/${id}/actions/publish?locale=es`, { token: p, cuerpo: {} })).estado < 300);
+  assert.notEqual((await pedir('POST', '/publicar', { token: p })).estado, 403);
+  assert.equal((await pedir('GET', '/admin/users', { token: p })).estado, 403);
+  assert.ok((await pedir('DELETE', `${ruta}/${id}?locale=es`, { token: p })).estado < 300);
+});

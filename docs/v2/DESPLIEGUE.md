@@ -96,4 +96,4 @@ Lo que no se pudo comprobar sin el servidor real:
 2. **Dominios**: DNS de `cms.`, `preview.` y `acceso.` y el resolvedor de certificados `letsencrypt` con ese nombre en el Traefik de Dokploy.
 3. **CloudFront**: pasar el origen del sitio a la EC2 (P9 y P11) y decidir cuándo.
 4. **Authelia**: el código de registro se lee en un archivo del servidor. Si prefieren recibirlo por correo hace falta un SMTP.
-5. **Roles de Strapi**: se creó el esquema de permisos de prueba; los nombres y alcances finales (por ejemplo, quién puede publicar) los decide Geotrends.
+5. **Roles de Strapi**: al arrancar se crean **Redactor** (crea y edita, no publica ni borra) y **Publicador** (publica, borra y pulsa «Publicar sitio»); el técnico usa Super Admin. Falta confirmar con Geotrends quién tendrá cada uno.
