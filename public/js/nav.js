@@ -65,7 +65,7 @@
     function closeMobileMenu() {
         navbar.classList.remove('nav-mobile-open');
         hamburger.setAttribute('aria-expanded', 'false');
-        hamburger.setAttribute('aria-label', 'Abrir menú');
+        hamburger.setAttribute('aria-label', window.GEO_TEXTOS.menuAbrir);
         document.querySelectorAll('.nav-dropdown').forEach(function(d) { d.classList.remove('open'); });
         document.querySelectorAll('.nav-dropdown-item-with-panel').forEach(function(d) { d.classList.remove('sub-open'); });
         if (overlay) {
@@ -91,7 +91,7 @@
         } else {
             navbar.classList.add('nav-mobile-open');
             hamburger.setAttribute('aria-expanded', 'true');
-            hamburger.setAttribute('aria-label', 'Cerrar menú');
+            hamburger.setAttribute('aria-label', window.GEO_TEXTOS.menuCerrar);
             if (overlay) {
                 overlay.style.display = 'block';
                 setTimeout(function() {

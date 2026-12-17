@@ -235,7 +235,6 @@ app.use('/js', express.static(path.join(SITE_DIR, 'js')));
 // Imágenes y vídeos con la misma caché de 1 día que usa el despliegue en S3 (antes los .mp4 iban con no-store)
 app.use('/img_video', express.static(path.join(SITE_DIR, 'img_video'), { maxAge: '1d' }));
 app.use('/cookies', express.static(path.join(SITE_DIR, 'cookies')));
-app.use('/proyectos/data', express.static(path.join(SITE_DIR, 'html', 'proyectos', 'data')));
 
 app.use(redirectUrlToMatchLangCookie);
 
@@ -256,6 +255,17 @@ app.get('/favicon.ico', (req, res) => {
 // Rutas EN primero (detección de idioma: cookie site_lang > Accept-Language; ver /prefer-es, /prefer-en)
 app.get('/en', (req, res) => {
     return sendHtmlPage(EN_LANG, 'index', res);
+});
+
+// Artículos del blog: /blog/<slug> y /en/blog/<slug>
+const SLUG = /^[a-z0-9-]+$/;
+app.get('/en/blog/:slug', (req, res) => {
+    const { slug } = req.params;
+    return sendHtmlPage(EN_LANG, SLUG.test(slug) ? `blog/${slug}` : '404', res);
+});
+app.get('/blog/:slug', (req, res) => {
+    const { slug } = req.params;
+    return sendHtmlPage(DEFAULT_LANG, SLUG.test(slug) ? `blog/${slug}` : '404', res);
 });
 
 app.get('/en/:page.html', (req, res) => {

@@ -1,0 +1,28 @@
+{
+  "collectionName": "componentes_pagina_seccion",
+  "info": {
+    "displayName": "Sección"
+  },
+  "options": {},
+  "attributes": {
+    "clave": {
+      "type": "string",
+      "required": true,
+      "regex": "^[a-z0-9-]+$"
+    },
+    "nombre": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "textos": {
+      "type": "component",
+      "repeatable": true,
+      "component": "pagina.texto"
+    },
+    "imagenes": {
+      "type": "component",
+      "repeatable": true,
+      "component": "pagina.imagen"
+    }
+  }
+}

@@ -7,7 +7,7 @@ const PAGES = [
     '/proyectos',
     '/contacto',
     '/blog',
-    '/blog-detalle',
+    '/blog/tesoro-datos-monetizar',
     '/politicas-privacidad',
     '/representaciones-distribucion',
     '/trabaja-con-nosotros',

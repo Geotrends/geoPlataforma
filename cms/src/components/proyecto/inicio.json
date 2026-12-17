@@ -1,0 +1,32 @@
+{
+  "collectionName": "componentes_proyecto_inicio",
+  "info": {
+    "displayName": "En la página de inicio"
+  },
+  "options": {},
+  "attributes": {
+    "mostrar": {
+      "type": "boolean",
+      "default": false
+    },
+    "orden": {
+      "type": "integer",
+      "default": 100
+    },
+    "titulo": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "resumen": {
+      "type": "text",
+      "maxLength": 300
+    },
+    "imagen": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    }
+  }
+}

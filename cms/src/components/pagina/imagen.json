@@ -1,0 +1,26 @@
+{
+  "collectionName": "componentes_pagina_imagen",
+  "info": {
+    "displayName": "Imagen"
+  },
+  "options": {},
+  "attributes": {
+    "clave": {
+      "type": "string",
+      "required": true
+    },
+    "archivo": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images",
+        "videos"
+      ],
+      "required": true
+    },
+    "alternativo": {
+      "type": "string",
+      "maxLength": 160
+    }
+  }
+}

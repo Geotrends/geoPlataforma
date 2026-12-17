@@ -39,3 +39,7 @@ __pycache__/
 test-results/
 playwright-report/
 .lighthouseci/
+
+# Usuarios de Authelia: contraseñas cifradas, nunca en git
+docker/authelia/users.yml
+.build/

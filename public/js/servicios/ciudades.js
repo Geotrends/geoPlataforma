@@ -12,14 +12,9 @@
 })();
 
 var sectionContent = document.querySelector('.section-content');
-var isEnglish = (document.documentElement.lang || '').toLowerCase().startsWith('en') || window.location.pathname.startsWith('/en/');
-var serviciosCiudades = [
-    { id: 'servicio-iot', label: 'IoT' },
-    { id: 'servicio-mapas-ruido', label: isEnglish ? 'Noise maps' : 'Mapas de ruido' },
-    { id: 'servicio-webgis', label: isEnglish ? 'WebGIS ecosystems' : 'Ecosistemas WEBGIS' },
-    { id: 'servicio-descontaminacion', label: isEnglish ? 'Acoustic remediation plans' : 'Descontaminación acústica' },
-    { id: 'servicio-geoespacial', label: isEnglish ? 'Geospatial analytics' : 'Analítica geoespacial' }
-];
+var serviciosCiudades = Array.prototype.map.call(document.querySelectorAll('.section-card[data-etiqueta]'), function(card) {
+    return { id: card.id, label: card.getAttribute('data-etiqueta') };
+});
 
 function renderServicesBar() {
     var bar = document.getElementById('section-services-bar');

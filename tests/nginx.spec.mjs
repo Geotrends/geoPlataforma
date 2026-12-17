@@ -97,10 +97,15 @@ test('los vídeos aceptan peticiones por rango', async ({ request }) => {
     expect((await r.body()).length).toBe(100);
 });
 
-test('las galerías de proyectos se sirven', async ({ request }) => {
-    const srcs = [...(await (await get(request, '/proyectos')).text()).matchAll(/src="(\/proyectos\/data\/[^"]+)"/g)];
-    expect(srcs.length).toBeGreaterThan(0);
-    for (const [, src] of srcs) expect((await get(request, src)).status(), src).toBe(200);
+test('los proyectos y sus imágenes se sirven', async ({ request }) => {
+    // Los datos de los proyectos ya van dentro del HTML (los genera el build con el contenido del CMS)
+    const html = await (await get(request, '/proyectos')).text();
+    expect(html.match(/data-proyecto-ano="/g)?.length ?? 0).toBeGreaterThan(0);
+    const medios = [...new Set([...html.matchAll(/src="(\/img_video\/[^"]+)"/g)].map((m) => m[1]))];
+    expect(medios.length).toBeGreaterThan(0);
+    // Range: no baja los videos completos
+    for (const src of medios)
+        expect([200, 206], src).toContain((await get(request, src, { Range: 'bytes=0-99' })).status());
 });
 
 test('version.json identifica el build', async ({ request }) => {

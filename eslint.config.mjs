@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-    { ignores: ['dist/**', 'node_modules/**', 'public/js/**/*.min.js', 'bitacora.md'] },
+    { ignores: ['dist/**', '.build/**', 'cms/**', 'node_modules/**', 'public/js/**/*.min.js', 'bitacora.md'] },
     js.configs.recommended,
     {
         // Scripts del navegador (clásicos, comparten globales)
