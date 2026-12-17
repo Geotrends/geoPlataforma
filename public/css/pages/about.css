@@ -1449,12 +1449,13 @@ a.about-tab.about-tab--link {
 
 
 
-/* Tamaños generales para cualquier cantidad: el par de cada columna alterna grande y pequeña; si queda una sola, va grande. */
+/* Tamaños generales para cualquier cantidad: el par de cada columna alterna grande y pequeña. */
 .about-equipo-meet-grid--dynamic { flex-wrap: wrap; row-gap: 1.5rem; }
 .about-equipo-meet-grid--dynamic .about-equipo-oval-inner { width: 220px; height: 154px; }
 .about-equipo-meet-grid--dynamic .about-equipo-col:nth-child(odd) .about-equipo-oval:first-child .about-equipo-oval-inner,
-.about-equipo-meet-grid--dynamic .about-equipo-col:nth-child(even) .about-equipo-oval:last-child .about-equipo-oval-inner,
-.about-equipo-meet-grid--dynamic .about-equipo-col .about-equipo-oval:only-child .about-equipo-oval-inner { height: 333px; }
+.about-equipo-meet-grid--dynamic .about-equipo-col:nth-child(even) .about-equipo-oval:last-child .about-equipo-oval-inner { height: 333px; }
+/* Integrante sin pareja (cantidad impar): un óvalo de la altura de la columna completa (333 + 154), sin intercambio al pasar el cursor */
+.about-equipo-meet-grid--dynamic .about-equipo-col .about-equipo-oval:only-child .about-equipo-oval-inner { height: 487px !important; }
 /* Intercambio al pasar el cursor: la grande se achica y la pequeña se agranda */
 .about-equipo-meet-grid--dynamic .about-equipo-col:has(.about-equipo-oval:not(:only-child):hover) .about-equipo-oval .about-equipo-oval-inner { height: 154px; }
 .about-equipo-meet-grid--dynamic .about-equipo-col:has(.about-equipo-oval:not(:only-child):hover) .about-equipo-oval:hover .about-equipo-oval-inner { height: 333px; }
