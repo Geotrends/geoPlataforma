@@ -22,7 +22,7 @@ const guion = (nombre, cuerpo) => {
 // Escribe 5 KB en el archivo que recibe como --file
 const dumpBueno = guion(
     'bueno',
-    'for a in "$@"; do case "$a" in --file) shift; f=$1;; esac; shift 2>/dev/null; done; head -c 5000 /dev/zero > "$f"'
+    'f=""; while [ $# -gt 0 ]; do [ "$1" = --file ] && f=$2; shift; done; head -c 5000 /dev/zero > "$f"'
 );
 const dumpMalo = guion('malo', 'echo "no se pudo conectar" >&2; exit 1');
 const dumpVacio = guion(
