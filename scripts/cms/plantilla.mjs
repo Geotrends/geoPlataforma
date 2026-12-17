@@ -28,6 +28,8 @@ export const analizar = (html) => parse(html, { sourceCodeLocationInfo: true });
 
 /** Un enlace del CMS no puede ejecutar código. */
 export const enlaceSeguro = (v) => {
+    // «linkedin.com/in/x» o «www.x.com» sin https:// serían rutas relativas del sitio: se completan
+    if (/^(www\.|(\w+\.)?linkedin\.com([/?#]|$))/i.test(v)) v = `https://${v}`;
     if (/^(https?:|mailto:|tel:)/i.test(v) || /^(#|\/(?!\/)|[\w.-]+([/?#]|$))/.test(v)) return v;
     throw new Error(`Enlace no permitido: «${v}». Use una dirección https://, mailto:, tel: o una ruta del sitio`);
 };
@@ -135,7 +137,7 @@ export function pintar(html, contenido, { conservarMarcas = false } = {}) {
                 return cambios.push({
                     ini: loc.startOffset,
                     fin: loc.endOffset,
-                    por: suyo ? rango(n, suyo).replace(/^(<[^>]*?)\s+hidden(?=[\s>])/, '$1') : '',
+                    por: suyo ? rango(n, suyo) : '',
                 });
             }
 
@@ -261,7 +263,7 @@ export function leer(html, lectores = {}) {
                 return;
             }
             const hueco = atributo(n, 'data-cms-hueco');
-            if (hueco) return;
+            if (hueco || atributo(n, 'data-cms-solo-pintar') !== undefined) return;
             const nombre = atributo(n, 'data-cms-lista');
             if (nombre) {
                 const propios = hijos(n).filter((h) => atributo(h, 'data-cms-item') !== undefined);

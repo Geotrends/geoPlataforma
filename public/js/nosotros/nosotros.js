@@ -253,4 +253,23 @@
         targets.forEach(function(t) { t.classList.add('about-reveal'); io.observe(t); });
     })();
 
+
+    // Galería del equipo: las fotos llegan en una lista plana (la arma el CMS) y aquí se reparten de dos en dos
+    // en columnas, alternando la grande y la pequeña. Sirve para cualquier cantidad de integrantes.
+    (function() {
+        var grid = document.querySelector('.about-equipo-meet-grid--dynamic');
+        if (!grid) return;
+        var ovals = Array.prototype.slice.call(grid.querySelectorAll(':scope > .about-equipo-oval'));
+        var col;
+        ovals.forEach(function(oval, i) {
+            if (i % 2 === 0) {
+                col = document.createElement('div');
+                col.className = 'about-equipo-col';
+                grid.appendChild(col);
+            }
+            oval.classList.add('about-equipo-oval--' + ((i % 8) + 1));
+            col.appendChild(oval);
+        });
+    })();
+
 })();
