@@ -233,31 +233,34 @@ Recuadro **Perfil** con la etiqueta **Redactor**. Trabaja con borradores: crea y
 #### Corregir un texto de una página
 
 1. Abrir **Contenido** y elegir **Página**.
-2. Pulsar la página (por ejemplo, `nosotros`; la lista de páginas está abajo).
+2. Pulsar la página por su nombre (por ejemplo, «Nosotros»; la lista de páginas está abajo).
 
 ![Lista de páginas.](../img/13-lista-paginas.png){5.6}
 
-3. Abrir la sección que contiene el texto (por ejemplo, `about-equipo-grid`). Cada sección tiene una lista de textos con su clave y su valor.
-4. Cambiar el **valor** del texto y pulsar **Guardar**.
+3. Abrir la sección que contiene el texto (por ejemplo, «Valores corporativos»). Cada texto se identifica por lo que cambia, como «Título (tarjeta 1) «Pasión por la excelencia»» o «Enlace «Únete al equipo»». Los nombres de la página, de la sección y de cada texto no se editan.
+
+![Editar una página: secciones y textos con nombre descriptivo.](../img/14-editar-pagina.png){5.6}
+
+4. Abrir el texto, cambiar el **valor** y pulsar **Guardar**.
 5. Repetir en inglés con el selector de idioma.
 6. Avisar a un Publicador para que publique los cambios.
 
-Tabla: Páginas del sitio y claves principales.
+Tabla: Páginas del sitio.
 
-| Clave de la página | Qué contiene |
+| Nombre de la página | Qué contiene |
 |---|---|
-| `index` | Inicio: presentación, servicios, tecnologías, proyectos, contacto |
-| `ciudades`, `industria` | Encabezados de esas páginas (los servicios son un contenido aparte) |
-| `proyectos` | Textos de filtros y panel de detalle (los proyectos son un contenido aparte) |
-| `nosotros` | Quiénes somos, propósito, valores y encabezado del equipo |
-| `contacto` | Datos de contacto y mapa |
-| `blog`, `trabaja-con-nosotros` | Encabezados de esas páginas |
-| `politicas-privacidad`, `representaciones-distribucion` | Textos legales y de representaciones |
-| `404` | Página de error |
-| `global` | Menú, pie de página y plantilla de artículo |
-| `mensajes` | Mensajes del sitio (formulario, avisos, cookies) |
+| Inicio | Presentación, servicios, tecnologías, proyectos, contacto |
+| Servicios para ciudades, Servicios para industria | Encabezados de esas páginas (los servicios son un contenido aparte) |
+| Proyectos | Textos de filtros y panel de detalle (los proyectos son un contenido aparte) |
+| Nosotros | Quiénes somos, propósito, valores y encabezado del equipo |
+| Contacto | Datos de contacto y mapa |
+| Blog (listado), Trabaja con nosotros | Encabezados de esas páginas |
+| Políticas de privacidad, Representación y distribución | Textos legales y de representaciones |
+| Página no encontrada (404) | Página de error |
+| Menú y pie de página (en todas las páginas) | Menú, pie de página y plantilla de artículo |
+| Mensajes y avisos del sitio | Mensajes del sitio (formulario, avisos, cookies) |
 
-Cada página tiene una sección `seo` con el título y la descripción que ven los buscadores y las redes sociales.
+Cada página tiene una sección «Buscadores y redes sociales» con el título y la descripción que ven los buscadores y las redes sociales.
 
 #### Crear un artículo del blog
 

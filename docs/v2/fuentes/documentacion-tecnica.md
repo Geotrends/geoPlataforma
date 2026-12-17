@@ -126,6 +126,7 @@ Tabla: Componentes del sistema y sus responsabilidades.
 | Historial | `cms/src/historial/`, `cms/src/admin/historial.tsx` | Guarda cada versión, la compara y la restaura |
 | Publicación | `cms/src/publicar/`, `cms/src/admin/publicar.tsx` | Página Publicar sitio; avisa al servicio de respaldos |
 | Roles | `cms/src/roles.ts` | Crea Redactor y Publicador al iniciar |
+| Pantallas del editor | `cms/src/pantallas.ts` | Oculta las claves técnicas y muestra la etiqueta descriptiva de cada texto, imagen y sección |
 | Servicio de respaldos | `respaldos/servicio.mjs` | Copia de Postgres a S3, exportación del contenido y orden de despliegue |
 | Doble factor | `docker/authelia/`, Traefik | Contraseña y TOTP antes de llegar al CMS y a la vista previa |
 | Infraestructura | `infra/geotrends.yaml` | Buckets, CloudFront de medios, ECR del sitio, roles y snapshots |
@@ -195,8 +196,9 @@ Tabla: Tipos de contenido y sus campos principales.
 | | portada | Medio | Sí | Imagen principal |
 | | cuerpo | Zona dinámica | No | Bloques: texto, imagen, destacado |
 | | relacionados, tituloTarjeta | Relación, texto | No | Artículos relacionados |
-| Página (`paginas`) | clave | Texto | Sí | Página del sitio |
-| | secciones | Componente (sección) | No | Secciones con textos e imágenes por clave |
+| Página (`paginas`) | clave | Texto | Sí | Identificador técnico de la página del sitio (oculto en el panel) |
+| | nombre | Texto | No | Nombre que se muestra al editar (no editable) |
+| | secciones | Componente (sección) | No | Secciones con nombre, textos e imágenes; cada texto e imagen lleva una etiqueta descriptiva (`etiqueta`) y una clave técnica oculta (`clave`) |
 | Versión del historial (`historial_versiones`) | tipo, documento, idioma | Texto | Sí / No | Contenido al que pertenece la versión |
 | | accion | Enumeración: previo, guardado, publicado, despublicado, descartado, restaurado, borrado | Sí | Evento |
 | | autor, autorId | Texto, número | No | Persona que lo hizo |

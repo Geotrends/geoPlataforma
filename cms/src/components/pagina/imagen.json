@@ -5,6 +5,10 @@
   },
   "options": {},
   "attributes": {
+    "etiqueta": {
+      "type": "string",
+      "maxLength": 200
+    },
     "clave": {
       "type": "string",
       "required": true

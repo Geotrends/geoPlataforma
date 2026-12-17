@@ -225,10 +225,14 @@ for (const idioma of ['es', 'en']) {
             p.secciones.map(async (s) => ({
                 clave: s.clave,
                 nombre: s.nombre,
-                textos: s.textos.map((t) => ({ clave: t.clave, valor: t.valor })),
+                textos: s.textos.map((t) => ({ clave: t.clave, etiqueta: t.etiqueta, valor: t.valor })),
                 imagenes: (
                     await Promise.all(
-                        s.imagenes.map(async (im) => ({ clave: im.clave, archivo: await media(im.archivo) }))
+                        s.imagenes.map(async (im) => ({
+                            clave: im.clave,
+                            etiqueta: im.etiqueta,
+                            archivo: await media(im.archivo),
+                        }))
                     )
                 ).filter((im) => im.archivo),
             }))
@@ -236,7 +240,13 @@ for (const idioma of ['es', 'en']) {
         const clave = `pagina|${p.clave}`;
         DOCS.set(
             clave,
-            await guardar('paginas', idioma, { clave: p.clave }, { clave: p.clave, secciones }, DOCS.get(clave))
+            await guardar(
+                'paginas',
+                idioma,
+                { clave: p.clave },
+                { clave: p.clave, nombre: p.nombre, secciones },
+                DOCS.get(clave)
+            )
         );
     }
     console.log(`páginas ${idioma}: ${contenido[idioma].paginas.length}`);

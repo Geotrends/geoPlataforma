@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { analizar, atributo, buscar, leer, pintar, textoDe } from './plantilla.mjs';
+import { etiquetaDeMensaje, etiquetasDePaginas } from './etiquetas.mjs';
 import { leerProyecto, pintarProyecto } from './proyectos.mjs';
 
 export const IDIOMAS = ['es', 'en'];
@@ -28,6 +29,23 @@ const NOMBRES = {
     'proyecto-panel': 'Panel de detalle',
     'proyecto-imagen-modal': 'Imagen ampliada',
     'proyectos-hero-bg': 'Fondo de la página',
+};
+
+/** Cómo se llama cada página en el editor. */
+const PAGINAS = {
+    404: 'Página no encontrada (404)',
+    blog: 'Blog (listado)',
+    ciudades: 'Servicios para ciudades',
+    contacto: 'Contacto',
+    global: 'Menú y pie de página (en todas las páginas)',
+    index: 'Inicio',
+    industria: 'Servicios para industria',
+    mensajes: 'Mensajes y avisos del sitio',
+    nosotros: 'Nosotros',
+    'politicas-privacidad': 'Políticas de privacidad',
+    proyectos: 'Proyectos',
+    'representaciones-distribucion': 'Representación y distribución',
+    'trabaja-con-nosotros': 'Trabaja con nosotros',
 };
 
 const carpeta = (raiz, idioma) => path.join(raiz, 'html', idioma === 'en' ? 'en' : '');
@@ -57,15 +75,17 @@ function nombresDeSecciones(html) {
     return nombres;
 }
 
-const enSecciones = ({ textos, imagenes }, nombres) => {
+const enSecciones = ({ textos, imagenes }, nombres, etiquetas = {}) => {
     const secciones = new Map();
     const de = (clave) => {
         const s = clave.split('/')[0];
         if (!secciones.has(s)) secciones.set(s, { clave: s, nombre: nombres[s] ?? s, textos: [], imagenes: [] });
         return secciones.get(s);
     };
-    for (const [clave, { valor }] of Object.entries(textos)) de(clave).textos.push({ clave, valor });
-    for (const [clave, { ruta }] of Object.entries(imagenes)) de(clave).imagenes.push({ clave, archivo: { ruta } });
+    for (const [clave, { valor }] of Object.entries(textos))
+        de(clave).textos.push({ clave, etiqueta: etiquetas[clave], valor });
+    for (const [clave, { ruta }] of Object.entries(imagenes))
+        de(clave).imagenes.push({ clave, etiqueta: etiquetas[clave], archivo: { ruta } });
     return [...secciones.values()];
 };
 
@@ -75,6 +95,7 @@ export function extraer(raiz, idioma) {
     const paginas = [];
     const global = { textos: {}, imagenes: {} };
     const listas = {};
+    const etiquetas = etiquetasDePaginas(raiz);
 
     for (const f of paginasDe(dir)) {
         const html = fs.readFileSync(path.join(dir, f), 'utf8');
@@ -87,7 +108,12 @@ export function extraer(raiz, idioma) {
             }
         }
         const nombres = { ...nombresDeSecciones(html), ...NOMBRES };
-        paginas.push({ clave: f.replace('.html', ''), secciones: enSecciones(propio, nombres) });
+        const clavePagina = f.replace('.html', '');
+        paginas.push({
+            clave: clavePagina,
+            nombre: PAGINAS[clavePagina],
+            secciones: enSecciones(propio, nombres, etiquetas[clavePagina]),
+        });
         for (const [k, v] of Object.entries(propias)) listas[k] ??= v;
     }
 
@@ -108,10 +134,19 @@ export function extraer(raiz, idioma) {
         };
     });
 
-    const mensajes = Object.entries(leerMensajes(raiz, idioma)).map(([clave, valor]) => ({ clave, valor }));
-    paginas.push({ clave: 'global', secciones: enSecciones(global, NOMBRES) });
+    const mensajes = Object.entries(leerMensajes(raiz, idioma)).map(([clave, valor]) => ({
+        clave,
+        etiqueta: etiquetaDeMensaje(clave),
+        valor,
+    }));
+    paginas.push({
+        clave: 'global',
+        nombre: PAGINAS.global,
+        secciones: enSecciones(global, NOMBRES, etiquetas.global),
+    });
     paginas.push({
         clave: 'mensajes',
+        nombre: PAGINAS.mensajes,
         secciones: [{ clave: 'mensajes', nombre: 'Mensajes', textos: mensajes, imagenes: [] }],
     });
     return { paginas, listas: unir({ ...listas, articulo }) };
