@@ -128,7 +128,7 @@ Tabla: Componentes del sistema y sus responsabilidades.
 | Roles | `cms/src/roles.ts` | Crea Redactor y Publicador al iniciar |
 | Servicio de respaldos | `respaldos/servicio.mjs` | Copia de Postgres a S3, exportación del contenido y orden de despliegue |
 | Doble factor | `docker/authelia/`, Traefik | Contraseña y TOTP antes de llegar al CMS y a la vista previa |
-| Infraestructura | `infra/geotrends.yaml` | Buckets, CloudFront de medios, ECR, roles y snapshots |
+| Infraestructura | `infra/geotrends.yaml` | Buckets, CloudFront de medios, ECR del sitio, roles y snapshots |
 
 La Figura 2 muestra cómo interactúan los componentes cuando una persona publica.
 
@@ -153,7 +153,8 @@ Tabla: Tecnologías por capa.
 | Acceso | Authelia y Traefik | 4.39.28 y 3.7.22 |
 | Respaldos | Node.js, cliente de Postgres 17, AWS SDK | 22.24.0 y 3.1192.0 |
 | Contenedores | Docker Compose; Dokploy | Dokploy 0.25.6 |
-| Infraestructura | CloudFormation; GitHub Actions con OIDC | N/A |
+| Infraestructura | CloudFormation; GitHub Actions solo para revisión del código | N/A |
+| Correo | Amazon SES (SMTP) | N/A |
 | Pruebas | Playwright, node:test, cfn-lint | N/A |
 
 # Modelo de datos
@@ -278,7 +279,8 @@ Tabla: Integraciones externas.
 | Dokploy | Reconstruir y desplegar el compose | HTTP POST a `${DOKPLOY_URL}/api/compose.deploy` con la cabecera `x-api-key` |
 | S3 de AWS | Archivos del CMS y respaldos | AWS SDK; en producción con el rol de la instancia |
 | CloudFront | Entrega de las imágenes del CMS | Origen S3 con control de acceso de origen (OAC) |
-| ECR | Imágenes de `cms` y `respaldos` | GitHub Actions con OIDC (`imagenes.yml`) |
+| ECR | Imágenes anteriores del sitio, para volver atrás | Rol de la instancia |
+| Amazon SES | Correos de Authelia (registro de teléfono y restablecer contraseña) | SMTP con credenciales de SES |
 | Let's Encrypt | Certificados TLS | Resolvedor del Traefik de Dokploy |
 | Aplicación autenticadora | Código TOTP | Estándar RFC 6238 en Authelia |
 
@@ -308,7 +310,7 @@ El contenido viaja en JSON. La respuesta de `/api/sitio` tiene la forma descrita
 
 ## Gestión de secretos y accesos
 
-Los secretos (contraseñas, claves de Strapi, token de Dokploy, secreto de respaldos) se cargan como variables en Dokploy y en el archivo `.env` local, que no se versiona. Este documento no contiene valores. La instancia accede a AWS con un rol, no con llaves. GitHub Actions asume un rol por OIDC sin llaves guardadas.
+Los secretos (contraseñas, claves de Strapi, token de Dokploy, secreto de respaldos) se cargan como variables en Dokploy y en el archivo `.env` local, que no se versiona. Este documento no contiene valores. La instancia accede a AWS con un rol, no con llaves. GitHub Actions solo ejecuta las pruebas y no tiene acceso a AWS.
 
 Resultado de la simulación de ataques: se probaron acceso sin autenticar, escalada de privilegios entre roles, tokens con alcance excesivo, carga de archivos peligrosos, inyección de código (XSS) en el contenido, suplantación de cabeceras y rutas alternativas para saltar el doble factor, enumeración de usuarios y fuerza bruta. Los hallazgos críticos, altos y medios se corrigieron y quedaron como pruebas automáticas.
 
@@ -320,7 +322,7 @@ Tabla: Parámetros de configuración del sistema.
 |---|---|---|
 | `DATOS_DIR` | Todos | Carpeta del servidor con los datos persistentes |
 | `SITIO_HOST`, `CMS_HOST`, `PREVIEW_HOST`, `ACCESO_HOST`, `ACCESO_DOMINIO` | Traefik | Dominios del sitio, el CMS, la vista previa y el acceso |
-| `CMS_IMAGEN`, `RESPALDOS_IMAGEN` | Compose | Imágenes del registro ECR |
+| `ACCESO_SMTP_SERVIDOR`, `ACCESO_SMTP_USUARIO`, `ACCESO_SMTP_CLAVE`, `ACCESO_SMTP_REMITENTE` | authelia | Correo por Amazon SES |
 | `AWS_REGION`, `S3_MEDIA_BUCKET`, `S3_PUBLIC_URL`, `S3_BACKUPS_BUCKET` | cms, respaldos | Región, buckets y dirección pública de los medios |
 | `POSTGRES_PASSWORD`, `RESPALDOS_CLAVE_BD` | postgres, cms, respaldos | Clave de la base y del usuario de solo lectura |
 | `CMS_APP_KEYS`, `CMS_API_TOKEN_SALT`, `CMS_ADMIN_JWT_SECRET`, `CMS_TRANSFER_TOKEN_SALT`, `CMS_ENCRYPTION_KEY` | cms | Secretos de Strapi |
@@ -378,7 +380,7 @@ La integración continua (`ci.yml`) ejecuta los trabajos del sitio, del CMS y de
 
 ## Despliegue
 
-El procedimiento exacto está en el Manual de instalación. En resumen: crear la infraestructura con CloudFormation, publicar las imágenes con el flujo `imagenes.yml`, crear el compose en Dokploy con el archivo `docker/dokploy/compose.yaml`, cargar las variables y desplegar. El sitio, la vista previa y el CMS usan el mismo repositorio.
+El procedimiento exacto está en el Manual de instalación. En resumen: crear la infraestructura con CloudFormation, crear el compose en Dokploy con el archivo `docker/dokploy/compose.yaml`, cargar las variables y desplegar. El sitio, la vista previa y el CMS usan el mismo repositorio.
 
 ## Monitoreo y registros
 
@@ -398,10 +400,10 @@ Tabla: Limitaciones conocidas y acciones propuestas.
 | La llamada a `compose.deploy` de Dokploy se probó contra un servidor simulado, no contra Dokploy 0.25.6 | Puede requerir ajustar la ruta o el identificador | Probar en la instancia real y, si hace falta, cambiar `DOKPLOY_RUTA` |
 | La construcción del sitio en una instancia de 4 GB no se midió | Posible falta de memoria | Medir en la instancia; aumentar la memoria si es necesario |
 | El límite de intentos de inicio de sesión está en la memoria del proceso | Se reinicia con el contenedor | Aceptado; el doble factor limita el riesgo |
-| Las notificaciones de Authelia se guardan en un archivo, no se envían por correo | El restablecimiento de contraseña es manual | Configurar SMTP |
+| Las credenciales SMTP de SES son un usuario de IAM con claves, a diferencia del resto de AWS | Una llave que custodiar | Guardarla solo en Dokploy y rotarla periódicamente |
 | Las etiquetas de algunos campos del panel muestran el nombre técnico | Menor claridad para quien edita | Añadir etiquetas en español |
-| Los flujos de GitHub Actions de la imagen y de la infraestructura no se han ejecutado en GitHub | Sin verificación en la nube | Ejecutarlos tras el primer envío |
-| Si la cuenta ya tiene el proveedor OIDC de GitHub y no se indica en el parámetro `ProveedorOidcExistente`, CloudFormation falla | Despliegue interrumpido | Consultar `aws iam list-open-id-connect-providers` y pasar el ARN existente |
+| El flujo `ci.yml` no se ha ejecutado en GitHub | Sin verificación en la nube | Ejecutarlo tras el primer envío |
+| Strapi se construye en el servidor de 4 GB | Posible falta de memoria durante la construcción | Mantener 2 GB de swap |
 
 # Conclusiones y recomendaciones
 
@@ -417,7 +419,7 @@ Tabla: Referencias bibliográficas y documentales.
 | Authelia, documentación | Doble factor con TOTP y reglas de control de acceso |
 | Traefik, documentación | Middleware forwardAuth |
 | Dokploy, documentación de la API | Ruta `compose.deploy` |
-| AWS CloudFormation | Referencia de recursos de S3, CloudFront, IAM, ECR y DLM |
+| AWS CloudFormation | Referencia de recursos de S3, CloudFront, IAM, ECR, SES y DLM |
 | RFC 6238 | Contraseñas de un solo uso basadas en tiempo (TOTP) |
 | Manual de usuario y Manual de instalación | Documentos complementarios de esta versión |
 
@@ -435,7 +437,7 @@ Tabla: Términos y siglas utilizados en el documento.
 | Authelia | Servicio de autenticación con doble factor |
 | S3 | Servicio de almacenamiento de objetos de AWS |
 | ECR | Registro de imágenes de contenedor de AWS |
-| OIDC | Protocolo con el que GitHub se autentica en AWS sin llaves |
+| SES | Servicio de correo de AWS |
 | DLM | Administrador del ciclo de vida de snapshots de AWS |
 | i18n | Soporte de varios idiomas |
 | Borrador y publicación | Estados de un contenido: editado o visible en el sitio |
@@ -452,9 +454,8 @@ Tabla: Recursos de la plantilla `infra/geotrends.yaml`.
 | Bucket de medios | Imágenes y videos del CMS, versionado y privado |
 | CloudFront de medios | Entrega pública de los medios con control de acceso de origen |
 | Bucket de respaldos | Volcados de Postgres con reglas de retención |
-| Tres repositorios ECR | Imágenes del sitio, el CMS y los respaldos |
+| Repositorio ECR | Imágenes del sitio para volver a versiones anteriores |
 | Rol e instancia de perfil | Permisos de la instancia a S3 sin llaves |
-| Proveedor y rol OIDC de GitHub | Subida de imágenes a ECR desde GitHub Actions |
 | Política de DLM | Snapshot diario de los discos con la etiqueta `geotrends-v2-snapshot=true` |
 
 # Anexo B. Especificación detallada de la API

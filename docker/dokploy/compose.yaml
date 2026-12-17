@@ -1,7 +1,7 @@
 # Producción en Dokploy: Strapi, Postgres, Authelia, respaldos y el sitio, en un solo compose.
 # En Dokploy: Compose → fuente Git (este repositorio, rama main) → ruta docker/dokploy/compose.yaml.
-# Carpetas en el servidor (DATOS_DIR): contenido, contenido-borrador y usuarios; se crean una vez (docs/v2/DESPLIEGUE.md).
-# Las variables se cargan en la pestaña Environment (lista y significado: docs/v2/DESPLIEGUE.md).
+# Carpetas en el servidor (DATOS_DIR): contenido, contenido-borrador y usuarios; se crean una vez (Manual de instalación).
+# Las variables se cargan en la pestaña Environment (lista y significado: Manual de instalación).
 # Nada se publica en puertos del servidor: Traefik (el de Dokploy) es la única entrada, con TLS y Authelia.
 name: geotrends-v2
 
@@ -34,7 +34,7 @@ services:
       traefik.http.services.sitio.loadbalancer.server.port: "8080"
 
   # ---- Vista previa: el mismo sitio, pero construido con los borradores; detrás de Authelia ----
-  # Se activa con el perfil «vista-previa» (ver docs/v2/DESPLIEGUE.md). No la construye el botón de publicar.
+  # Se activa con el perfil «vista-previa» (ver Manual de instalación). No la construye el botón de publicar.
   vista-previa:
     <<: *seguridad
     profiles: [vista-previa]
@@ -60,7 +60,9 @@ services:
   # ---- CMS: Strapi, detrás de Authelia ----
   cms:
     <<: *seguridad
-    image: ${CMS_IMAGEN:?}
+    build:
+      context: ../../cms
+    image: geotrends-cms:${SOURCE_COMMIT:-produccion}
     environment:
       DATABASE_HOST: postgres
       DATABASE_NAME: ${POSTGRES_DB:-geotrends}
@@ -116,7 +118,9 @@ services:
   # ---- Respaldo y orden de construcción (lo dispara el botón «Publicar sitio» de Strapi) ----
   respaldos:
     <<: *seguridad
-    image: ${RESPALDOS_IMAGEN:?}
+    build:
+      context: ../../respaldos
+    image: geotrends-respaldos:${SOURCE_COMMIT:-produccion}
     environment:
       PGHOST: postgres
       PGDATABASE: ${POSTGRES_DB:-geotrends}
@@ -148,8 +152,13 @@ services:
   authelia:
     <<: *seguridad
     image: authelia/authelia:4.39.28
+    command: [authelia, --config, /config/configuration.yml, --config, /config/notificador.yml]
     environment:
       X_AUTHELIA_CONFIG_FILTERS: template
+      ACCESO_SMTP_SERVIDOR: ${ACCESO_SMTP_SERVIDOR:?}
+      ACCESO_SMTP_USUARIO: ${ACCESO_SMTP_USUARIO:?}
+      ACCESO_SMTP_REMITENTE: ${ACCESO_SMTP_REMITENTE:?}
+      AUTHELIA_NOTIFIER_SMTP_PASSWORD: ${ACCESO_SMTP_CLAVE:?}
       ACCESO_DOMINIO: ${ACCESO_DOMINIO:?}
       ACCESO_HOST: ${ACCESO_HOST:?}
       ACCESO_CMS_HOST: ${CMS_HOST:?}
@@ -159,6 +168,7 @@ services:
       AUTHELIA_STORAGE_ENCRYPTION_KEY: ${ACCESO_STORAGE_KEY:?}
     volumes:
       - ../authelia/configuration.yml:/config/configuration.yml:ro
+      - ../authelia/notificador-smtp.yml:/config/notificador.yml:ro
       - ${DATOS_DIR:?}/usuarios:/users:ro
       - authelia-data:/data
     networks: [dokploy-network, interna]

@@ -160,6 +160,7 @@ services:
 
   authelia:
     image: authelia/authelia:4.39.28
+    command: [authelia, --config, /config/configuration.yml, --config, /config/notificador.yml]
     profiles: [acceso]
     environment:
       <<: *acceso
@@ -168,6 +169,7 @@ services:
       AUTHELIA_STORAGE_ENCRYPTION_KEY: ${ACCESO_STORAGE_KEY:-}
     volumes:
       - ./docker/authelia/configuration.yml:/config/configuration.yml:ro
+      - ./docker/authelia/notificador-archivo.yml:/config/notificador.yml:ro
       - ${ACCESO_USERS_DIR:-./docker/authelia}:/users:ro
       - authelia-data:/data
     restart: unless-stopped

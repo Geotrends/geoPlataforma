@@ -54,7 +54,7 @@ Tabla: Componentes del sistema que intervienen en la instalación.
 | Almacenamiento | `s3` (local) / S3 de AWS | Imágenes y videos; en local lo simula SeaweedFS |
 | Doble factor | `authelia`, `traefik` (local) | Contraseña y código TOTP delante del CMS; en producción usa el Traefik de Dokploy |
 | Respaldos | `respaldos` | Copia de Postgres a S3, exporta el contenido y ordena construir el sitio |
-| Infraestructura | `infra/geotrends.yaml` | Buckets, CloudFront de medios, roles de IAM, ECR y snapshots |
+| Infraestructura | `infra/geotrends.yaml` | Buckets, CloudFront de medios, roles de IAM, ECR (solo para volver a versiones anteriores del sitio) y snapshots |
 
 # Requisitos previos
 
@@ -65,7 +65,7 @@ Tabla: Requisitos mínimos y recomendados de hardware por entorno.
 | Entorno | CPU | Memoria | Disco | Notas |
 |---|---|---|---|---|
 | Local (desarrollo) | 4 núcleos | 8 GB (mínimo 6 GB para Docker) | 15 GB libres | Construir la imagen de Strapi usa cerca de 2,4 GB |
-| Producción | 2 vCPU (EC2 t2.medium) | 4 GB + 2 GB de swap | 30 GB EBS | La imagen de Strapi se construye en GitHub Actions, no en el servidor |
+| Producción | 2 vCPU (EC2 t2.medium) | 4 GB + 2 GB de swap | 30 GB EBS | Dokploy construye Strapi en el servidor (necesita unos 2,4 GB): el swap es obligatorio |
 
 ## Requisitos de software y dependencias
 
@@ -88,13 +88,14 @@ Tabla: Puertos y conexiones que deben estar habilitados.
 |---|---|---|---|
 | 80 y 443 | Entrada pública | Sitio, CMS y vista previa mediante Traefik (TLS Let's Encrypt) | Producción |
 | 22 y 3000 | Entrada restringida a la oficina | SSH y panel de Dokploy | Producción |
-| 443 | Salida | AWS (S3, ECR), GitHub, Let's Encrypt, API de Dokploy | Producción |
+| 443 | Salida | AWS (S3, ECR, SES), GitHub, Let's Encrypt, API de Dokploy | Producción |
+| 587 | Salida | Amazon SES (correo de Authelia) | Producción |
 | 8080, 1337, 5433, 8333, 8443 | Solo `127.0.0.1` | Sitio, CMS, Postgres, S3 y acceso con doble factor | Local |
 | 1337, 5432, 8090, 9091 | Solo red interna de Docker | CMS, Postgres, respaldos y Authelia | Producción (no se publican) |
 
 ## Cuentas, accesos y permisos
 
-- Cuenta de AWS con permisos para crear pilas de CloudFormation, roles de IAM, buckets, ECR y CloudFront.
+- Cuenta de AWS con permisos para crear pilas de CloudFormation, roles de IAM, buckets, ECR, SES y CloudFront.
 - Acceso de administración al repositorio `Geotrends/geoPlataforma` en GitHub.
 - Acceso al panel de Dokploy y a la EC2 por SSH.
 - Control del DNS del dominio (registros `A` o `CNAME` para el sitio, `cms`, `preview` y `acceso`).
@@ -207,7 +208,7 @@ Tabla: Parámetros de configuración del sistema.
 | `AWS_REGION` | Región de AWS | `us-east-1` |
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Solo en local (SeaweedFS). En producción no existen: se usa el rol de la instancia | Valores de `.env.example` |
 | `CMS_APP_KEYS`, `CMS_API_TOKEN_SALT`, `CMS_ADMIN_JWT_SECRET`, `CMS_TRANSFER_TOKEN_SALT`, `CMS_ENCRYPTION_KEY` | Secretos de Strapi, distintos y aleatorios | `openssl rand -base64 32` (`CMS_APP_KEYS` lleva cuatro separados por coma) |
-| `CMS_IMAGEN`, `RESPALDOS_IMAGEN` | Imágenes de ECR que se despliegan | Las que reporta el flujo **Imágenes** |
+| `ACCESO_SMTP_SERVIDOR`, `ACCESO_SMTP_USUARIO`, `ACCESO_SMTP_CLAVE`, `ACCESO_SMTP_REMITENTE` | Correo de Authelia por Amazon SES | Credenciales SMTP creadas en la consola de SES (paso 4 de 6.8) |
 | `CMS_TOKEN_BUILD` | Token Personalizado `Sitio › find` | Se crea en Strapi |
 | `RESPALDOS_SECRETO` | Secreto compartido entre Strapi y respaldos | `openssl rand -base64 32` |
 | `DOKPLOY_URL`, `DOKPLOY_TOKEN`, `DOKPLOY_COMPOSE_ID` | Dirección, token de API e identificador del compose en Dokploy | Se obtienen en Dokploy |
@@ -257,17 +258,17 @@ Todo el sistema corre en contenedores. Resumen del orden de arranque en local:
 Los pasos se ejecutan en este orden. Los marcados «a cargo de quien administra el servidor» se confirman antes de continuar.
 
 1. **Dokploy actualizado y respaldo previo.** A cargo de quien administra el servidor: crear un snapshot del disco de la EC2 y actualizar Dokploy a la última versión estable.
-2. **Infraestructura de AWS.** Desde un equipo con la AWS CLI configurada. Antes, ejecutar `aws iam list-open-id-connect-providers`: si aparece un proveedor con `token.actions.githubusercontent.com`, se copia su ARN en `ProveedorOidcExistente`; si no aparece, se deja el valor vacío:
+2. **Infraestructura de AWS.** Desde un equipo con la AWS CLI configurada:
 
 ```
-aws cloudformation create-change-set --stack-name geotrends-v2 --change-set-name inicial --change-set-type CREATE --template-body file://infra/geotrends.yaml --parameters ParameterKey=Entorno,ParameterValue=prod ParameterKey=ProveedorOidcExistente,ParameterValue=<arn-o-vacío> --capabilities CAPABILITY_NAMED_IAM
+aws cloudformation create-change-set --stack-name geotrends-v2 --change-set-name inicial --change-set-type CREATE --template-body file://infra/geotrends.yaml --parameters ParameterKey=Entorno,ParameterValue=prod --capabilities CAPABILITY_NAMED_IAM
 aws cloudformation describe-change-set --stack-name geotrends-v2 --change-set-name inicial --query 'Changes[].ResourceChange.[Action,LogicalResourceId,ResourceType]' --output table
 aws cloudformation execute-change-set --stack-name geotrends-v2 --change-set-name inicial
 aws cloudformation wait stack-create-complete --stack-name geotrends-v2
 aws cloudformation describe-stacks --stack-name geotrends-v2 --query 'Stacks[0].Outputs' --output table
 ```
 
-Se revisa el listado de cambios antes de ejecutar: solo debe crear recursos nuevos (`geotrends-v2-…`). Resultado esperado: salidas con los nombres de los buckets, el dominio de CloudFront, las URI de ECR y el ARN del rol de GitHub.
+Se revisa el listado de cambios antes de ejecutar: solo debe crear recursos nuevos (`geotrends-v2-…`). Resultado esperado: salidas con los nombres de los buckets, el dominio de CloudFront de medios y la URI del repositorio ECR del sitio.
 
 3. **Instancia EC2.** Asociar el rol de la pila, exigir IMDSv2 con salto 2 (para que los contenedores lean las credenciales) y etiquetar para los snapshots:
 
@@ -279,15 +280,7 @@ aws ec2 create-tags --resources <id-de-instancia> --tags Key=geotrends-v2-snapsh
 
 En el grupo de seguridad solo se dejan abiertos 80 y 443 al público; SSH y el panel de Dokploy, restringidos.
 
-4. **Imágenes.** En GitHub se define la variable `AWS_ROLE_ARN` con la salida `GithubRoleArn` y se ejecuta el flujo **Imágenes**:
-
-```
-gh variable set AWS_ROLE_ARN --body <arn-del-rol-de-github>
-gh workflow run imagenes.yml --ref main
-gh run watch
-```
-
-Resultado esperado: el resumen del flujo muestra la etiqueta (hash del commit) con la que se escribieron `CMS_IMAGEN` y `RESPALDOS_IMAGEN`.
+4. **Correo (Amazon SES).** En la consola de SES se verifica el dominio o el remitente (`ACCESO_SMTP_REMITENTE`), se pide la salida del modo de pruebas (sandbox) y se crean las credenciales SMTP (**SMTP settings › Create SMTP credentials**). Usuario y clave se guardan en Dokploy como `ACCESO_SMTP_USUARIO` y `ACCESO_SMTP_CLAVE`. Estas credenciales son un caso aparte: SES no admite el rol de la instancia para enviar por SMTP.
 
 5. **Carpetas y usuarios de acceso.** En la EC2 se crean las carpetas de la sección 5.2 y el archivo `/srv/geotrends/usuarios/users.yml` con una persona por entrada (contraseña generada con `authelia crypto hash generate argon2`, igual que en 6.6):
 
@@ -301,7 +294,7 @@ users:
 
 6. **DNS.** Registros para `SITIO_HOST`, `CMS_HOST`, `PREVIEW_HOST` y `ACCESO_HOST` hacia la IP de la EC2.
 7. **Compose en Dokploy.** Crear un servicio **Compose** de origen Git (repositorio `Geotrends/geoPlataforma`, rama `main`, ruta `docker/dokploy/compose.yaml`), pegar las variables de `docker/dokploy/ejemplo.env` con valores reales y pulsar **Deploy**. Los dominios y los certificados los gestionan las etiquetas Traefik del compose.
-8. **Strapi.** Abrir `https://<CMS_HOST>/admin`: primero el acceso con doble factor (registrar el teléfono; el código de confirmación se lee con `docker exec <contenedor-authelia> cat /data/notificaciones.txt`) y después el registro del primer administrador de Strapi. Crear el token Personalizado `Sitio › find`, guardarlo en `CMS_TOKEN_BUILD` y volver a desplegar.
+8. **Strapi.** Abrir `https://<CMS_HOST>/admin`: primero el acceso con doble factor (registrar el teléfono; el código de confirmación llega por correo) y después el registro del primer administrador de Strapi. Crear el token Personalizado `Sitio › find`, guardarlo en `CMS_TOKEN_BUILD` y volver a desplegar.
 9. **Contenido inicial.** Desde la EC2, con un token temporal de acceso completo y la red interna del compose:
 
 ```
@@ -338,14 +331,14 @@ Pulsar **Publicar sitio** (genera un respaldo versionado) o ejecutar el respaldo
 
 ## Procedimiento de actualización
 
-1. Subir los cambios a `main`. El flujo **Imágenes** construye las imágenes de Strapi y de respaldos y muestra la nueva etiqueta.
-2. En Dokploy, actualizar `CMS_IMAGEN` y `RESPALDOS_IMAGEN` con esa etiqueta y pulsar **Deploy**.
+1. Subir los cambios a `main`.
+2. En Dokploy, abrir el compose y pulsar **Deploy**: Dokploy descarga el repositorio y construye de nuevo `cms`, `respaldos` y el sitio.
 3. Para actualizar Postgres, Authelia o nginx se cambia la versión fija en `compose.yaml`, `docker/dokploy/compose.yaml` y `Dockerfile`, y se repite el procedimiento. Un cambio de versión **mayor** de Postgres exige migrar los datos: se restaura el respaldo en el servidor nuevo.
 4. Repetir la verificación de la sección 7.
 
 ## Reversión a la versión anterior
 
-- **Sitio o Strapi:** en Dokploy, volver a desplegar con la etiqueta anterior de `CMS_IMAGEN`, o con el despliegue anterior del compose.
+- **Sitio o Strapi:** en Dokploy, en Dokploy, usar el despliegue anterior del compose (pestaña Deployments) o desplegar el commit anterior del repositorio.
 - **Datos:** restaurar el respaldo anterior (sección 9.3).
 - **Producción completa:** devolver el origen de CloudFront al bucket S3 anterior.
 
@@ -413,7 +406,7 @@ Tabla: Problemas frecuentes durante la instalación y su solución.
 | Problema | Causa probable | Solución |
 |---|---|---|
 | `cms` reinicia en bucle | Falta una variable `CMS_*` o la base no responde | `docker compose logs cms`; completar `.env` |
-| La construcción de `cms` termina con «Killed» | Memoria insuficiente (necesita unos 2,4 GB) | Dar más memoria a Docker o construir en GitHub Actions |
+| La construcción de `cms` termina con «Killed» | Memoria insuficiente (necesita unos 2,4 GB) | Crear o ampliar el swap del servidor (2 GB) y repetir el despliegue |
 | `Cannot find module 'pg'` o `npm ci` falla en `cms` | `package-lock.json` generado con otra versión de npm | Regenerarlo dentro de `node:22.24.0-alpine3.24`: `npm install --package-lock-only` |
 | Imágenes que no cargan en el panel | `S3_PUBLIC_URL` no es accesible desde el navegador | Corregir la URL (en producción, CloudFront) |
 | `429 Too many requests` al ingresar | Límite de intentos del panel | Esperar unos minutos |
@@ -421,7 +414,6 @@ Tabla: Problemas frecuentes durante la instalación y su solución.
 | El build falla con «No se pudo leer … /api/sitio» | Token inválido o Strapi detenido | Revisar `CMS_TOKEN` y que el token sea Personalizado con `Sitio › find` |
 | El build falla con «El contenido del CMS está incompleto» | No hay contenido publicado en ambos idiomas | Publicar el contenido y reintentar; el sitio anterior sigue en línea |
 | El respaldo falla con «password authentication failed» | Usuario `respaldos` sin crear o con otra clave | Ejecutar `docker/postgres/lector.sh` (sección 6.3) con `RESPALDOS_CLAVE_BD` |
-| La pila de CloudFormation falla en `GithubOidc` | El proveedor OIDC de GitHub ya existe en la cuenta | Repetir el despliegue con el parámetro `ProveedorOidcExistente` igual al ARN que muestra `aws iam list-open-id-connect-providers` |
 | Dokploy responde 401 o 404 al desplegar | Token o identificador incorrectos | Revisar `DOKPLOY_TOKEN` y `DOKPLOY_COMPOSE_ID` |
 | El sitio muestra contenido viejo | Se reutilizó la caché de Docker | Verificar que `/srv/geotrends/contenido/sitio.json` cambió; el compose lo toma como contexto de build |
 
@@ -453,7 +445,7 @@ Tabla: Referencias bibliográficas y documentales.
 |---|---|
 | Documentación técnica. Página web Geotrends | Arquitectura, datos y seguridad |
 | Manual de usuario. Página web Geotrends | Uso del panel |
-| docs/v2/DOCKER.md y docs/v2/DESPLIEGUE.md (repositorio) | Notas de desarrollo y operación |
+| docs/v2/DOCKER.md (repositorio) | Notas de desarrollo y operación |
 | Documentación de Dokploy, Strapi, Authelia, Traefik y AWS CloudFormation | Referencia de cada producto |
 
 # Glosario
@@ -468,7 +460,7 @@ Tabla: Términos y siglas utilizados en el documento.
 | EC2, S3, ECR, IAM | Servidor virtual, almacenamiento de archivos, registro de imágenes y control de permisos de AWS |
 | IMDSv2 | Servicio por el que la instancia obtiene credenciales temporales de su rol |
 | TOTP | Código de seis dígitos que cambia cada 30 segundos (Google Authenticator) |
-| OIDC | Mecanismo por el que GitHub se identifica ante AWS sin guardar llaves |
+| SES | Servicio de correo de AWS (Simple Email Service) |
 | Dump | Copia completa de la base de datos |
 
 # Anexo A. Lista de verificación previa a la instalación
@@ -483,7 +475,7 @@ Tabla: Lista de verificación previa a la instalación.
 | Grupo de seguridad con solo 80 y 443 públicos | |
 | Pila de CloudFormation creada y salidas anotadas | |
 | Rol de instancia asociado e IMDSv2 con salto 2 | |
-| Variable `AWS_ROLE_ARN` y flujo **Imágenes** ejecutado | |
+| Credenciales SMTP de SES creadas | |
 | DNS de sitio, `cms`, `preview` y `acceso` apuntando a la EC2 | |
 | Carpetas `/srv/geotrends/…` y `users.yml` creados | |
 | Secretos generados y guardados en el gestor de secretos | |

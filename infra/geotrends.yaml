@@ -14,13 +14,6 @@ Parameters:
     Default: 14
     MinValue: 1
     Description: Cuantos snapshots diarios del disco se conservan
-  ProveedorOidcExistente:
-    Type: String
-    Default: ""
-    Description: ARN del proveedor OIDC de GitHub si la cuenta ya tiene uno (aws iam list-open-id-connect-providers). Vacio = se crea
-
-Conditions:
-  CrearOidc: !Equals [!Ref ProveedorOidcExistente, ""]
 
 Resources:
   # ---------- Archivos del CMS (imagenes y videos) ----------
@@ -137,25 +130,7 @@ Resources:
             Condition:
               Bool: { aws:SecureTransport: "false" }
 
-  # ---------- Imagenes Docker (Strapi y respaldos se construyen en GitHub Actions) ----------
-  CmsRepositorio:
-    Type: AWS::ECR::Repository
-    Properties:
-      RepositoryName: !Sub "geotrends-v2/cms-${Entorno}"
-      ImageScanningConfiguration: { ScanOnPush: true }
-      ImageTagMutability: IMMUTABLE
-      LifecyclePolicy:
-        LifecyclePolicyText: '{"rules":[{"rulePriority":1,"description":"Conservar las 10 ultimas","selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":10},"action":{"type":"expire"}}]}'
-
-  RespaldosRepositorio:
-    Type: AWS::ECR::Repository
-    Properties:
-      RepositoryName: !Sub "geotrends-v2/respaldos-${Entorno}"
-      ImageScanningConfiguration: { ScanOnPush: true }
-      ImageTagMutability: IMMUTABLE
-      LifecyclePolicy:
-        LifecyclePolicyText: '{"rules":[{"rulePriority":1,"description":"Conservar las 10 ultimas","selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":10},"action":{"type":"expire"}}]}'
-
+  # ---------- Imagenes Docker (Dokploy construye todo desde el repositorio; aqui solo se guarda el sitio) ----------
   # Imagenes del sitio: Dokploy las guarda aqui para poder volver a una version anterior
   SitioRepositorio:
     Type: AWS::ECR::Repository
@@ -196,10 +171,10 @@ Resources:
                 Effect: Allow
                 Action: [s3:ListBucket, s3:ListBucketVersions]
                 Resource: !GetAtt BackupsBucket.Arn
-              - Sid: ImagenesDescargar
+              - Sid: SitioDescargar
                 Effect: Allow
                 Action: [ecr:BatchGetImage, ecr:GetDownloadUrlForLayer, ecr:BatchCheckLayerAvailability]
-                Resource: [!GetAtt CmsRepositorio.Arn, !GetAtt RespaldosRepositorio.Arn, !GetAtt SitioRepositorio.Arn]
+                Resource: !GetAtt SitioRepositorio.Arn
               - Sid: SitioSubir
                 Effect: Allow
                 Action: [ecr:PutImage, ecr:InitiateLayerUpload, ecr:UploadLayerPart, ecr:CompleteLayerUpload]
@@ -214,37 +189,6 @@ Resources:
     Properties:
       InstanceProfileName: !Sub "geotrends-v2-instancia-${Entorno}"
       Roles: [!Ref InstanceRole]
-
-  # ---------- Quien sube las imagenes desde GitHub Actions (por OIDC, sin llaves) ----------
-  GithubOidc:
-    Type: AWS::IAM::OIDCProvider
-    Condition: CrearOidc
-    Properties:
-      Url: https://token.actions.githubusercontent.com
-      ClientIdList: [sts.amazonaws.com]
-
-  GithubRole:
-    Type: AWS::IAM::Role
-    Properties:
-      RoleName: !Sub "geotrends-v2-github-${Entorno}"
-      AssumeRolePolicyDocument:
-        Statement:
-          - Effect: Allow
-            Principal: { Federated: !If [CrearOidc, !Ref GithubOidc, !Ref ProveedorOidcExistente] }
-            Action: sts:AssumeRoleWithWebIdentity
-            Condition:
-              StringEquals: { token.actions.githubusercontent.com:aud: sts.amazonaws.com }
-              StringLike: { token.actions.githubusercontent.com:sub: "repo:Geotrends/geoPlataforma:ref:refs/heads/main" }
-      Policies:
-        - PolicyName: subir-imagenes
-          PolicyDocument:
-            Statement:
-              - Effect: Allow
-                Action: [ecr:BatchCheckLayerAvailability, ecr:InitiateLayerUpload, ecr:UploadLayerPart, ecr:CompleteLayerUpload, ecr:PutImage]
-                Resource: [!GetAtt CmsRepositorio.Arn, !GetAtt RespaldosRepositorio.Arn]
-              - Effect: Allow
-                Action: ecr:GetAuthorizationToken
-                Resource: "*"
 
   # ---------- Snapshots diarios del disco ----------
   SnapshotsRole:
@@ -279,10 +223,7 @@ Outputs:
   BackupsBucketName: { Value: !Ref BackupsBucket }
   MediaCdnDomain: { Value: !GetAtt MediaDistribution.DomainName }
   InstanceProfileName: { Value: !Ref InstanceProfile }
-  CmsRepositorioUri: { Value: !GetAtt CmsRepositorio.RepositoryUri }
-  RespaldosRepositorioUri: { Value: !GetAtt RespaldosRepositorio.RepositoryUri }
   SitioRepositorioUri: { Value: !GetAtt SitioRepositorio.RepositoryUri }
-  GithubRoleArn: { Value: !GetAtt GithubRole.Arn }
   EtiquetaDeSnapshots:
     Description: Poner esta etiqueta a la instancia para que entre en la politica de snapshots
     Value: geotrends-v2-snapshot=true
