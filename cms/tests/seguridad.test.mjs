@@ -1,7 +1,7 @@
 // Ataques simulados contra el CMS ya en marcha. Necesita un administrador existente:
 // CMS_URL, ADMIN_EMAIL y ADMIN_PASSWORD (el de la prueba, nunca el de producción).
 import assert from 'node:assert/strict';
-import { before, test } from 'node:test';
+import { after, before, test } from 'node:test';
 
 const { CMS_URL, ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
 assert.ok(CMS_URL && ADMIN_EMAIL && ADMIN_PASSWORD, 'Faltan CMS_URL, ADMIN_EMAIL y ADMIN_PASSWORD');
@@ -61,6 +61,8 @@ test('sin credenciales no se lee ni se escribe nada', async () => {
     assert.equal((await pedir('GET', '/admin/users')).estado, 401);
     assert.equal((await pedir('GET', '/content-manager/collection-types/api::servicio.servicio')).estado, 401);
     assert.equal((await pedir('GET', '/historial/version/1')).estado, 401);
+    assert.equal((await pedir('POST', '/publicar')).estado, 401);
+    assert.equal((await pedir('GET', '/publicar/estado')).estado, 401);
     assert.equal((await pedir('POST', '/historial/version/1/restaurar')).estado, 401);
 });
 
@@ -156,16 +158,27 @@ test('las cabeceras de seguridad están puestas', async () => {
     assert.ok(!/express|koa/i.test(h.get('x-powered-by') ?? ''), 'x-powered-by revela la tecnología');
 });
 
+// Lo que las pruebas crean en el CMS se borra al terminar
+const creados = { usuarios: [], roles: [] };
+after(async () => {
+    if (creados.usuarios.length)
+        await pedir('POST', '/admin/users/batch-delete', { token: admin, cuerpo: { ids: creados.usuarios } });
+    if (creados.roles.length)
+        await pedir('POST', '/admin/roles/batch-delete', { token: admin, cuerpo: { ids: creados.roles } });
+});
+
 test('los permisos de rol funcionan: un rol sin acceso no ve el contenido', async () => {
     const rol = (
         await bien('POST', '/admin/roles', { token: admin, cuerpo: { name: `Nada ${Date.now()}`, description: '' } })
     ).data;
+    creados.roles.push(rol.id);
     const email = `nada${Date.now()}@example.com`;
     const password = `Aa1${Date.now()}xyz`;
     const { data } = await bien('POST', '/admin/users', {
         token: admin,
         cuerpo: { firstname: 'Nada', email, roles: [rol.id] },
     });
+    creados.usuarios.push(data.id);
     await bien('PUT', `/admin/users/${data.id}`, { token: admin, cuerpo: { password, isActive: true } });
     const t = (await bien('POST', '/admin/login', { cuerpo: { email, password } })).data.token;
     for (const ruta of [
@@ -176,6 +189,8 @@ test('los permisos de rol funcionan: un rol sin acceso no ve el contenido', asyn
     ])
         assert.equal((await pedir('GET', ruta, { token: t })).estado, 403, ruta);
     assert.equal((await pedir('POST', '/historial/version/1/restaurar', { token: t })).estado, 403);
+    assert.equal((await pedir('POST', '/publicar', { token: t })).estado, 403);
+    assert.equal((await pedir('GET', '/publicar/estado', { token: t })).estado, 403);
 });
 
 test('el login limita los intentos y no revela si el correo existe (va al final: bloquea la IP unos minutos)', async () => {
@@ -189,4 +204,40 @@ test('el login limita los intentos y no revela si el correo existe (va al final:
     let limitado = false;
     for (let i = 0; i < 40 && !limitado; i++) limitado = (await mala('noexiste@example.com')).estado === 429;
     assert.ok(limitado, 'el login no se bloquea tras muchos intentos fallidos');
+});
+
+test('Redactor edita pero no publica ni borra; Publicador sí publica', async () => {
+  const roles = (await bien('GET', '/admin/roles', { token: admin })).data;
+  const rolDe = (code) => roles.find((r) => r.code === code);
+  const redactor = rolDe('geotrends-redactor');
+  const publicador = rolDe('geotrends-publicador');
+  assert.ok(redactor && publicador, 'faltan los roles Redactor y Publicador');
+
+  const sesion = async (rol, nombre) => {
+    const email = `${nombre}${Date.now()}@example.com`;
+    const password = `Aa1${Date.now()}xyz`;
+    const { data } = await bien('POST', '/admin/users', { token: admin, cuerpo: { firstname: nombre, email, roles: [rol.id] } });
+    creados.usuarios.push(data.id);
+    await bien('PUT', `/admin/users/${data.id}`, { token: admin, cuerpo: { password, isActive: true } });
+    return (await bien('POST', '/admin/login', { cuerpo: { email, password } })).data.token;
+  };
+  const tipo = 'api::pregunta.pregunta';
+  const ruta = `/content-manager/collection-types/${tipo}`;
+  const dato = { grupo: 'general', pregunta: 'Prueba de rol', respuesta: 'Respuesta', orden: 999 };
+
+  const r = await sesion(redactor, 'redactor');
+  const creado = await pedir('POST', `${ruta}?locale=es`, { token: r, cuerpo: dato });
+  assert.ok(creado.estado < 300, `redactor crea → ${creado.estado} ${creado.texto.slice(0, 200)}`);
+  const id = creado.datos.data.documentId;
+  assert.ok((await pedir('PUT', `${ruta}/${id}?locale=es`, { token: r, cuerpo: { ...dato, respuesta: 'Otra' } })).estado < 300);
+  assert.equal((await pedir('POST', `${ruta}/${id}/actions/publish?locale=es`, { token: r, cuerpo: {} })).estado, 403);
+  assert.equal((await pedir('DELETE', `${ruta}/${id}?locale=es`, { token: r })).estado, 403);
+  assert.equal((await pedir('POST', '/publicar', { token: r })).estado, 403);
+  assert.equal((await pedir('GET', '/admin/users', { token: r })).estado, 403);
+
+  const p = await sesion(publicador, 'publicador');
+  assert.ok((await pedir('POST', `${ruta}/${id}/actions/publish?locale=es`, { token: p, cuerpo: {} })).estado < 300);
+  assert.notEqual((await pedir('POST', '/publicar', { token: p })).estado, 403);
+  assert.equal((await pedir('GET', '/admin/users', { token: p })).estado, 403);
+  assert.ok((await pedir('DELETE', `${ruta}/${id}?locale=es`, { token: p })).estado < 300);
 });

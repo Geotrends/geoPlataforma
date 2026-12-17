@@ -5,7 +5,8 @@
  *  - CSS/JS reciben hash de contenido en el nombre (index.3fa9c1d2e4.css) y las páginas HTML se reescriben.
  *  - version.json guarda el commit y la fecha del build.
  *  - Imágenes, vídeos y fuentes se copian tal cual (se versionan por nombre de archivo).
- *  - Contenido: con CMS_URL y CMS_TOKEN sale de Strapi y, si no responde, el build falla.
+ *  - Contenido: con CMS_URL y CMS_TOKEN sale de Strapi; con CMS_ARCHIVO, de una copia descargada (así lo hace Docker).
+ *    Si no responde o está incompleto, el build falla.
  *    Sin CMS_URL (desarrollo y CI) se usa la copia que está en el HTML. Ver scripts/cms/plantilla.mjs.
  * Uso: npm run build   (salida en dist/, ignorada por git)
  */
@@ -32,10 +33,16 @@ const walk = (dir) =>
 fs.rmSync(SRC, { recursive: true, force: true });
 fs.cpSync(path.join(ROOT, 'public'), SRC, { recursive: true });
 
-const { CMS_URL, CMS_TOKEN, CMS_ESTADO } = process.env;
+const { CMS_URL, CMS_TOKEN, CMS_ESTADO, CMS_ARCHIVO } = process.env;
 let contenido = null;
-if (CMS_URL) {
-    contenido = await descargar({ url: CMS_URL, token: CMS_TOKEN, estado: CMS_ESTADO, raiz: SRC });
+if (CMS_URL || CMS_ARCHIVO) {
+    contenido = await descargar({
+        url: CMS_URL,
+        token: CMS_TOKEN,
+        estado: CMS_ESTADO,
+        raiz: SRC,
+        archivo: CMS_ARCHIVO,
+    });
     for (const aviso of aplicar(SRC, contenido)) console.warn(`aviso: ${aviso}`);
 }
 for (const f of walk(SRC).filter((x) => x.endsWith('.html'))) {

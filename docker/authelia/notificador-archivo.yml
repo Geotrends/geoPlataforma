@@ -1,0 +1,4 @@
+# Desarrollo: los mensajes se escriben en un archivo en vez de enviarse por correo.
+notifier:
+  filesystem:
+    filename: /data/notificaciones.txt

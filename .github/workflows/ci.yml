@@ -87,3 +87,61 @@ jobs:
             .lighthouseci/
           if-no-files-found: ignore
           include-hidden-files: true
+
+  # Strapi con Postgres y S3 reales: historial de cambios, seguridad y respaldos
+  cms:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    env:
+      CMS_URL: http://localhost:1337
+      COMPOSE_PROJECT: geotrends
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: Aa1-Clave-Solo-Para-Pruebas
+      S3_ENDPOINT: http://localhost:8333
+      S3_BACKUPS_BUCKET: geotrends-backups
+      AWS_ACCESS_KEY_ID: desarrollo
+      AWS_SECRET_ACCESS_KEY: solo-para-desarrollo
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Levantar Strapi, Postgres y S3
+        run: |
+          cp .env.example .env
+          docker compose up -d --build --wait cms
+
+      - name: Historial de cambios
+        run: node --test cms/tests/historial.test.mjs
+
+      - name: Ataques simulados
+        run: node --test cms/tests/seguridad.test.mjs
+
+      - name: Respaldos y publicación
+        run: |
+          npm ci --prefix respaldos
+          node --test --test-force-exit --test-timeout=60000 respaldos/tests/servicio.test.mjs
+
+      - name: Registro de Strapi si algo falla
+        if: failure()
+        run: docker compose logs cms
+
+  # La infraestructura y el compose de producción se validan sin desplegar nada
+  infraestructura:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Plantilla de CloudFormation
+        run: |
+          pip install cfn-lint
+          cfn-lint infra/geotrends.yaml
+
+      - name: Compose de producción
+        run: docker compose --env-file docker/dokploy/ejemplo.env -f docker/dokploy/compose.yaml config --quiet

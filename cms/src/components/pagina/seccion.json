@@ -5,14 +5,14 @@
   },
   "options": {},
   "attributes": {
+    "nombre": {
+      "type": "string",
+      "maxLength": 80
+    },
     "clave": {
       "type": "string",
       "required": true,
       "regex": "^[a-z0-9-]+$"
-    },
-    "nombre": {
-      "type": "string",
-      "maxLength": 80
     },
     "textos": {
       "type": "component",

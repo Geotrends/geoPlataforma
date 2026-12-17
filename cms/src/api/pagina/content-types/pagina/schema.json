@@ -16,6 +16,10 @@
     }
   },
   "attributes": {
+    "nombre": {
+      "type": "string",
+      "maxLength": 120
+    },
     "clave": {
       "type": "string",
       "required": true,

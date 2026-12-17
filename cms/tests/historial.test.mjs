@@ -75,8 +75,13 @@ const acciones = async (id, idioma) => (await historial(id, idioma)).map((v) => 
 const restaurar = (id) => bien('POST', `/historial/version/${id}/restaurar`);
 
 before(async () => {
-  const cuerpo = { firstname: 'Prueba', lastname: 'Admin', email: 'admin@example.com', password: clave() };
-  admin = (await bien('POST', '/admin/register-admin', { token: null, cuerpo })).data.token;
+  // Con la base vacía crea el primer administrador; si ya existe (ADMIN_EMAIL y ADMIN_PASSWORD), inicia sesión con él.
+  const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
+  const cuerpo = { firstname: 'Prueba', lastname: 'Admin', email: ADMIN_EMAIL || 'admin@example.com', password: ADMIN_PASSWORD || clave() };
+  const registro = await pedir('POST', '/admin/register-admin', { token: null, cuerpo });
+  if (registro.estado < 300) return void (admin = registro.datos.data.token);
+  assert.ok(ADMIN_EMAIL && ADMIN_PASSWORD, 'La base no está vacía: indica ADMIN_EMAIL y ADMIN_PASSWORD');
+  admin = (await bien('POST', '/admin/login', { token: null, cuerpo: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD } })).data.token;
 });
 
 test('la imagen subida se ve sin credenciales', async () => {

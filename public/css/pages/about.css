@@ -1430,7 +1430,7 @@ a.about-tab.about-tab--link {
   gap: 1px;
   margin: 0 auto;
   width: fit-content;
-  max-width: min(calc(3 * 220px + 2 * 1px + 5.5rem), 100% - 1rem);
+  max-width: min(calc(4 * 220px + 3 * 1px + 5.5rem), 100% - 1rem);
   padding: 1.75rem;
   box-sizing: border-box;
 }
@@ -1445,17 +1445,24 @@ a.about-tab.about-tab--link {
 
 /* Por defecto: Col1 Viviana largo / Jonathan chico | Col2 Isabella chico / Andrés largo | Col3 Mauricio largo / Manuel chico | Col4 Diego chico / Isabela largo */
 /* Ancho igual (220px). Alargado 333px, ovalado 154px. En cada columna el par comparte el espacio: si uno crece el otro se achica. */
-.about-equipo-meet-grid--dynamic .about-equipo-col--1 .about-equipo-oval--1 .about-equipo-oval-inner { width: 220px; height: 333px; }
-.about-equipo-meet-grid--dynamic .about-equipo-col--1 .about-equipo-oval--5 .about-equipo-oval-inner { width: 220px; height: 154px; }
 
-.about-equipo-meet-grid--dynamic .about-equipo-col--2 .about-equipo-oval--2 .about-equipo-oval-inner { width: 220px; height: 154px; }
-.about-equipo-meet-grid--dynamic .about-equipo-col--2 .about-equipo-oval--6 .about-equipo-oval-inner { width: 220px; height: 333px; }
 
-.about-equipo-meet-grid--dynamic .about-equipo-col--3 .about-equipo-oval--3 .about-equipo-oval-inner { width: 220px; height: 333px; }
-.about-equipo-meet-grid--dynamic .about-equipo-col--3 .about-equipo-oval--7 .about-equipo-oval-inner { width: 220px; height: 154px; }
 
-.about-equipo-meet-grid--dynamic .about-equipo-col--4 .about-equipo-oval--4 .about-equipo-oval-inner { width: 220px; height: 154px; }
-.about-equipo-meet-grid--dynamic .about-equipo-col--4 .about-equipo-oval--8 .about-equipo-oval-inner { width: 220px; height: 333px; }
+
+/* Tamaños generales para cualquier cantidad: el par de cada columna alterna grande y pequeña. */
+.about-equipo-meet-grid--dynamic { flex-wrap: wrap; row-gap: 1.5rem; }
+.about-equipo-meet-grid--dynamic .about-equipo-oval-inner { width: 220px; height: 154px; }
+.about-equipo-meet-grid--dynamic .about-equipo-col:nth-child(odd) .about-equipo-oval:first-child .about-equipo-oval-inner,
+.about-equipo-meet-grid--dynamic .about-equipo-col:nth-child(even) .about-equipo-oval:last-child .about-equipo-oval-inner { height: 333px; }
+/* Integrante sin pareja (cantidad impar): un óvalo de la altura de la columna completa (333 + 154), sin intercambio al pasar el cursor */
+.about-equipo-meet-grid--dynamic .about-equipo-col .about-equipo-oval:only-child .about-equipo-oval-inner { height: 487px !important; }
+/* Intercambio al pasar el cursor: la grande se achica y la pequeña se agranda */
+.about-equipo-meet-grid--dynamic .about-equipo-col:has(.about-equipo-oval:not(:only-child):hover) .about-equipo-oval .about-equipo-oval-inner { height: 154px; }
+.about-equipo-meet-grid--dynamic .about-equipo-col:has(.about-equipo-oval:not(:only-child):hover) .about-equipo-oval:hover .about-equipo-oval-inner { height: 333px; }
+.about-equipo-meet-grid--dynamic .about-equipo-col:nth-child(odd):has(.about-equipo-oval:first-child:hover) .about-equipo-oval:first-child .about-equipo-oval-inner,
+.about-equipo-meet-grid--dynamic .about-equipo-col:nth-child(even):has(.about-equipo-oval:last-child:hover) .about-equipo-oval:last-child .about-equipo-oval-inner { height: 154px; }
+.about-equipo-meet-grid--dynamic .about-equipo-col:nth-child(odd):has(.about-equipo-oval:first-child:hover) .about-equipo-oval:last-child .about-equipo-oval-inner,
+.about-equipo-meet-grid--dynamic .about-equipo-col:nth-child(even):has(.about-equipo-oval:last-child:hover) .about-equipo-oval:first-child .about-equipo-oval-inner { height: 333px; }
 
 .about-equipo-meet-grid--dynamic .about-equipo-oval-inner {
   flex-shrink: 0;
@@ -1475,25 +1482,9 @@ a.about-tab.about-tab--link {
 }
 
 /* Intercambio: al hover sobre la grande se achica al mismo tamaño que las chicas (220×154). La otra pequeña se agranda (220×333). */
-.about-equipo-meet-grid--dynamic .about-equipo-oval--1:hover .about-equipo-oval-inner { width: 220px !important; height: 154px !important; }
-.about-equipo-meet-grid--dynamic:has(.about-equipo-oval--1:hover) .about-equipo-oval--5 .about-equipo-oval-inner { width: 220px; height: 333px; }
-.about-equipo-meet-grid--dynamic .about-equipo-oval--5:hover .about-equipo-oval-inner { width: 220px; height: 333px; }
-.about-equipo-meet-grid--dynamic:has(.about-equipo-oval--5:hover) .about-equipo-oval--1 .about-equipo-oval-inner { width: 220px !important; height: 154px !important; }
 
-.about-equipo-meet-grid--dynamic .about-equipo-oval--2:hover .about-equipo-oval-inner { width: 220px; height: 333px; }
-.about-equipo-meet-grid--dynamic:has(.about-equipo-oval--2:hover) .about-equipo-oval--6 .about-equipo-oval-inner { width: 220px !important; height: 154px !important; }
-.about-equipo-meet-grid--dynamic .about-equipo-oval--6:hover .about-equipo-oval-inner { width: 220px !important; height: 154px !important; }
-.about-equipo-meet-grid--dynamic:has(.about-equipo-oval--6:hover) .about-equipo-oval--2 .about-equipo-oval-inner { width: 220px; height: 333px; }
 
-.about-equipo-meet-grid--dynamic .about-equipo-oval--3:hover .about-equipo-oval-inner { width: 220px !important; height: 154px !important; }
-.about-equipo-meet-grid--dynamic:has(.about-equipo-oval--3:hover) .about-equipo-oval--7 .about-equipo-oval-inner { width: 220px; height: 333px; }
-.about-equipo-meet-grid--dynamic .about-equipo-oval--7:hover .about-equipo-oval-inner { width: 220px; height: 333px; }
-.about-equipo-meet-grid--dynamic:has(.about-equipo-oval--7:hover) .about-equipo-oval--3 .about-equipo-oval-inner { width: 220px !important; height: 154px !important; }
 
-.about-equipo-meet-grid--dynamic .about-equipo-oval--4:hover .about-equipo-oval-inner { width: 220px; height: 333px; }
-.about-equipo-meet-grid--dynamic:has(.about-equipo-oval--4:hover) .about-equipo-oval--8 .about-equipo-oval-inner { width: 220px !important; height: 154px !important; }
-.about-equipo-meet-grid--dynamic .about-equipo-oval--8:hover .about-equipo-oval-inner { width: 220px !important; height: 154px !important; }
-.about-equipo-meet-grid--dynamic:has(.about-equipo-oval--8:hover) .about-equipo-oval--4 .about-equipo-oval-inner { width: 220px; height: 333px; }
 
 .about-equipo-meet-grid--dynamic .about-equipo-oval:hover {
   z-index: 3;
@@ -1748,38 +1739,14 @@ a.about-tab.about-tab--link {
   }
 
   /* Móvil: columnas con mismo ancho 140px; alargado 213, ovalado 100. Par comparte espacio en cada columna. */
-  .about-equipo-meet-grid--dynamic .about-equipo-col--1 .about-equipo-oval--1 .about-equipo-oval-inner { width: 140px; height: 213px; }
-  .about-equipo-meet-grid--dynamic .about-equipo-col--1 .about-equipo-oval--5 .about-equipo-oval-inner { width: 140px; height: 100px; }
 
-  .about-equipo-meet-grid--dynamic .about-equipo-col--2 .about-equipo-oval--2 .about-equipo-oval-inner { width: 140px; height: 100px; }
-  .about-equipo-meet-grid--dynamic .about-equipo-col--2 .about-equipo-oval--6 .about-equipo-oval-inner { width: 140px; height: 213px; }
 
-  .about-equipo-meet-grid--dynamic .about-equipo-col--3 .about-equipo-oval--3 .about-equipo-oval-inner { width: 140px; height: 213px; }
-  .about-equipo-meet-grid--dynamic .about-equipo-col--3 .about-equipo-oval--7 .about-equipo-oval-inner { width: 140px; height: 100px; }
 
-  .about-equipo-meet-grid--dynamic .about-equipo-col--4 .about-equipo-oval--4 .about-equipo-oval-inner { width: 140px; height: 100px; }
-  .about-equipo-meet-grid--dynamic .about-equipo-col--4 .about-equipo-oval--8 .about-equipo-oval-inner { width: 140px; height: 213px; }
 
   /* Móvil: al hover la grande se achica a 100px (igual que las chicas). !important para que quede exactamente igual. */
-  .about-equipo-meet-grid--dynamic .about-equipo-oval--1:hover .about-equipo-oval-inner { width: 140px !important; height: 100px !important; }
-  .about-equipo-meet-grid--dynamic:has(.about-equipo-oval--1:hover) .about-equipo-oval--5 .about-equipo-oval-inner { width: 140px; height: 213px; }
-  .about-equipo-meet-grid--dynamic .about-equipo-oval--5:hover .about-equipo-oval-inner { width: 140px; height: 213px; }
-  .about-equipo-meet-grid--dynamic:has(.about-equipo-oval--5:hover) .about-equipo-oval--1 .about-equipo-oval-inner { width: 140px !important; height: 100px !important; }
 
-  .about-equipo-meet-grid--dynamic .about-equipo-oval--2:hover .about-equipo-oval-inner { width: 140px; height: 213px; }
-  .about-equipo-meet-grid--dynamic:has(.about-equipo-oval--2:hover) .about-equipo-oval--6 .about-equipo-oval-inner { width: 140px !important; height: 100px !important; }
-  .about-equipo-meet-grid--dynamic .about-equipo-oval--6:hover .about-equipo-oval-inner { width: 140px !important; height: 100px !important; }
-  .about-equipo-meet-grid--dynamic:has(.about-equipo-oval--6:hover) .about-equipo-oval--2 .about-equipo-oval-inner { width: 140px; height: 213px; }
 
-  .about-equipo-meet-grid--dynamic .about-equipo-oval--3:hover .about-equipo-oval-inner { width: 140px !important; height: 100px !important; }
-  .about-equipo-meet-grid--dynamic:has(.about-equipo-oval--3:hover) .about-equipo-oval--7 .about-equipo-oval-inner { width: 140px; height: 213px; }
-  .about-equipo-meet-grid--dynamic .about-equipo-oval--7:hover .about-equipo-oval-inner { width: 140px; height: 213px; }
-  .about-equipo-meet-grid--dynamic:has(.about-equipo-oval--7:hover) .about-equipo-oval--3 .about-equipo-oval-inner { width: 140px !important; height: 100px !important; }
 
-  .about-equipo-meet-grid--dynamic .about-equipo-oval--4:hover .about-equipo-oval-inner { width: 140px; height: 213px; }
-  .about-equipo-meet-grid--dynamic:has(.about-equipo-oval--4:hover) .about-equipo-oval--8 .about-equipo-oval-inner { width: 140px !important; height: 100px !important; }
-  .about-equipo-meet-grid--dynamic .about-equipo-oval--8:hover .about-equipo-oval-inner { width: 140px !important; height: 100px !important; }
-  .about-equipo-meet-grid--dynamic:has(.about-equipo-oval--8:hover) .about-equipo-oval--4 .about-equipo-oval-inner { width: 140px; height: 213px; }
 
   .about-equipo-oval-inner {
     width: 100px;

@@ -1,6 +1,6 @@
 # Geotrends v2 · Entorno con Docker
 
-Levanta el sitio tal como se va a desplegar, junto con Postgres y un S3 local. Es solo para desarrollo.
+Levanta el sitio tal como se va a desplegar, junto con Strapi (el CMS), Postgres y un S3 local. Es solo para desarrollo. La producción está en Manual de instalación (`docs/v2/entregables/`).
 
 ## Arrancar
 
@@ -14,9 +14,17 @@ docker compose up -d --build --wait
 | Servicio | Dirección | Para qué |
 |---|---|---|
 | `web` | http://localhost:8080 | El sitio, servido por nginx |
-| `postgres` | `localhost:5433` | Base de datos (la usará Directus) |
+| `cms` | http://localhost:1337/admin | Strapi: el panel donde se edita todo el contenido. La primera vez pide crear el administrador |
+| `postgres` | `localhost:5433` | Base de datos de Strapi |
 | `s3` | http://localhost:8333 | Almacenamiento compatible con S3 (SeaweedFS) |
 | `s3-init` | — | Crea los buckets con versionado y termina; es normal verlo en `Exited (0)` |
+
+Perfiles opcionales:
+
+| Perfil | Comando | Qué agrega |
+|---|---|---|
+| `acceso` | `docker compose --profile acceso up -d` | Traefik y Authelia: doble factor delante del CMS en `https://cms.geotrends.localhost:8443` (usuarios en `docker/authelia/users.yml`, ver `users.example.yml`) |
+| `publicar` | `docker compose --profile publicar up -d --build` | El contenedor de respaldos y el botón «Publicar sitio» de Strapi. Dokploy no existe en local: `DOKPLOY_URL` apunta a un servidor de prueba |
 
 Los puertos solo escuchan en tu equipo. Si alguno está ocupado, se cambia en `.env`.
 
@@ -29,15 +37,37 @@ Los puertos solo escuchan en tu equipo. Si alguno está ocupado, se cambia en `.
 
 Para editar HTML, CSS o JS con recarga inmediata sigue siendo más cómodo `npm run dev`, que sirve `public/` sin build.
 
+## Contenido: del CMS al sitio
+
+El HTML de `public/` es la plantilla (marcas `data-cms` en cada texto, imagen y lista). El build puede leer el contenido de Strapi:
+
+```bash
+# Primer arranque: con el CMS en marcha, cargar el contenido actual del sitio (token de acceso completo creado en Strapi)
+CMS_URL=http://localhost:1337 CMS_TOKEN=<token> node scripts/cms/migrar.mjs
+
+# Construir el sitio con lo publicado en Strapi (token «Personalizado» con el permiso sitio → find)
+CMS_URL=http://localhost:1337 CMS_TOKEN=<token> npm run build
+```
+
+Sin `CMS_URL`, el build usa la copia que está en el HTML. Con `CMS_URL` o `CMS_ARCHIVO`, si el CMS no responde o llega incompleto, el build **falla**: nunca publica contenido viejo en silencio.
+
 ## Pruebas
 
 ```bash
+# CMS (con la base vacía; usa un entorno desechable: docker compose -p geotrends-prueba ...)
+CMS_URL=http://localhost:1337 COMPOSE_PROJECT=geotrends-prueba node --test cms/tests/historial.test.mjs
+CMS_URL=http://localhost:1337 ADMIN_EMAIL=... ADMIN_PASSWORD=... node --test cms/tests/seguridad.test.mjs
+ACCESO_USUARIO=... ACCESO_CLAVE=... ACCESO_TOTP=... ACCESO_PORT=8443 node --test cms/tests/acceso.test.mjs
+# Respaldos (necesita el S3 local en marcha)
+S3_ENDPOINT=http://localhost:8333 S3_BACKUPS_BUCKET=geotrends-backups AWS_ACCESS_KEY_ID=desarrollo AWS_SECRET_ACCESS_KEY=solo-para-desarrollo node --test respaldos/tests/
+
+# Sitio
 npx playwright test                                  # contra server.js, como siempre
 BASE_URL=http://localhost:8080 npx playwright test   # contra el contenedor, más las reglas de nginx
 BASE_URL=http://localhost:8080 npx lhci autorun      # Lighthouse
 ```
 
-El CI corre ambas en cada PR.
+El CI corre todas en cada PR.
 
 ## Cómo está hecho
 
