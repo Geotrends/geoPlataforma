@@ -142,6 +142,23 @@ jobs:
       - name: Pruebas de acceso
         run: cms/tests/acceso.sh
 
+  # La carga de contenido: --solo-nuevo agrega lo que falta sin pisar lo que se editó en el CMS
+  migracion:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Dependencias de los scripts del CMS
+        run: npm ci
+
+      - name: Pruebas de la carga de contenido
+        run: cms/tests/migracion.sh
+
   # La infraestructura y el compose de producción se validan sin desplegar nada
   infraestructura:
     runs-on: ubuntu-latest

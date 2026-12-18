@@ -214,7 +214,7 @@ Tabla: Fuentes de datos y frecuencia de actualización.
 
 | Fuente | Proceso | Frecuencia |
 |---|---|---|
-| Copia del contenido en el HTML de la versión anterior | `scripts/cms/migrar.mjs` carga servicios, proyectos, integrantes, preguntas, vacantes, artículos, páginas y archivos al CMS | Una vez (migración inicial) |
+| Copia del contenido en el HTML de la versión anterior | `scripts/cms/migrar.mjs` carga servicios, proyectos, integrantes, preguntas, vacantes, artículos, páginas y archivos al CMS | Completa: una vez (migración inicial). `--solo-nuevo`: cada vez que el sitio agregue campos editables |
 | Edición en el panel de Strapi | Las personas del equipo | Continua |
 | Endpoint `/api/sitio` | El generador descarga todo el contenido en una sola respuesta | En cada publicación |
 
@@ -376,6 +376,7 @@ Tabla: Estrategia de pruebas.
 | Seguridad | node:test (`cms/tests/seguridad.test.mjs`) | Acceso sin sesión, alcance de tokens, roles, carga de archivos, límite de intentos, cabeceras | 10 de 10 |
 | Acceso | node:test (`cms/tests/acceso.sh`) | TOTP, evasión, suplantación de identidad, roles, invitación y retiro de personas | 16 de 16 |
 | Respaldos | node:test (`respaldos/tests/servicio.test.mjs`) | Orden del flujo, seguridad, fallos, S3 que no contesta | 9 de 9 |
+| Carga de contenido | node:test (`cms/tests/migracion.sh`) | `--solo-nuevo` agrega lo que falta sin pisar ediciones, borradores ni orden; repetirlo no cambia nada | 4 de 4 |
 | Migración | Verificación de conteos | Servicios 14, proyectos 12, integrantes 6, preguntas 7, vacantes 1, artículos 3, páginas 13 por idioma | Correcto |
 | Restauración | `pg_restore` en una base vacía | Los conteos de filas coinciden | Correcto |
 | Infraestructura | cfn-lint y `docker compose config` | Plantilla y compose válidos | Correcto |

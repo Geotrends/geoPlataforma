@@ -1,13 +1,23 @@
 /**
- * Carga a Strapi el contenido que hoy está en el HTML (es y en). Se puede repetir: lo que ya existe se actualiza.
- * Uso: CMS_URL=http://localhost:1337 CMS_TOKEN=<token de acceso completo> node scripts/cms/migrar.mjs
+ * Carga a Strapi el contenido que hoy está en el HTML (es y en).
+ *
+ *   node scripts/cms/migrar.mjs               Carga completa: lo que ya existe se SOBRESCRIBE con lo del HTML.
+ *                                             Solo para llenar un CMS vacío. En uno con cambios, los pierde.
+ *   node scripts/cms/migrar.mjs --solo-nuevo  Agrega solo lo que falta (secciones y textos nuevos de las páginas,
+ *                                             servicios, proyectos y artículos nuevos) y no toca nada de lo existente.
+ *
+ * Uso: CMS_URL=http://localhost:1337 CMS_TOKEN=<token de acceso completo> node scripts/cms/migrar.mjs [--solo-nuevo]
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extraer } from './contenido.mjs';
 
-const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../public');
+const SOLO_NUEVO = process.argv.includes('--solo-nuevo');
+// MIGRAR_RAIZ: carpeta con el sitio (html/, js/textos/, img_video/); por defecto, public/. La usan las pruebas.
+const RAIZ = process.env.MIGRAR_RAIZ
+    ? path.resolve(process.env.MIGRAR_RAIZ)
+    : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../public');
 const { CMS_URL, CMS_TOKEN } = process.env;
 if (!CMS_URL || !CMS_TOKEN) throw new Error('Faltan CMS_URL y CMS_TOKEN');
 
@@ -57,17 +67,90 @@ async function subir(ruta) {
 const media = (m) => subir(m?.ruta);
 
 const DOCS = new Map();
-/** Crea o actualiza un documento por clave y devuelve su documentId. */
-async function guardar(plural, idioma, filtro, datos, docId) {
-    const q = Object.entries(filtro)
+const consulta = (filtro) =>
+    Object.entries(filtro)
         .map(([k, v]) => `filters[${k}][$eq]=${encodeURIComponent(v)}`)
         .join('&');
-    if (!docId) docId = (await api('GET', `/api/${plural}?locale=${idioma}&status=draft&${q}`)).data[0]?.documentId;
+
+/** Crea o actualiza un documento por clave y devuelve su documentId. Con --solo-nuevo, lo que existe no se toca. */
+async function guardar(plural, idioma, filtro, datos, docId) {
+    if (!docId)
+        docId = (await api('GET', `/api/${plural}?locale=${idioma}&status=draft&${consulta(filtro)}`)).data[0]
+            ?.documentId;
+    if (docId && SOLO_NUEVO) return docId;
+    // datos puede ser una función: así con --solo-nuevo no se preparan (ni se suben imágenes) de lo que ya existe
+    const cuerpo = typeof datos === 'function' ? await datos() : datos;
     if (docId) {
-        await api('PUT', `/api/${plural}/${docId}?locale=${idioma}`, { data: datos });
+        await api('PUT', `/api/${plural}/${docId}?locale=${idioma}`, { data: cuerpo });
         return docId;
     }
-    return (await api('POST', `/api/${plural}?locale=${idioma}`, { data: datos })).data.documentId;
+    nuevos += 1;
+    return (await api('POST', `/api/${plural}?locale=${idioma}`, { data: cuerpo })).data.documentId;
+}
+let nuevos = 0;
+
+/* ---------- --solo-nuevo: páginas ---------- */
+let agregados = 0;
+const conBorrador = [];
+const POBLAR = 'populate[secciones][populate][textos]=true&populate[secciones][populate][imagenes][populate]=archivo';
+
+const paginaExistente = async (idioma, clave, estado = 'draft') =>
+    (await api('GET', `/api/paginas?locale=${idioma}&status=${estado}&${consulta({ clave })}&${POBLAR}`)).data[0];
+
+/** Lo que una persona puede cambiar en una página, sin los números internos de Strapi. */
+const contenidoDe = (secciones) =>
+    secciones.map((s) => ({
+        clave: s.clave,
+        nombre: s.nombre,
+        textos: s.textos.map((t) => [t.clave, t.etiqueta, t.valor]),
+        imagenes: s.imagenes.map((im) => [im.clave, im.etiqueta, im.alternativo ?? null, im.archivo?.id]),
+    }));
+
+/**
+ * Agrega a la página las secciones, textos e imágenes que le faltan (se reconocen por su clave) y deja intacto todo
+ * lo demás: valores editados, textos alternativos y orden. Devuelve cuántos agregó.
+ * Si alguien dejó cambios sin publicar en esa página, lo nuevo se guarda también como borrador y no se publica nada
+ * por ellos: se publicará junto con sus cambios.
+ */
+async function completarPagina(idioma, previa, nuevas) {
+    let n = 0;
+    const secciones = previa.secciones.map((s) => ({
+        clave: s.clave,
+        nombre: s.nombre,
+        textos: s.textos.map((t) => ({ clave: t.clave, etiqueta: t.etiqueta, valor: t.valor })),
+        imagenes: s.imagenes.map((im) => ({
+            clave: im.clave,
+            etiqueta: im.etiqueta,
+            alternativo: im.alternativo,
+            archivo: im.archivo?.id,
+        })),
+    }));
+    for (const nueva of nuevas) {
+        const actual = secciones.find((s) => s.clave === nueva.clave);
+        if (!actual) {
+            secciones.push(nueva);
+            n += nueva.textos.length + nueva.imagenes.length;
+            continue;
+        }
+        for (const t of nueva.textos.filter((t) => !actual.textos.some((x) => x.clave === t.clave))) {
+            actual.textos.push(t);
+            n += 1;
+        }
+        for (const im of nueva.imagenes.filter((im) => !actual.imagenes.some((x) => x.clave === im.clave))) {
+            actual.imagenes.push(im);
+            n += 1;
+        }
+    }
+    if (!n) return 0;
+    // Sin «status», Strapi guarda y publica; con status=draft solo guarda el borrador
+    const publicada = await paginaExistente(idioma, previa.clave, 'published');
+    const alDia =
+        publicada && JSON.stringify(contenidoDe(publicada.secciones)) === JSON.stringify(contenidoDe(previa.secciones));
+    if (!alDia) conBorrador.push(`${previa.clave} (${idioma})`);
+    await api('PUT', `/api/paginas/${previa.documentId}?locale=${idioma}${alDia ? '' : '&status=draft'}`, {
+        data: { secciones },
+    });
+    return n;
 }
 
 const EXTRA = {
@@ -141,6 +224,8 @@ const MAPAS = {
         }),
     },
     integrante: {
+        // Se distingue por su posición, que el CMS permite cambiar: con --solo-nuevo solo se carga si no hay ninguno
+        soloSiVacia: true,
         plural: 'integrantes',
         clave: (x, i) => ({ orden: x.orden ?? i }),
         datos: async (x) => ({
@@ -153,11 +238,15 @@ const MAPAS = {
         }),
     },
     pregunta: {
+        // Se distingue por su posición, que el CMS permite cambiar: con --solo-nuevo solo se carga si no hay ninguno
+        soloSiVacia: true,
         plural: 'preguntas',
         clave: (x) => ({ orden: x.orden }),
         datos: async (x) => ({ grupo: x.grupo, pregunta: x.pregunta, respuesta: x.respuesta, orden: x.orden }),
     },
     vacante: {
+        // Se distingue por su posición, que el CMS permite cambiar: con --solo-nuevo solo se carga si no hay ninguno
+        soloSiVacia: true,
         plural: 'vacantes',
         clave: (x) => ({ orden: x.orden }),
         datos: async (x) => ({
@@ -209,10 +298,14 @@ for (const idioma of ['es', 'en']) {
 
 for (const [tipo, m] of Object.entries(MAPAS)) {
     for (const idioma of ['es', 'en']) {
+        if (SOLO_NUEVO && m.soloSiVacia) {
+            const { data } = await api('GET', `/api/${m.plural}?locale=${idioma}&status=draft&pagination[pageSize]=1`);
+            if (data.length) continue;
+        }
         for (const [i, x] of contenido[idioma].listas[tipo].entries()) {
             // El mismo contenido en los dos idiomas comparte documento: se une por su identificador
             const clave = `${tipo}|${x.id}`;
-            const id = await guardar(m.plural, idioma, m.clave(x, i), await m.datos(x, i), DOCS.get(clave));
+            const id = await guardar(m.plural, idioma, m.clave(x, i), () => m.datos(x, i), DOCS.get(clave));
             DOCS.set(clave, id);
         }
     }
@@ -238,6 +331,14 @@ for (const idioma of ['es', 'en']) {
             }))
         );
         const clave = `pagina|${p.clave}`;
+        if (SOLO_NUEVO) {
+            const previa = await paginaExistente(idioma, p.clave);
+            if (previa) {
+                agregados += await completarPagina(idioma, previa, secciones);
+                DOCS.set(clave, previa.documentId);
+                continue;
+            }
+        }
         DOCS.set(
             clave,
             await guardar(
@@ -250,5 +351,10 @@ for (const idioma of ['es', 'en']) {
         );
     }
     console.log(`páginas ${idioma}: ${contenido[idioma].paginas.length}`);
+}
+if (SOLO_NUEVO) {
+    console.log(`agregado: ${nuevos} documentos nuevos y ${agregados} textos o imágenes nuevos en páginas`);
+    if (conBorrador.length)
+        console.log(`con cambios sin publicar (lo nuevo quedó en el borrador): ${conBorrador.join(', ')}`);
 }
 console.log(`archivos subidos: ${subidas.size}`);
