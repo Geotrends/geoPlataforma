@@ -399,6 +399,7 @@ Tabla: Mensajes del sistema y acciones recomendadas.
 |---|---|---|
 | «Authentication failed» o el código no se acepta | Código vencido, reloj del teléfono desfasado o usuario bloqueado | Esperar el siguiente código y, si persiste 10 minutos, pedir ayuda a un Administrador |
 | «Too many requests» | Demasiados intentos de ingreso | Esperar unos minutos y volver a intentarlo |
+| «Contraseña inválida» aunque la contraseña es la correcta, sobre todo justo después de cambiarla | Tres intentos fallidos seguidos bloquean la cuenta 10 minutos, y durante el bloqueo el mensaje es el mismo | Esperar 10 minutos sin volver a intentar (cada intento nuevo renueva el bloqueo) y entrar una sola vez con la contraseña nueva |
 | «Sin acceso al CMS» | La cuenta no tiene rol o fue desactivada | Pedir a un Administrador que revise la pantalla **Personas** |
 | Campo con borde rojo al guardar | Falta un campo obligatorio o se superó el límite de caracteres | Completar o acortar el texto |
 | «The slug is already used» o similar | La dirección corta ya existe | Cambiar `slug` o `clave` |

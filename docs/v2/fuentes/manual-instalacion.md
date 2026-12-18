@@ -289,7 +289,8 @@ docker run --rm --network <red-interna> -v "$PWD":/app -w /app -e CMS_URL=http:/
 ```
 
 10. **Publicación.** En Dokploy, crear el token de API (**Settings › Profile › API**) para `DOKPLOY_TOKEN`, copiar el identificador del compose (aparece en su URL) en `DOKPLOY_COMPOSE_ID` y volver a desplegar. Entrar a Strapi y pulsar **Publicar sitio**.
-11. **CloudFront del sitio** (cuando se decida el cambio): cambiar el origen de la distribución actual al dominio de la EC2. Revertir es volver a poner el bucket S3 anterior como origen.
+11. **Vista previa.** Para encenderla, agregar en Environment `COMPOSE_PROFILES=vista-previa` y volver a desplegar. Comprobar con `docker ps --format '{{.Names}}' | grep vista-previa` y abrir `https://<PREVIEW_HOST>`, que pide el doble factor. Sin esa variable el servicio no existe y el dominio de la vista previa no responde. Si el botón **Actualizar vista previa** falla con «Strapi respondió 401», el token `CMS_TOKEN_BUILD` sigue en `pendiente` o no se desplegó después de cambiarlo.
+12. **CloudFront del sitio** (cuando se decida el cambio): cambiar el origen de la distribución actual al dominio de la EC2. Revertir es volver a poner el bucket S3 anterior como origen.
 
 # Verificación de la instalación
 
@@ -396,6 +397,8 @@ Tabla: Problemas frecuentes durante la instalación y su solución.
 | `Cannot find module 'pg'` o `npm ci` falla en `cms` | `package-lock.json` generado con otra versión de npm | Regenerarlo dentro de `node:22.24.0-alpine3.24`: `npm install --package-lock-only` |
 | Imágenes que no cargan en el panel | `S3_PUBLIC_URL` no es accesible desde el navegador | Corregir la URL (en producción, CloudFront) |
 | `429 Too many requests` al ingresar | Límite de intentos del panel | Esperar unos minutos |
+| «Contraseña inválida» tras restablecerla | Authelia bloquea 10 minutos después de 3 intentos fallidos en 2 minutos, y mientras dura muestra el mismo mensaje | Comprobar en `docker logs <authelia>` la línea `banned until`; esperar a que pase la hora indicada y entrar una sola vez |
+| La vista previa no abre, o «Strapi respondió 401» al actualizarla | Falta `COMPOSE_PROFILES=vista-previa`, o `CMS_TOKEN_BUILD` sigue en `pendiente` | Definir la variable o el token y volver a desplegar (paso 11 del procedimiento de instalación) |
 | «Authentication failed» en el segundo factor | Hora del teléfono o del servidor desfasada | Sincronizar la hora (NTP) |
 | El build falla con «No se pudo leer … /api/sitio» | Token inválido o Strapi detenido | Revisar `CMS_TOKEN` y que el token sea Personalizado con `Sitio › find` |
 | El build falla con «El contenido del CMS está incompleto» | No hay contenido publicado en ambos idiomas | Publicar el contenido y reintentar; el sitio anterior sigue en línea |
