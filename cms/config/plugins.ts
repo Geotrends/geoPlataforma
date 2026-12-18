@@ -14,7 +14,9 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
           region: env('AWS_REGION', 'us-east-1'),
           // Solo en local (SeaweedFS); con AWS se deja vacío
           ...(env('S3_ENDPOINT') ? { endpoint: env('S3_ENDPOINT'), forcePathStyle: true } : {}),
-          params: { Bucket: env('S3_MEDIA_BUCKET') },
+          // ACL presente pero vacía: así Strapi no pide «public-read». El bucket tiene las ACL
+          // desactivadas (lo normal en S3 desde 2023) y los archivos se sirven por CloudFront.
+          params: { Bucket: env('S3_MEDIA_BUCKET'), ACL: undefined },
         },
       },
       sizeLimit: 100 * 1024 * 1024,
