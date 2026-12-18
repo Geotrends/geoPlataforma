@@ -5,6 +5,7 @@ window.GEO_TEXTOS = {
     "temaOscuro": "Use dark theme",
     "temaClaro": "Use light theme",
     "volverArriba": "Back to top",
+    "whatsappFlotante": "Chat with us on WhatsApp",
     "videosReproducir": "Play background videos",
     "videosPausar": "Pause background videos",
     "cookiesEtiqueta": "Cookie notice",

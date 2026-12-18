@@ -81,3 +81,73 @@ html:not([data-theme="dark"]) .scroll-top-btn svg {
         height: 20px;
     }
 }
+
+/* Botón flotante de WhatsApp: abajo a la derecha; el de volver arriba se apila encima */
+.whatsapp-flotante {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--gt-verde-bosque);
+    color: var(--gt-blanco);
+    border: 1px solid rgba(246, 246, 246, 0.35);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    z-index: 999;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.whatsapp-flotante svg {
+    width: 28px;
+    height: 28px;
+    fill: currentColor;
+}
+
+.whatsapp-flotante:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+
+.whatsapp-flotante:focus-visible {
+    outline: 3px solid var(--gt-lime);
+    outline-offset: 3px;
+}
+
+[data-theme="dark"] .whatsapp-flotante {
+    background: var(--gt-lime);
+    color: var(--gt-gris-profundo);
+    border-color: rgba(60, 60, 59, 0.35);
+}
+
+/* Con el botón de WhatsApp abajo, el de volver arriba sube un lugar */
+body:has(.whatsapp-flotante) .scroll-top-btn {
+    bottom: calc(2rem + 52px + 12px);
+}
+
+@media (max-width: 768px) {
+    .whatsapp-flotante {
+        bottom: 1.5rem;
+        right: 1.5rem;
+        width: 46px;
+        height: 46px;
+    }
+
+    .whatsapp-flotante svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    body:has(.whatsapp-flotante) .scroll-top-btn {
+        bottom: calc(1.5rem + 46px + 10px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .whatsapp-flotante {
+        transition: none;
+    }
+}
