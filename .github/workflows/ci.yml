@@ -153,6 +153,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Dependencias de los scripts del CMS
+        run: npm ci
+
       - name: Pruebas de la carga de contenido
         run: cms/tests/migracion.sh
 

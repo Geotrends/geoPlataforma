@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prueba la carga de contenido: que --solo-nuevo agregue lo que falta sin tocar lo que alguien editó en el CMS.
-# Levanta Strapi, Postgres y S3 en un entorno aparte. Uso: cms/tests/migracion.sh   (CONSERVAR=1 deja el entorno encendido)
+# Levanta Strapi, Postgres y S3 en un entorno aparte (necesita `npm ci` en la raíz). Uso: cms/tests/migracion.sh   (CONSERVAR=1 deja el entorno encendido)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
