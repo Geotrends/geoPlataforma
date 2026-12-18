@@ -106,10 +106,10 @@ html:not([data-theme="dark"]) body.page-servicios {
   background: var(--gt-blanco) !important;
 }
 
-/* Proyectos (home): velo Blanco Natural sobre el video con blur. Con 0.78, aun sobre un cuadro negro, el texto
-   Gris Profundo queda en 6:1; más opaco el video deja de verse */
+/* Proyectos (home): velo Blanco Natural sobre el video con blur. Con 0.70, aun sobre un cuadro negro, el texto
+   Gris Profundo queda en 4.9:1 (mínimo 4.5:1); más opaco el video deja de verse */
 html:not([data-theme="dark"]) .home-projects-video-wrap::after {
-  background: rgba(246, 246, 246, 0.78) !important;
+  background: rgba(246, 246, 246, 0.7) !important;
 }
 html:not([data-theme="dark"]) .home-projects-section :is(.hero-cta, .wind-more-projects, a[class*="more"]) {
   color: var(--gt-gris-profundo) !important;
@@ -135,9 +135,9 @@ html body.page-about .navbar.scrolled .nav-container {
 html:not([data-theme="dark"]) body:has(.proyectos-page) {
   background: var(--gt-blanco) !important;
 }
-/* Mínimo 0.72: el texto Gris Profundo sigue en 5:1 sobre el cuadro más oscuro del video, y el video se ve */
+/* 0.70: el texto Gris Profundo sigue en 4.9:1 sobre el cuadro más oscuro del video (mínimo 4.5:1), y el video se ve */
 html:not([data-theme="dark"]) .proyectos-hero-overlay {
-  background: linear-gradient(135deg, rgba(246, 246, 246, 0.82) 0%, rgba(246, 246, 246, 0.72) 100%);
+  background: linear-gradient(135deg, rgba(246, 246, 246, 0.7) 0%, rgba(246, 246, 246, 0.7) 100%);
 }
 html:not([data-theme="dark"]) .proyectos-title,
 html:not([data-theme="dark"]) .proyectos-description {
