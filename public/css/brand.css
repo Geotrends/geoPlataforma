@@ -120,7 +120,7 @@ html body .navbar .logo .logo-img {
   max-height: none !important;
 }
 .navbar .logo {
-  padding: 0.25rem 0.5rem; /* área de seguridad: aire alrededor del logo */
+  padding: 0.15rem 0.5rem; /* área de seguridad: aire alrededor del logo */
 }
 @media (min-width: 901px) {
   html body .navbar .logo .logo-img {
