@@ -823,3 +823,82 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
   background: rgba(255, 255, 255, 0.1);
   color: rgba(255, 255, 255, 0.9);
 }
+
+/* Tarjeta de WhatsApp */
+.contacto-whatsapp {
+  margin-top: 1.25rem;
+  padding: 1.5rem 1.75rem;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid var(--gt-borde);
+  box-shadow: 0 4px 20px rgba(60, 60, 59, 0.08);
+}
+
+.contacto-whatsapp-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem 0;
+  color: var(--gt-gris-profundo);
+  letter-spacing: -0.01em;
+}
+
+.contacto-whatsapp-text {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 0 0 1.1rem 0;
+  color: var(--gt-gris-profundo);
+}
+
+.contacto-whatsapp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 1.4rem;
+  border-radius: 9999px;
+  background: var(--gt-verde-bosque);
+  color: var(--gt-blanco);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.contacto-whatsapp-btn svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+.contacto-whatsapp-btn:hover {
+  background: var(--gt-gris-profundo);
+  transform: translateY(-1px);
+}
+
+.contacto-whatsapp-btn:focus-visible {
+  outline: 3px solid var(--gt-verde-bosque);
+  outline-offset: 3px;
+}
+
+[data-theme="dark"] .contacto-whatsapp {
+  background: var(--gt-gris-profundo);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+
+[data-theme="dark"] .contacto-whatsapp-title,
+[data-theme="dark"] .contacto-whatsapp-text {
+  color: var(--gt-blanco);
+}
+
+[data-theme="dark"] .contacto-whatsapp-btn {
+  background: var(--gt-lime);
+  color: var(--gt-gris-profundo);
+}
+
+[data-theme="dark"] .contacto-whatsapp-btn:hover {
+  background: var(--gt-blanco);
+}
+
+[data-theme="dark"] .contacto-whatsapp-btn:focus-visible {
+  outline-color: var(--gt-lime);
+}
