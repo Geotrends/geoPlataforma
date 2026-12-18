@@ -57,7 +57,8 @@ Sin `CMS_URL`, el build usa la copia que está en el HTML. Con `CMS_URL` o `CMS_
 # CMS (con la base vacía; usa un entorno desechable: docker compose -p geotrends-prueba ...)
 CMS_URL=http://localhost:1337 COMPOSE_PROJECT=geotrends-prueba node --test cms/tests/historial.test.mjs
 CMS_URL=http://localhost:1337 ADMIN_EMAIL=... ADMIN_PASSWORD=... node --test cms/tests/seguridad.test.mjs
-cms/tests/acceso.sh   # crea y borra su propio entorno
+cms/tests/acceso.sh      # crea y borra su propio entorno
+cms/tests/migracion.sh   # carga de contenido (--solo-nuevo); crea y borra su propio entorno
 # Respaldos (necesita el S3 local en marcha)
 S3_ENDPOINT=http://localhost:8333 S3_BACKUPS_BUCKET=geotrends-backups AWS_ACCESS_KEY_ID=desarrollo AWS_SECRET_ACCESS_KEY=solo-para-desarrollo node --test respaldos/tests/
 

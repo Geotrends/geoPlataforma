@@ -288,6 +288,8 @@ docker network ls | grep interna
 docker run --rm --network <red-interna> -v "$PWD":/app -w /app -e CMS_URL=http://cms:1337 -e CMS_TOKEN=<token-de-acceso-completo> node:22.24.0-alpine3.24 sh -c "npm ci && node scripts/cms/migrar.mjs"
 ```
 
+Esta carga completa **sobrescribe** el contenido del CMS con el del HTML: solo se usa una vez, con el CMS vacío. Cuando el sitio gane campos nuevos y el CMS ya tenga cambios, se usa `node scripts/cms/migrar.mjs --solo-nuevo` (sección 8.3).
+
 10. **Publicación.** En Dokploy, crear el token de API (**Settings › Profile › API**) para `DOKPLOY_TOKEN`, copiar el identificador del compose (aparece en su URL) en `DOKPLOY_COMPOSE_ID` y volver a desplegar. Entrar a Strapi y pulsar **Publicar sitio**.
 11. **Vista previa.** Para encenderla, agregar en Environment `COMPOSE_PROFILES=vista-previa` y volver a desplegar. Comprobar con `docker ps --format '{{.Names}}' | grep vista-previa` y abrir `https://<PREVIEW_HOST>`, que pide el doble factor. Sin esa variable el servicio no existe y el dominio de la vista previa no responde. Si el botón **Actualizar vista previa** falla con «Strapi respondió 401», el token `CMS_TOKEN_BUILD` sigue en `pendiente` o no se desplegó después de cambiarlo.
 12. **CloudFront del sitio** (cuando se decida el cambio): cambiar el origen de la distribución actual al dominio de la EC2. Revertir es volver a poner el bucket S3 anterior como origen.
@@ -322,6 +324,22 @@ Pulsar **Publicar sitio** (genera un respaldo versionado) o ejecutar el respaldo
 2. En Dokploy, abrir el compose y pulsar **Deploy**: Dokploy descarga el repositorio y construye de nuevo `cms`, `respaldos` y el sitio.
 3. Para actualizar Postgres, Authelia o nginx se cambia la versión fija en `compose.yaml`, `docker/dokploy/compose.yaml` y `Dockerfile`, y se repite el procedimiento. Un cambio de versión **mayor** de Postgres exige migrar los datos: se restaura el respaldo en el servidor nuevo.
 4. Repetir la verificación de la sección 7.
+
+## Campos nuevos en un CMS que ya se usa
+
+Cuando una versión nueva del sitio agrega secciones o textos editables (por ejemplo, una tarjeta nueva en Contacto), el CMS no los tiene hasta que se carguen. La carga completa no sirve porque sobrescribe lo que la gente editó. Para agregar solo lo que falta:
+
+```
+docker run --rm --network <red-interna> -v "$PWD":/app -w /app -e CMS_URL=http://cms:1337 -e CMS_TOKEN=<token-de-acceso-completo> node:22.24.0-alpine3.24 sh -c "npm ci && node scripts/cms/migrar.mjs --solo-nuevo"
+```
+
+Resultado esperado: una línea `agregado: 0 documentos nuevos y N textos o imágenes nuevos en páginas`. Qué hace y qué no:
+
+- Agrega a cada página las secciones, textos e imágenes que no existen (se reconocen por su clave) y deja intacto todo lo demás: valores editados, textos alternativos de imágenes y orden.
+- Crea servicios, proyectos y artículos que no existan y no modifica los existentes. Integrantes, preguntas y vacantes solo se cargan si no hay ninguno, porque se distinguen por su posición y esta se puede cambiar en el CMS.
+- Si una página tiene cambios sin publicar, lo nuevo queda también como borrador y no se publica nada por ellos; el aviso `con cambios sin publicar` lista esas páginas. Se publican al publicar la página.
+- Se puede repetir: sin novedades, el resultado es `0 documentos nuevos y 0 textos`.
+- Los cambios del repositorio (HTML) que no son campos nuevos, como un enlace distinto, no se aplican: lo que está en el CMS manda y se cambia desde el CMS.
 
 ## Reversión a la versión anterior
 
