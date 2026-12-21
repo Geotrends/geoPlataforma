@@ -62,6 +62,26 @@ const usarUnSoloLogin = () => {
 };
 usarUnSoloLogin();
 
+/** Pestaña del navegador: el nombre de la marca en vez de «Strapi» y el ícono de Geotrends. */
+const marcarPestana = () => {
+  const NOMBRE = 'Geotrends CMS';
+  let icono = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+  if (!icono) {
+    icono = document.createElement('link');
+    icono.rel = 'icon';
+    document.head.appendChild(icono);
+  }
+  icono.type = 'image/png';
+  icono.href = favicon;
+  const poner = () => {
+    const titulo = document.title.replace(/\bStrapi( Admin| Dashboard)?\s*$/i, NOMBRE);
+    if (titulo !== document.title) document.title = titulo;
+  };
+  poner();
+  new MutationObserver(poner).observe(document.head, { childList: true, subtree: true, characterData: true });
+};
+marcarPestana();
+
 /**
  * La estructura (tipos y campos) se cambia en el código. En producción el constructor de tipos es de solo lectura, así
  * que no se ofrece en el menú (ni el enlace al marketplace). Con `strapi develop` sí aparece, para poder diseñar.
