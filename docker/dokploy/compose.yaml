@@ -37,6 +37,20 @@ services:
       traefik.http.routers.sitio-http.middlewares: a-https
       traefik.http.middlewares.a-https.redirectscheme.scheme: https
       traefik.http.middlewares.a-https.redirectscheme.permanent: "true"
+      # Otros nombres del sitio (el dominio raíz y es.…): redirigen a SITIO_HOST con su propio certificado.
+      # Se definen en SITIO_ALIAS_1 y SITIO_ALIAS_2; si no se usan, quedan con un nombre inválido que nunca coincide.
+      traefik.http.routers.sitio-alias.rule: Host(`${SITIO_ALIAS_1:-sin-uso-1.invalid}`) || Host(`${SITIO_ALIAS_2:-sin-uso-2.invalid}`)
+      traefik.http.routers.sitio-alias.entrypoints: websecure
+      traefik.http.routers.sitio-alias.tls.certresolver: letsencrypt
+      traefik.http.routers.sitio-alias.middlewares: a-sitio
+      traefik.http.routers.sitio-alias.service: sitio
+      traefik.http.routers.sitio-alias-http.rule: Host(`${SITIO_ALIAS_1:-sin-uso-1.invalid}`) || Host(`${SITIO_ALIAS_2:-sin-uso-2.invalid}`)
+      traefik.http.routers.sitio-alias-http.entrypoints: web
+      traefik.http.routers.sitio-alias-http.middlewares: a-sitio
+      traefik.http.routers.sitio-alias-http.service: sitio
+      traefik.http.middlewares.a-sitio.redirectregex.regex: ^https?://[^/]+/?(.*)
+      traefik.http.middlewares.a-sitio.redirectregex.replacement: https://${SITIO_HOST:?}/$${1}
+      traefik.http.middlewares.a-sitio.redirectregex.permanent: "true"
 
   # ---- Vista previa: el mismo sitio, pero construido con los borradores; detrás de Authelia ----
   # Se activa con el perfil «vista-previa» (ver Manual de instalación). La actualiza el botón «Vista previa» del CMS.

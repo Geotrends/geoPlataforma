@@ -213,6 +213,7 @@ Tabla: Parámetros de configuración del sistema.
 | `RESPALDOS_SECRETO` | Secreto compartido entre Strapi y respaldos | `openssl rand -base64 32` |
 | `DATOS_DIR` | Carpeta del servidor con `contenido`, `contenido-borrador` y `usuarios` | `/etc/dokploy/geotrends` |
 | `SITIO_HOST`, `CMS_HOST`, `ACCESO_HOST`, `ACCESO_DOMINIO` | Dominios del sitio, del CMS (la vista previa queda en `https://<CMS_HOST>/preview/`), de Authelia y de la cookie de sesión | `www.geotrends.co`, `cms.geotrends.co`, `acceso.cms.geotrends.co` y `cms.geotrends.co` |
+| `SITIO_ALIAS_1`, `SITIO_ALIAS_2` | Otros nombres del sitio (opcional): redirigen a `SITIO_HOST` con su propio certificado | `geotrends.co` y `es.geotrends.co` |
 | `ACCESO_SESSION_SECRET`, `ACCESO_STORAGE_KEY`, `ACCESO_JWT_SECRET` | Secretos de Authelia | `openssl rand -base64 32` |
 | `ACCESO_CMS_SECRETO` | Secreto con el que Strapi reconoce las peticiones que aprobó Authelia (32 caracteres o más) | `openssl rand -base64 32` |
 | `ACCESO_PRIMER_CORREO`, `ACCESO_PRIMER_NOMBRE` | Primera persona con rol Administrador; solo se usa si la lista de personas no existe | Correo y nombre reales |
