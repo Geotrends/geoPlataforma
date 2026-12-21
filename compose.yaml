@@ -184,6 +184,7 @@ services:
       AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET: ${ACCESO_JWT_SECRET:-}
     volumes:
       - ./docker/authelia/configuration.yml:/config/configuration.yml:ro
+      - ./docker/authelia/assets:/config/assets:ro
       - ./docker/authelia/notificador-archivo.yml:/config/notificador.yml:ro
       - ${ACCESO_USERS_DIR:-./.build/usuarios}:/users
       - authelia-data:/data
