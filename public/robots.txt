@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://es.geotrends.co/sitemap.xml
+Sitemap: https://geotrends.co/sitemap.xml

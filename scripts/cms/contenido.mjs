@@ -6,7 +6,7 @@ import { etiquetaDeMensaje, etiquetasDePaginas } from './etiquetas.mjs';
 import { leerProyecto, pintarProyecto } from './proyectos.mjs';
 
 export const IDIOMAS = ['es', 'en'];
-const SITIO = 'https://es.geotrends.co';
+const SITIO = 'https://geotrends.co';
 /** Secciones sin un título propio del que sacar el nombre. */
 const NOMBRES = {
     seo: 'Buscadores y redes sociales',

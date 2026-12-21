@@ -26,12 +26,12 @@ function addOrReplaceHeadLinks(html, esPathNoExt, enPathNoExt, ogLocale) {
   // canonical
   html = html.replace(
     /<link rel="canonical" href="https:\/\/es\.geotrends\.co\/[^"]*">/,
-    `<link rel="canonical" href="https://es.geotrends.co${enPathNoExt}">`
+    `<link rel="canonical" href="https://geotrends.co${enPathNoExt}">`
   );
   // og:url
   html = html.replace(
     /<meta property="og:url" content="https:\/\/es\.geotrends\.co\/[^"]*">/g,
-    `<meta property="og:url" content="https://es.geotrends.co${enPathNoExt}">`
+    `<meta property="og:url" content="https://geotrends.co${enPathNoExt}">`
   );
   // og:locale
   html = html.replace(
@@ -42,7 +42,7 @@ function addOrReplaceHeadLinks(html, esPathNoExt, enPathNoExt, ogLocale) {
   if (!html.includes('hreflang="en"')) {
     html = html.replace(
       /(<link rel="canonical" href="https:\/\/es\.geotrends\.co[^"]*">\s*)/,
-      `$1<link rel="alternate" hreflang="es" href="https://es.geotrends.co${esPathNoExt}">\n    <link rel="alternate" hreflang="en" href="https://es.geotrends.co${enPathNoExt}">\n    <link rel="alternate" hreflang="x-default" href="https://es.geotrends.co${esPathNoExt}">\n    `
+      `$1<link rel="alternate" hreflang="es" href="https://geotrends.co${esPathNoExt}">\n    <link rel="alternate" hreflang="en" href="https://geotrends.co${enPathNoExt}">\n    <link rel="alternate" hreflang="x-default" href="https://geotrends.co${esPathNoExt}">\n    `
     );
   }
   return html;

@@ -2,7 +2,7 @@
 
 Sitio web corporativo de **Geotrends / GeoPlataforma**: ingeniería acústica, analítica geoespacial, IoT, mapas de ruido y soluciones para ciudades e industria.
 
-**Dominio de producción:** `https://es.geotrends.co`
+**Dominio de producción:** `https://geotrends.co`
 
 ---
 
