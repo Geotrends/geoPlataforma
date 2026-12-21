@@ -23,6 +23,11 @@
       "type": "component",
       "repeatable": true,
       "component": "pagina.imagen"
+    },
+    "grupos": {
+      "type": "component",
+      "repeatable": true,
+      "component": "pagina.grupo"
     }
   }
 }

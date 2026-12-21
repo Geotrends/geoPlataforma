@@ -287,7 +287,7 @@ docker network ls | grep interna
 docker run --rm --network <red-interna> -v "$PWD":/app -w /app -e CMS_URL=http://cms:1337 -e CMS_TOKEN=<token-de-acceso-completo> node:22.24.0-alpine3.24 sh -c "npm ci && node scripts/cms/migrar.mjs"
 ```
 
-Esta carga completa **sobrescribe** el contenido del CMS con el del HTML: solo se usa una vez, con el CMS vacío. Cuando el sitio gane campos nuevos y el CMS ya tenga cambios, se usa `node scripts/cms/migrar.mjs --solo-nuevo` (sección 8.3).
+Esta carga completa **sobrescribe** el contenido del CMS con el del HTML: solo se usa una vez, con el CMS vacío. Cuando el sitio gane campos nuevos y el CMS ya tenga cambios, se usa `node scripts/cms/migrar.mjs --solo-nuevo` (sección 8.3); con `--agrupar` también reorganiza en grupos (Tarjeta 1, Tarjeta 2…) las páginas que ya estaban cargadas, conservando lo editado.
 
 10. **Publicación.** Entrar a Strapi y pulsar **Publicar sitio**. No hace falta ningún token de Dokploy: el servicio de respaldos construye el sitio por su cuenta y tarda segundos. Al desplegar por primera vez, ese servicio construye solo el sitio inicial (con el contenido de Strapi si ya hay, o con la copia del repositorio si no).
 11. **Vista previa.** Para encenderla, agregar en Environment `COMPOSE_PROFILES=vista-previa` y volver a desplegar. Comprobar con `docker ps --format '{{.Names}}' | grep vista-previa` y abrir `https://<PREVIEW_HOST>`, que pide el doble factor. Sin esa variable el servicio no existe y el dominio de la vista previa no responde. Si el botón **Actualizar vista previa** falla con «Strapi respondió 401», el token `CMS_TOKEN_BUILD` sigue en `pendiente` o no se desplegó después de cambiarlo.

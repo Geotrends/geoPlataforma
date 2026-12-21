@@ -53,12 +53,19 @@ export async function ajustarPantallas(strapi: Core.Strapi) {
         });
     }
 
+    await ajustar(componentes, componentes.findComponent('pagina.grupo'), (c) => {
+        c.settings.mainField = 'nombre';
+        c.metadatas.nombre.edit = { ...c.metadatas.nombre.edit, label: 'Grupo' };
+        soloLectura(c, 'nombre');
+        c.layouts.edit = [[campo('nombre')], [campo('textos')], [campo('imagenes')]];
+    });
+
     await ajustar(componentes, componentes.findComponent('pagina.seccion'), (c) => {
         c.settings.mainField = 'nombre';
         c.metadatas.nombre.edit = { ...c.metadatas.nombre.edit, label: 'Sección' };
         soloLectura(c, 'nombre');
         oculto(c, 'clave');
-        c.layouts.edit = [[campo('nombre')], [campo('textos')], [campo('imagenes')]];
+        c.layouts.edit = [[campo('nombre')], [campo('textos')], [campo('imagenes')], [campo('grupos')]];
     });
 
     await ajustar(tipos, tipos.findContentType('api::pagina.pagina'), (c) => {

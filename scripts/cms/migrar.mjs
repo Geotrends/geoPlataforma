@@ -5,15 +5,18 @@
  *                                             Solo para llenar un CMS vacío. En uno con cambios, los pierde.
  *   node scripts/cms/migrar.mjs --solo-nuevo  Agrega solo lo que falta (secciones y textos nuevos de las páginas,
  *                                             servicios, proyectos y artículos nuevos) y no toca nada de lo existente.
+ *   node scripts/cms/migrar.mjs --agrupar     Como --solo-nuevo, y además ordena los textos e imágenes de las páginas
+ *                                             en grupos (Tarjeta 1, Tarjeta 2…) conservando lo que se editó en el CMS.
  *
- * Uso: CMS_URL=http://localhost:1337 CMS_TOKEN=<token de acceso completo> node scripts/cms/migrar.mjs [--solo-nuevo]
+ * Uso: CMS_URL=http://localhost:1337 CMS_TOKEN=<token de acceso completo> node scripts/cms/migrar.mjs [--solo-nuevo|--agrupar]
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extraer } from './contenido.mjs';
 
-const SOLO_NUEVO = process.argv.includes('--solo-nuevo');
+const AGRUPAR = process.argv.includes('--agrupar');
+const SOLO_NUEVO = AGRUPAR || process.argv.includes('--solo-nuevo');
 // MIGRAR_RAIZ: carpeta con el sitio (html/, js/textos/, img_video/); por defecto, public/. La usan las pruebas.
 const RAIZ = process.env.MIGRAR_RAIZ
     ? path.resolve(process.env.MIGRAR_RAIZ)
@@ -91,54 +94,104 @@ let nuevos = 0;
 
 /* ---------- --solo-nuevo: páginas ---------- */
 let agregados = 0;
+let reorganizados = 0;
 const conBorrador = [];
-const POBLAR = 'populate[secciones][populate][textos]=true&populate[secciones][populate][imagenes][populate]=archivo';
+const POBLAR =
+    'populate[secciones][populate][textos]=true&populate[secciones][populate][imagenes][populate]=archivo' +
+    '&populate[secciones][populate][grupos][populate][textos]=true' +
+    '&populate[secciones][populate][grupos][populate][imagenes][populate]=archivo';
 
 const paginaExistente = async (idioma, clave, estado = 'draft') =>
     (await api('GET', `/api/paginas?locale=${idioma}&status=${estado}&${consulta({ clave })}&${POBLAR}`)).data[0];
+
+/** Las partes de una sección: lo suelto y cada grupo (tarjeta 1, tarjeta 2…). */
+const partesDe = (s) => [{ nombre: null, textos: s.textos ?? [], imagenes: s.imagenes ?? [] }, ...(s.grupos ?? [])];
 
 /** Lo que una persona puede cambiar en una página, sin los números internos de Strapi. */
 const contenidoDe = (secciones) =>
     secciones.map((s) => ({
         clave: s.clave,
         nombre: s.nombre,
-        textos: s.textos.map((t) => [t.clave, t.etiqueta, t.valor]),
-        imagenes: s.imagenes.map((im) => [im.clave, im.etiqueta, im.alternativo ?? null, im.archivo?.id]),
+        partes: partesDe(s).map((p) => ({
+            nombre: p.nombre ?? null,
+            textos: p.textos.map((t) => [t.clave, t.etiqueta, t.valor]),
+            imagenes: p.imagenes.map((im) => [im.clave, im.etiqueta, im.alternativo ?? null, im.archivo?.id]),
+        })),
     }));
 
+const textoPlano = (t) => ({ clave: t.clave, etiqueta: t.etiqueta, valor: t.valor });
+const imagenPlana = (im) => ({
+    clave: im.clave,
+    etiqueta: im.etiqueta,
+    alternativo: im.alternativo,
+    archivo: im.archivo?.id,
+});
+/** Una sección de Strapi como se vuelve a enviar: sin números internos, con los grupos. */
+const seccionPlana = (s) => ({
+    clave: s.clave,
+    nombre: s.nombre,
+    textos: s.textos.map(textoPlano),
+    imagenes: s.imagenes.map(imagenPlana),
+    grupos: (s.grupos ?? []).map((g) => ({
+        nombre: g.nombre,
+        textos: g.textos.map(textoPlano),
+        imagenes: g.imagenes.map(imagenPlana),
+    })),
+});
+
 /**
- * Agrega a la página las secciones, textos e imágenes que le faltan (se reconocen por su clave) y deja intacto todo
- * lo demás: valores editados, textos alternativos y orden. Devuelve cuántos agregó.
+ * Agrega a la página las secciones, textos e imágenes que le faltan (se reconocen por su clave, estén sueltos o en un
+ * grupo) y deja intacto todo lo demás: valores editados, textos alternativos y orden. Con --agrupar, además pasa cada
+ * texto e imagen a su grupo y le pone la etiqueta nueva, sin cambiar su valor. Devuelve cuántos cambió.
  * Si alguien dejó cambios sin publicar en esa página, lo nuevo se guarda también como borrador y no se publica nada
  * por ellos: se publicará junto con sus cambios.
  */
 async function completarPagina(idioma, previa, nuevas) {
     let n = 0;
-    const secciones = previa.secciones.map((s) => ({
-        clave: s.clave,
-        nombre: s.nombre,
-        textos: s.textos.map((t) => ({ clave: t.clave, etiqueta: t.etiqueta, valor: t.valor })),
-        imagenes: s.imagenes.map((im) => ({
-            clave: im.clave,
-            etiqueta: im.etiqueta,
-            alternativo: im.alternativo,
-            archivo: im.archivo?.id,
-        })),
-    }));
+    const secciones = previa.secciones.map(seccionPlana);
+    const donde = (actual, tipo, clave) => {
+        for (const parte of [actual, ...actual.grupos]) {
+            const i = parte[tipo].findIndex((x) => x.clave === clave);
+            if (i >= 0) return { parte, i };
+        }
+        return null;
+    };
+    const parteDe = (actual, nombre) => {
+        if (!nombre) return actual;
+        let g = actual.grupos.find((x) => x.nombre === nombre);
+        if (!g) actual.grupos.push((g = { nombre, textos: [], imagenes: [] }));
+        return g;
+    };
     for (const nueva of nuevas) {
         const actual = secciones.find((s) => s.clave === nueva.clave);
         if (!actual) {
             secciones.push(nueva);
-            n += nueva.textos.length + nueva.imagenes.length;
+            const cuantos = partesDe(nueva).reduce((a, p) => a + p.textos.length + p.imagenes.length, 0);
+            n += cuantos;
+            agregados += cuantos;
             continue;
         }
-        for (const t of nueva.textos.filter((t) => !actual.textos.some((x) => x.clave === t.clave))) {
-            actual.textos.push(t);
-            n += 1;
-        }
-        for (const im of nueva.imagenes.filter((im) => !actual.imagenes.some((x) => x.clave === im.clave))) {
-            actual.imagenes.push(im);
-            n += 1;
+        for (const parte of partesDe(nueva)) {
+            for (const tipo of ['textos', 'imagenes']) {
+                for (const x of parte[tipo]) {
+                    const hallado = donde(actual, tipo, x.clave);
+                    if (!hallado) {
+                        parteDe(actual, parte.nombre)[tipo].push(x);
+                        n += 1;
+                        agregados += 1;
+                    } else if (AGRUPAR) {
+                        const destino = parteDe(actual, parte.nombre);
+                        const existente = hallado.parte[tipo][hallado.i];
+                        const cambia =
+                            hallado.parte !== destino || (existente.etiqueta ?? null) !== (x.etiqueta ?? null);
+                        if (!cambia) continue;
+                        hallado.parte[tipo].splice(hallado.i, 1);
+                        destino[tipo].push({ ...existente, etiqueta: x.etiqueta });
+                        n += 1;
+                        reorganizados += 1;
+                    }
+                }
+            }
         }
     }
     if (!n) return 0;
@@ -316,27 +369,35 @@ for (const [tipo, m] of Object.entries(MAPAS)) {
 
 for (const idioma of ['es', 'en']) {
     for (const p of contenido[idioma].paginas) {
+        const imagenes = (lista) =>
+            Promise.all(
+                lista.map(async (im) => ({
+                    clave: im.clave,
+                    etiqueta: im.etiqueta,
+                    archivo: await media(im.archivo),
+                }))
+            ).then((l) => l.filter((im) => im.archivo));
+        const textos = (lista) => lista.map((t) => ({ clave: t.clave, etiqueta: t.etiqueta, valor: t.valor }));
         const secciones = await Promise.all(
             p.secciones.map(async (s) => ({
                 clave: s.clave,
                 nombre: s.nombre,
-                textos: s.textos.map((t) => ({ clave: t.clave, etiqueta: t.etiqueta, valor: t.valor })),
-                imagenes: (
-                    await Promise.all(
-                        s.imagenes.map(async (im) => ({
-                            clave: im.clave,
-                            etiqueta: im.etiqueta,
-                            archivo: await media(im.archivo),
-                        }))
-                    )
-                ).filter((im) => im.archivo),
+                textos: textos(s.textos),
+                imagenes: await imagenes(s.imagenes),
+                grupos: await Promise.all(
+                    (s.grupos ?? []).map(async (g) => ({
+                        nombre: g.nombre,
+                        textos: textos(g.textos),
+                        imagenes: await imagenes(g.imagenes),
+                    }))
+                ),
             }))
         );
         const clave = `pagina|${p.clave}`;
         if (SOLO_NUEVO) {
             const previa = await paginaExistente(idioma, p.clave);
             if (previa) {
-                agregados += await completarPagina(idioma, previa, secciones);
+                await completarPagina(idioma, previa, secciones);
                 DOCS.set(clave, previa.documentId);
                 continue;
             }
@@ -356,6 +417,7 @@ for (const idioma of ['es', 'en']) {
 }
 if (SOLO_NUEVO) {
     console.log(`agregado: ${nuevos} documentos nuevos y ${agregados} textos o imágenes nuevos en páginas`);
+    if (AGRUPAR) console.log(`reorganizado: ${reorganizados} textos o imágenes pasaron a su grupo`);
     if (conBorrador.length)
         console.log(`con cambios sin publicar (lo nuevo quedó en el borrador): ${conBorrador.join(', ')}`);
 }

@@ -240,7 +240,7 @@ Recuadro **Perfil** con la etiqueta **Redactor**. Trabaja con borradores: crea y
 
 ![Lista de páginas.](../img/13-lista-paginas.png){5.6}
 
-3. Abrir la sección que contiene el texto (por ejemplo, «Valores corporativos»). Cada texto se identifica por lo que cambia, como «Título (tarjeta 1) «Pasión por la excelencia»» o «Enlace «Únete al equipo»». Los nombres de la página, de la sección y de cada texto no se editan.
+3. Abrir la sección que contiene el texto (por ejemplo, «Valores corporativos»). Cada texto se identifica por lo que cambia, como «Título «Pasión por la excelencia»» o «Enlace «Únete al equipo»». Cuando la sección tiene tarjetas, sus textos e imágenes están agrupados en **Tarjeta 1**, **Tarjeta 2**, etc.; lo que se repite en todas las tarjetas (por ejemplo, el enlace «Ver más») está en **Compartido por todas las tarjetas**. Los nombres de la página, de la sección y de cada texto no se editan.
 
 ![Editar una página: secciones y textos con nombre descriptivo.](../img/14-editar-pagina.png){5.6}
 

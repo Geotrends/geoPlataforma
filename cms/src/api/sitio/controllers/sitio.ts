@@ -27,7 +27,15 @@ const POPULAR: Record<string, Dato> = {
     portada: true,
     cuerpo: { on: { 'contenido.texto': {}, 'contenido.imagen': { populate: { imagen: true } }, 'contenido.destacado': {} } },
   },
-  pagina: { secciones: { populate: { textos: true, imagenes: { populate: { archivo: true } } } } },
+  pagina: {
+    secciones: {
+      populate: {
+        textos: true,
+        imagenes: { populate: { archivo: true } },
+        grupos: { populate: { textos: true, imagenes: { populate: { archivo: true } } } },
+      },
+    },
+  },
 };
 
 const base = (x: Dato) => ({ id: x.documentId, doc: x.documentId, orden: x.orden ?? 100 });
@@ -145,12 +153,18 @@ export default ({ strapi }: { strapi: Core.Strapi }) => ({
       }
       const paginas = (await datos('pagina')).map((p) => ({
         clave: p.clave,
-        secciones: (p.secciones ?? []).map((s: Dato) => ({
-          clave: s.clave,
-          nombre: s.nombre,
-          textos: (s.textos ?? []).map((t: Dato) => ({ clave: t.clave, valor: t.valor })),
-          imagenes: (s.imagenes ?? []).map((i: Dato) => ({ clave: i.clave, archivo: media(i.archivo) })),
-        })),
+        // Los grupos (tarjeta 1, tarjeta 2…) son solo para quien edita: el sitio recibe los textos e imágenes de la sección juntos
+        secciones: (p.secciones ?? []).map((s: Dato) => {
+          const partes: Dato[] = [s, ...(s.grupos ?? [])];
+          return {
+            clave: s.clave,
+            nombre: s.nombre,
+            textos: partes.flatMap((x) => x.textos ?? []).map((t: Dato) => ({ clave: t.clave, valor: t.valor })),
+            imagenes: partes
+              .flatMap((x) => x.imagenes ?? [])
+              .map((i: Dato) => ({ clave: i.clave, archivo: media(i.archivo) })),
+          };
+        }),
       }));
       salida[idioma] = { paginas, listas };
     }
