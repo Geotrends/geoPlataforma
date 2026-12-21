@@ -161,6 +161,49 @@ services:
         condition: service_healthy
     networks: [interna]
 
+  # ---- Doble factor: contraseña + código de la app (Google Authenticator) ----
+  authelia:
+    <<: *seguridad
+    image: authelia/authelia:4.39.28
+    command: [authelia, --config, /config/configuration.yml, --config, /config/notificador.yml]
+    environment:
+      X_AUTHELIA_CONFIG_FILTERS: template
+      ACCESO_SMTP_SERVIDOR: ${ACCESO_SMTP_SERVIDOR:?}
+      ACCESO_SMTP_USUARIO: ${ACCESO_SMTP_USUARIO:?}
+      ACCESO_SMTP_REMITENTE: ${ACCESO_SMTP_REMITENTE:?}
+      AUTHELIA_NOTIFIER_SMTP_PASSWORD: ${ACCESO_SMTP_CLAVE:?}
+      ACCESO_DOMINIO: ${ACCESO_DOMINIO:?}
+      ACCESO_HOST: ${ACCESO_HOST:?}
+      ACCESO_CMS_HOST: ${CMS_HOST:?}
+      ACCESO_PREVIEW_HOST: ${PREVIEW_HOST:?}
+      ACCESO_PUERTO: ""
+      AUTHELIA_SESSION_SECRET: ${ACCESO_SESSION_SECRET:?}
+      AUTHELIA_STORAGE_ENCRYPTION_KEY: ${ACCESO_STORAGE_KEY:?}
+      AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET: ${ACCESO_JWT_SECRET:?}
+    volumes:
+      - ../authelia/configuration.yml:/config/configuration.yml:ro
+      - ../authelia/assets:/config/assets:ro
+      - ../authelia/notificador-smtp.yml:/config/notificador.yml:ro
+      - ${DATOS_DIR:?}/usuarios:/users
+      - authelia-data:/data
+    # users.yml es del usuario de Strapi; Authelia lo actualiza cuando alguien cambia su contraseña
+    cap_add: [DAC_OVERRIDE]
+    # Strapi crea la lista de personas la primera vez
+    depends_on:
+      cms:
+        condition: service_healthy
+    networks: [dokploy-network, interna]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: dokploy-network
+      traefik.http.routers.acceso.rule: Host(`${ACCESO_HOST:?}`)
+      traefik.http.routers.acceso.entrypoints: websecure
+      traefik.http.routers.acceso.tls.certresolver: letsencrypt
+      traefik.http.services.acceso.loadbalancer.server.port: "9091"
+      traefik.http.middlewares.authelia.forwardauth.address: http://authelia:9091/api/authz/forward-auth
+      traefik.http.middlewares.authelia.forwardauth.trustForwardHeader: "false"
+      traefik.http.middlewares.authelia.forwardauth.authResponseHeaders: Remote-User,Remote-Groups,Remote-Email,Remote-Name
+
 networks:
   dokploy-network:
     external: true
