@@ -417,6 +417,7 @@ Tabla: Problemas frecuentes durante la instalación y su solución.
 | `429 Too many requests` al ingresar | Límite de intentos del panel | Esperar unos minutos |
 | «Contraseña inválida» tras restablecerla | Authelia bloquea 10 minutos después de 3 intentos fallidos en 2 minutos, y mientras dura muestra el mismo mensaje | Comprobar en `docker logs <authelia>` la línea `banned until`; esperar a que pase la hora indicada y entrar una sola vez |
 | La vista previa no abre, o «Strapi respondió 401» al actualizarla | Falta `COMPOSE_PROFILES=vista-previa`, o `CMS_TOKEN_BUILD` sigue en `pendiente` | Definir la variable o el token y volver a desplegar (paso 11 del procedimiento de instalación) |
+| El CMS o la vista previa dan «404 page not found» pero el sitio público abre | El contenedor `authelia` no existe o no está sano: Traefik descarta las rutas que dependen de su middleware | `docker ps` debe mostrar `…-authelia-1` sano; si falta, volver a desplegar con el `compose.yaml` completo (los códigos TOTP se conservan en el volumen `authelia-data`) |
 | «Authentication failed» en el segundo factor | Hora del teléfono o del servidor desfasada | Sincronizar la hora (NTP) |
 | El build falla con «No se pudo leer … /api/sitio» | Token inválido o Strapi detenido | Revisar `CMS_TOKEN` y que el token sea Personalizado con `Sitio › find` |
 | El build falla con «El contenido del CMS está incompleto» | No hay contenido publicado en ambos idiomas | Publicar el contenido y reintentar; el sitio anterior sigue en línea |
