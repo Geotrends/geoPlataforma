@@ -91,3 +91,12 @@ html.dark img[src*='isotipo-verde'],
 html.dark img[src*='logo-positivo'] {
   filter: brightness(0) invert(1);
 }
+
+/* Enlaces de texto de nuestras pantallas (por ejemplo «Abrir la vista previa») con los colores de la marca */
+main a:not([class]) {
+  color: #3a513b;
+  font-weight: 500;
+}
+html.dark main a:not([class]) {
+  color: #b9d36c;
+}

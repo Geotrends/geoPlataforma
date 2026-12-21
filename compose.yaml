@@ -39,6 +39,8 @@ services:
       TRANSFER_TOKEN_SALT: ${CMS_TRANSFER_TOKEN_SALT:?copia .env.example a .env}
       ENCRYPTION_KEY: ${CMS_ENCRYPTION_KEY:?copia .env.example a .env}
       RESPALDOS_URL: http://respaldos:8090
+      # Con el perfil «publicar»: la vista previa (con borradores) se ve en este puerto
+      PREVIEW_URL: http://localhost:${PREVIA_PORT:-8083}
       # Con valor, al panel solo se entra por Authelia (perfil «acceso»); vacío, Strapi usa su propio login
       ACCESO_CMS_SECRETO: ${ACCESO_CMS_SECRETO:-}
       ACCESO_URL: https://acceso.geotrends.localhost:${ACCESO_PORT:-8443}
@@ -110,6 +112,23 @@ services:
       - "127.0.0.1:${SITIO_PORT:-8082}:8080"
     volumes:
       - sitio:/srv/volumen:ro
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  # Vista previa: el mismo sitio construido con los borradores (en producción va detrás de Authelia)
+  previa:
+    build:
+      context: .
+      target: servidor
+    image: geotrends-web:servidor
+    profiles: [publicar]
+    ports:
+      - "127.0.0.1:${PREVIA_PORT:-8083}:8080"
+    volumes:
+      - sitio-previa:/srv/volumen:ro
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
