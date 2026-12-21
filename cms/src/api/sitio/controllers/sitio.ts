@@ -22,7 +22,7 @@ const POPULAR: Record<string, Dato> = {
   },
   integrante: { foto: true },
   pregunta: '*',
-  vacante: '*',
+  vacante: { imagen: true },
   articulo: {
     portada: true,
     cuerpo: { on: { 'contenido.texto': {}, 'contenido.imagen': { populate: { imagen: true } }, 'contenido.destacado': {} } },
@@ -93,7 +93,14 @@ const MAPAS: Record<string, (x: Dato) => Dato> = {
     funciones: x.funciones ?? '',
   }),
   pregunta: (x) => ({ ...base(x), grupo: x.grupo, pregunta: x.pregunta, respuesta: x.respuesta }),
-  vacante: (x) => ({ ...base(x), titulo: x.titulo, apertura: x.apertura || undefined, cierre: x.cierre || undefined, cuerpo: x.cuerpo }),
+  vacante: (x) => ({
+    ...base(x),
+    titulo: x.titulo,
+    apertura: x.apertura || undefined,
+    cierre: x.cierre || undefined,
+    imagen: media(x.imagen),
+    cuerpo: x.cuerpo,
+  }),
   articulo: (x) => ({
     ...base(x),
     id: x.slug,

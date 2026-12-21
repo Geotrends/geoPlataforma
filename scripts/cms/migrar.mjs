@@ -253,6 +253,8 @@ const MAPAS = {
             titulo: x.titulo,
             apertura: x.apertura,
             cierre: x.cierre,
+            // La imagen de la tarjeta era la misma para todas, puesta por CSS: se carga como imagen de cada vacante
+            imagen: await media({ ruta: '/img_video/trabaja/b96bd895-ef15-4ecd-9639-6cbcb5633a99.webp' }),
             cuerpo: x.cuerpo,
             orden: x.orden,
         }),

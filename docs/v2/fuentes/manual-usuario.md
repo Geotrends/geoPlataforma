@@ -177,7 +177,7 @@ Tabla: Tipos de contenido y dónde se ven en el sitio.
 | Artículo del blog | Artículos con portada y cuerpo en bloques | Blog |
 | Integrante del equipo | Nombre, cargo, foto y funciones | Nosotros |
 | Pregunta frecuente | Pregunta y respuesta por grupo | Inicio |
-| Vacante | Descripción de cada oferta de empleo | Trabaja con nosotros |
+| Vacante | Descripción de cada oferta de empleo, con su imagen de portada | Trabaja con nosotros |
 
 ## Editar un contenido y cambiar de idioma
 
@@ -277,6 +277,7 @@ Cada página tiene una sección «Buscadores y redes sociales» con el título y
 
 1. Elegir el tipo (**Integrante del equipo**, **Pregunta frecuente** o **Vacante**) y pulsar **Crear nueva entrada**.
 2. Llenar los campos obligatorios. En el integrante, `linkedin` es opcional: si se deja vacío, el sitio no muestra el ícono. El campo `orden` define la posición (menor número, primero).
+   En la vacante, `imagen` es la foto de su tarjeta en Trabaja con nosotros; si se deja vacía, el sitio usa la imagen de siempre.
 3. Guardar y repetir en inglés.
 
 ### Restricciones y buenas prácticas del rol

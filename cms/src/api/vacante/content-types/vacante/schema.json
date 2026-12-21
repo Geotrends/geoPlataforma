@@ -53,6 +53,18 @@
         }
       }
     },
+    "imagen": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ],
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
     "orden": {
       "type": "integer",
       "pluginOptions": {
