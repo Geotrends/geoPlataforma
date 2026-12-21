@@ -1,0 +1,102 @@
+/* Identidad Geotrends en el panel: tipografía Inter, esquinas suaves y transiciones fluidas */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./marca/inter-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./marca/inter-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+html,
+body,
+button,
+input,
+textarea,
+select {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+/* Transiciones suaves en lo que se toca */
+a,
+button,
+input,
+textarea,
+select,
+[role='button'],
+[role='tab'],
+[role='option'],
+[role='menuitem'],
+tr {
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.25s ease,
+    transform 0.2s ease;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+/* Entrada suave de cada pantalla */
+main {
+  animation: gt-aparece 0.35s ease both;
+}
+@keyframes gt-aparece {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Quien prefiere menos movimiento no ve animaciones */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Las ilustraciones de "sin contenido" vienen en morado: se pasan a los verdes de la marca */
+main svg [fill='#7B79FF'] { fill: #5e7b5f; }
+main svg [stroke='#7B79FF'] { stroke: #5e7b5f; }
+main svg [fill='#D9D8FF'] { fill: #cfddc9; }
+main svg [fill='#F0F0FF'] { fill: #eef3e8; }
+html.dark main svg [fill='#7B79FF'] { fill: #b9d36c; }
+html.dark main svg [stroke='#7B79FF'] { stroke: #b9d36c; }
+html.dark main svg [fill='#D9D8FF'] { fill: #3a513b; }
+html.dark main svg [fill='#F0F0FF'] { fill: #2f3a2f; }
+
+/* Los logos en verde se pierden sobre fondo oscuro: en ese tema se muestran en blanco */
+html.dark img[src*='isotipo-verde'],
+html.dark img[src*='logo-positivo'] {
+  filter: brightness(0) invert(1);
+}
+
+/* Enlaces de texto de nuestras pantallas (por ejemplo «Abrir la vista previa») con los colores de la marca */
+main a:not([class]) {
+  color: #3a513b;
+  font-weight: 500;
+}
+html.dark main a:not([class]) {
+  color: #b9d36c;
+}

@@ -14,7 +14,10 @@ assert.ok(CMS_URL, 'Faltan CMS_URL');
 const RAIZ_REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PUBLIC = path.join(RAIZ_REPO, 'public');
 const CLAVE = 'Aa1-Clave-Solo-Para-Pruebas';
-const POBLAR = 'populate[secciones][populate][textos]=true&populate[secciones][populate][imagenes][populate]=archivo';
+const POBLAR =
+    'populate[secciones][populate][textos]=true&populate[secciones][populate][imagenes][populate]=archivo' +
+    '&populate[secciones][populate][grupos][populate][textos]=true' +
+    '&populate[secciones][populate][grupos][populate][imagenes][populate]=archivo';
 let token;
 let sitioAntiguo;
 
@@ -48,25 +51,35 @@ const migrar = async (args = [], raiz) =>
 const pagina = async (clave, idioma, estado = 'published') =>
     (await pedir('GET', `/api/paginas?locale=${idioma}&status=${estado}&filters[clave][$eq]=${clave}&${POBLAR}`))
         .data[0];
+/** Las partes de una sección: lo suelto y cada grupo (tarjeta 1, tarjeta 2…). */
+const partes = (s) => [s, ...(s.grupos ?? [])];
+const textosDe = (s) => partes(s).flatMap((x) => x.textos);
+const imagenesDe = (s) => partes(s).flatMap((x) => x.imagenes);
 const textoDe = (p, seccion, clave) =>
-    p.secciones.find((s) => s.clave === seccion)?.textos.find((t) => t.clave === clave)?.valor;
-const claves = (p) => p.secciones.flatMap((s) => s.textos.map((t) => t.clave));
-const reemplazar = (p, seccion, clave, valor) =>
+    textosDe(p.secciones.find((s) => s.clave === seccion) ?? { textos: [] }).find((t) => t.clave === clave)?.valor;
+const claves = (p) => p.secciones.flatMap((s) => textosDe(s).map((t) => t.clave));
+const texto = (t, valor = t.valor) => ({ clave: t.clave, etiqueta: t.etiqueta, valor });
+const imagen = (i, alternativo = i.alternativo) => ({
+    clave: i.clave,
+    etiqueta: i.etiqueta,
+    alternativo,
+    archivo: i.archivo?.id,
+});
+/** Las secciones como se vuelven a enviar a Strapi, con los grupos, cambiando lo que indique `cambiar`. */
+const enviar = (p, cambiar = {}) =>
     p.secciones.map((s) => ({
         clave: s.clave,
         nombre: s.nombre,
-        textos: s.textos.map((t) => ({
-            clave: t.clave,
-            etiqueta: t.etiqueta,
-            valor: s.clave === seccion && t.clave === clave ? valor : t.valor,
-        })),
-        imagenes: s.imagenes.map((i) => ({
-            clave: i.clave,
-            etiqueta: i.etiqueta,
-            alternativo: i.alternativo,
-            archivo: i.archivo?.id,
+        textos: s.textos.map((t) => texto(t, cambiar.texto?.(s, t))),
+        imagenes: s.imagenes.map((i) => imagen(i, cambiar.imagen?.(s, i))),
+        grupos: (s.grupos ?? []).map((g) => ({
+            nombre: g.nombre,
+            textos: g.textos.map((t) => texto(t, cambiar.texto?.(s, t))),
+            imagenes: g.imagenes.map((i) => imagen(i, cambiar.imagen?.(s, i))),
         })),
     }));
+const reemplazar = (p, seccion, clave, valor) =>
+    enviar(p, { texto: (s, t) => (s.clave === seccion && t.clave === clave ? valor : t.valor) });
 const lista = async (plural, idioma) =>
     (await pedir('GET', `/api/${plural}?locale=${idioma}&status=draft&pagination[pageSize]=100`)).data;
 
@@ -141,18 +154,10 @@ test('carga completa del sitio antiguo y ediciones hechas en el CMS', async () =
     });
     // Texto alternativo de una imagen
     const nosotros = await pagina('nosotros', 'es');
-    const seccion = nosotros.secciones.find((s) => s.imagenes.length);
-    const secciones = nosotros.secciones.map((s) => ({
-        clave: s.clave,
-        nombre: s.nombre,
-        textos: s.textos.map((t) => ({ clave: t.clave, etiqueta: t.etiqueta, valor: t.valor })),
-        imagenes: s.imagenes.map((i) => ({
-            clave: i.clave,
-            etiqueta: i.etiqueta,
-            alternativo: s === seccion && i === s.imagenes[0] ? 'Alternativo editado' : i.alternativo,
-            archivo: i.archivo?.id,
-        })),
-    }));
+    const primera = imagenesDe(nosotros.secciones.find((s) => imagenesDe(s).length))[0].clave;
+    const secciones = enviar(nosotros, {
+        imagen: (_, i) => (i.clave === primera ? 'Alternativo editado' : i.alternativo),
+    });
     await pedir('PUT', `/api/paginas/${nosotros.documentId}?locale=es`, { cuerpo: { data: { secciones } } });
     // Un servicio con otro título y un integrante movido de lugar
     const [servicio] = await lista('servicios', 'es');
@@ -178,7 +183,7 @@ test('--solo-nuevo agrega lo que falta y no toca lo editado', async () => {
     assert.ok(claves(es).includes('contacto-whatsapp/titulo') && claves(es).includes('contacto-whatsapp/destino'));
     assert.equal(
         (await pagina('mensajes', 'es')).secciones.some((s) =>
-            s.textos.some((t) => t.clave.endsWith('whatsappFlotante'))
+            textosDe(s).some((t) => t.clave.endsWith('whatsappFlotante'))
         ),
         true
     );
@@ -186,7 +191,7 @@ test('--solo-nuevo agrega lo que falta y no toca lo editado', async () => {
     assert.equal(textoDe(es, 'contacto-hero', 'contacto-hero/titulo'), 'Título editado en el CMS');
     const nosotros = await pagina('nosotros', 'es');
     assert.equal(
-        nosotros.secciones.flatMap((s) => s.imagenes).some((i) => i.alternativo === 'Alternativo editado'),
+        nosotros.secciones.flatMap(imagenesDe).some((i) => i.alternativo === 'Alternativo editado'),
         true
     );
     assert.equal((await lista('servicios', 'es')).filter((s) => s.titulo === 'Servicio editado').length, 1);
@@ -217,4 +222,57 @@ test('la carga completa, en cambio, sí pisa lo editado (por eso no se usa en un
     await migrar();
     const es = await pagina('contacto', 'es');
     assert.notEqual(textoDe(es, 'contacto-hero', 'contacto-hero/titulo'), 'Título editado en el CMS');
+});
+
+test('--agrupar ordena en tarjetas lo que estaba suelto y conserva lo editado', async () => {
+    // La carga ya trae las tarjetas en su grupo. Se deja la página como antes: todo suelto, con ediciones
+    const inicio = await pagina('index', 'es');
+    const servicios = inicio.secciones.find((s) => s.clave === 'servicios');
+    assert.deepEqual(servicios.grupos.map((g) => g.nombre).sort(), [
+        'Compartido por todas las tarjetas',
+        'Tarjeta 1',
+        'Tarjeta 2',
+    ]);
+    const tituloTarjeta2 = servicios.grupos.find((g) => g.nombre === 'Tarjeta 2').textos[0];
+    const imagenTarjeta1 = servicios.grupos.find((g) => g.nombre === 'Tarjeta 1').imagenes[0];
+    const suelta = enviar(inicio, {
+        texto: (_, t) => (t.clave === tituloTarjeta2.clave ? 'Industria editada' : t.valor),
+        imagen: (_, i) => (i.clave === imagenTarjeta1.clave ? 'Alternativo de la tarjeta' : i.alternativo),
+    }).map((s) => ({
+        ...s,
+        textos: [...s.textos, ...s.grupos.flatMap((g) => g.textos)].map((t) => ({ ...t, etiqueta: 'Etiqueta vieja' })),
+        imagenes: [...s.imagenes, ...s.grupos.flatMap((g) => g.imagenes)],
+        grupos: [],
+    }));
+    await pedir('PUT', `/api/paginas/${inicio.documentId}?locale=es`, { cuerpo: { data: { secciones: suelta } } });
+    assert.equal((await pagina('index', 'es')).secciones.find((s) => s.clave === 'servicios').grupos.length, 0);
+
+    // Sin --agrupar, la carga de lo nuevo no reordena nada
+    assert.match(await migrar(['--solo-nuevo']), /agregado: 0 documentos nuevos y 0 textos/);
+    assert.equal((await pagina('index', 'es')).secciones.find((s) => s.clave === 'servicios').grupos.length, 0);
+
+    const salida = await migrar(['--agrupar']);
+    assert.match(salida, /reorganizado: [1-9]\d* textos/);
+    const despues = (await pagina('index', 'es')).secciones.find((s) => s.clave === 'servicios');
+    assert.deepEqual(despues.grupos.map((g) => g.nombre).sort(), [
+        'Compartido por todas las tarjetas',
+        'Tarjeta 1',
+        'Tarjeta 2',
+    ]);
+    const t2 = despues.grupos.find((g) => g.nombre === 'Tarjeta 2');
+    assert.ok(t2.textos.length >= 2 && t2.imagenes.length === 1, 'la tarjeta 2 tiene su título, texto e imagen');
+    // Lo editado sigue y las etiquetas se renovaron
+    assert.equal(t2.textos.find((t) => t.clave === tituloTarjeta2.clave).valor, 'Industria editada');
+    assert.ok(
+        despues.grupos
+            .flatMap((g) => g.imagenes)
+            .some((i) => i.clave === imagenTarjeta1.clave && i.alternativo === 'Alternativo de la tarjeta')
+    );
+    assert.ok(!textosDe(despues).some((t) => t.etiqueta === 'Etiqueta vieja'));
+    assert.equal(despues.textos.length + despues.imagenes.length, 4, 'lo general de la sección queda suelto');
+    // Las secciones sin tarjetas no tienen grupos
+    assert.equal((await pagina('index', 'es')).secciones.find((s) => s.clave === 'seo')?.grupos.length ?? 0, 0);
+
+    // Repetirlo no cambia nada
+    assert.match(await migrar(['--agrupar']), /reorganizado: 0 textos/);
 });

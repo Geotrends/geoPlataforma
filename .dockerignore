@@ -5,6 +5,9 @@
 !scripts
 !public
 !docker/nginx
+!respaldos/package.json
+!respaldos/package-lock.json
+!respaldos/servicio.mjs
 **/.DS_Store
 **/*.bak
 .build

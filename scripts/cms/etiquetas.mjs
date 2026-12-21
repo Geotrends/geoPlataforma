@@ -108,8 +108,12 @@ const ROLES_CON_TEXTO = new Set([
     'campo',
 ]);
 
+const mayuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
 /**
- * Etiquetas de los textos e imágenes de cada página: { página: { clave → etiqueta } }.
+ * Etiquetas de los textos e imágenes de cada página: { página: { clave → { etiqueta, grupo } } }.
+ * El grupo agrupa lo que pertenece a una misma tarjeta (paso, pestaña…) de la sección: «Tarjeta 1», «Tarjeta 2» y, para
+ * lo que comparten todas, «Compartido por todas las tarjetas». Un grupo con un solo elemento no se crea.
  * Las claves «global-…» (menú y pie) salen en la página «global».
  */
 export function etiquetasDePaginas(raiz) {
@@ -134,26 +138,46 @@ export function etiquetasDePaginas(raiz) {
                         : n.nodeName === 'template'
                           ? atributo(n, 'data-titulo')
                           : textoDe(n);
-                if (filas.some((y) => y.clave === clave)) continue;
+                const previa = filas.find((y) => y.clave === clave);
+                if (previa) {
+                    // La misma clave en varias tarjetas: es un texto que comparten
+                    if (rep && previa.rep && rep.numero !== previa.rep.numero) previa.compartido = true;
+                    continue;
+                }
                 filas.push({ clave, seccion, base, rep, texto: ROLES_CON_TEXTO.has(base) ? corto(valor ?? '') : '' });
             }
         }
         const pagina = (resultado[f.replace('.html', '')] = {});
         const global = (resultado.global ??= {});
-        // Primero la etiqueta sin número; si dos de una misma sección quedan iguales, se numeran
+        // Grupo de cada elemento; si queda solo en su grupo, no se agrupa
+        for (const x of filas) {
+            if (!x.rep) continue;
+            x.grupo = x.compartido
+                ? `Compartido por todas las ${x.rep.nombre}s`
+                : `${mayuscula(x.rep.nombre)} ${x.rep.numero}`;
+        }
+        for (const x of filas)
+            if (x.grupo && filas.filter((y) => y.seccion === x.seccion && y.grupo === x.grupo).length < 2)
+                x.grupo = null;
+        // Primero la etiqueta sin número; si dos de una misma sección y grupo quedan iguales, se numeran
         const cuantas = {};
         for (const x of filas) {
             let rol = x.seccion === 'seo' ? (SEO[x.base] ?? ROL[x.base]) : (ROL[x.base] ?? x.base);
-            if (x.rep) rol += ` (${x.rep.nombre} ${x.rep.numero})`;
+            if (x.rep && !x.grupo) rol += ` (${x.rep.nombre} ${x.rep.numero})`;
             x.etiqueta = x.texto ? `${rol} «${x.texto}»` : rol;
-            const k = `${x.seccion}|${x.etiqueta}`;
+            const k = `${x.seccion}|${x.grupo}|${x.etiqueta}`;
             cuantas[k] = (cuantas[k] ?? 0) + 1;
             x.veces = cuantas[k];
         }
         for (const x of filas) {
-            const igual = filas.filter((y) => y.seccion === x.seccion && y.etiqueta === x.etiqueta).length;
+            const igual = filas.filter(
+                (y) => y.seccion === x.seccion && y.grupo === x.grupo && y.etiqueta === x.etiqueta
+            ).length;
             const final = igual > 1 ? `${x.etiqueta} n.º ${x.veces}` : x.etiqueta;
-            (x.clave.startsWith('global-') ? global : pagina)[x.clave] ??= final;
+            (x.clave.startsWith('global-') ? global : pagina)[x.clave] ??= {
+                etiqueta: final,
+                grupo: x.grupo ?? undefined,
+            };
         }
     }
     return resultado;

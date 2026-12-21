@@ -1,11 +1,14 @@
 # Puerta de entrada al CMS: contraseña más código de Google Authenticator (u otra app TOTP).
 # Las claves llegan por variables de entorno. Las personas están en users.yml, fuera de git, y se gestionan desde la
 # pantalla «Personas» de Strapi.
-theme: auto
+# Tema oscuro con el logo de Geotrends (Authelia solo ofrece claro, oscuro y gris; no admite colores propios)
+theme: dark
 default_2fa_method: totp
 
 server:
   address: tcp://:9091
+  # logo.png y favicon.ico de la pantalla de acceso
+  asset_path: /config/assets
 
 log:
   level: info

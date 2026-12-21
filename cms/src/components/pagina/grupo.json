@@ -1,0 +1,24 @@
+{
+  "collectionName": "componentes_pagina_grupo",
+  "info": {
+    "displayName": "Grupo",
+    "description": "Lo que pertenece a una misma tarjeta, paso o pestaña de la sección"
+  },
+  "options": {},
+  "attributes": {
+    "nombre": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "textos": {
+      "type": "component",
+      "repeatable": true,
+      "component": "pagina.texto"
+    },
+    "imagenes": {
+      "type": "component",
+      "repeatable": true,
+      "component": "pagina.imagen"
+    }
+  }
+}

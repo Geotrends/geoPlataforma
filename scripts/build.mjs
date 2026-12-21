@@ -21,8 +21,10 @@ import { descargar } from './cms/descargar.mjs';
 import { pintar } from './cms/plantilla.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = path.join(ROOT, '.build'); // copia de public/ con el contenido ya puesto
-const OUT = path.join(ROOT, 'dist');
+// BUILD_TRABAJO: carpeta absoluta de trabajo (copia de public/ con el contenido ya puesto); por defecto .build/
+const SRC = process.env.BUILD_TRABAJO ? path.resolve(process.env.BUILD_TRABAJO) : path.join(ROOT, '.build');
+// BUILD_SALIDA: carpeta absoluta de salida (la usa el servicio de publicación); por defecto dist/
+const OUT = process.env.BUILD_SALIDA ? path.resolve(process.env.BUILD_SALIDA) : path.join(ROOT, 'dist');
 
 const walk = (dir) =>
     fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -173,6 +175,8 @@ const version = {
     commit: currentCommit(),
     builtAt: new Date().toISOString(),
     contenido: contenido?.version ?? 'repositorio',
+    // Huella del código con que se construyó: el servicio de publicación la compara al arrancar para saber si debe reconstruir
+    ...(process.env.CODIGO ? { codigo: process.env.CODIGO } : {}),
 };
 fs.writeFileSync(path.join(OUT, 'version.json'), JSON.stringify(version) + '\n');
 

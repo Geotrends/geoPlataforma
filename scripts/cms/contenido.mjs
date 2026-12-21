@@ -79,13 +79,23 @@ const enSecciones = ({ textos, imagenes }, nombres, etiquetas = {}) => {
     const secciones = new Map();
     const de = (clave) => {
         const s = clave.split('/')[0];
-        if (!secciones.has(s)) secciones.set(s, { clave: s, nombre: nombres[s] ?? s, textos: [], imagenes: [] });
+        if (!secciones.has(s))
+            secciones.set(s, { clave: s, nombre: nombres[s] ?? s, textos: [], imagenes: [], grupos: [] });
         return secciones.get(s);
     };
+    // Lo que es de una tarjeta (paso, pestaña…) va en su grupo; lo demás, en la sección
+    const lugar = (clave, tipo) => {
+        const seccion = de(clave);
+        const nombre = etiquetas[clave]?.grupo;
+        if (!nombre) return seccion[tipo];
+        let grupo = seccion.grupos.find((g) => g.nombre === nombre);
+        if (!grupo) seccion.grupos.push((grupo = { nombre, textos: [], imagenes: [] }));
+        return grupo[tipo];
+    };
     for (const [clave, { valor }] of Object.entries(textos))
-        de(clave).textos.push({ clave, etiqueta: etiquetas[clave], valor });
+        lugar(clave, 'textos').push({ clave, etiqueta: etiquetas[clave]?.etiqueta, valor });
     for (const [clave, { ruta }] of Object.entries(imagenes))
-        de(clave).imagenes.push({ clave, etiqueta: etiquetas[clave], archivo: { ruta } });
+        lugar(clave, 'imagenes').push({ clave, etiqueta: etiquetas[clave]?.etiqueta, archivo: { ruta } });
     return [...secciones.values()];
 };
 
@@ -147,7 +157,7 @@ export function extraer(raiz, idioma) {
     paginas.push({
         clave: 'mensajes',
         nombre: PAGINAS.mensajes,
-        secciones: [{ clave: 'mensajes', nombre: 'Mensajes', textos: mensajes, imagenes: [] }],
+        secciones: [{ clave: 'mensajes', nombre: 'Mensajes', textos: mensajes, imagenes: [], grupos: [] }],
     });
     return { paginas, listas: unir({ ...listas, articulo }) };
 }
@@ -234,8 +244,10 @@ const aplanar = (paginas) => {
     const textos = {};
     const imagenes = {};
     for (const s of paginas.flatMap((p) => p?.secciones ?? [])) {
-        for (const t of s.textos ?? []) if (t.valor) textos[t.clave] = t.valor;
-        for (const i of s.imagenes ?? []) if (i.archivo) imagenes[i.clave] = i.archivo;
+        for (const parte of [s, ...(s.grupos ?? [])]) {
+            for (const t of parte.textos ?? []) if (t.valor) textos[t.clave] = t.valor;
+            for (const i of parte.imagenes ?? []) if (i.archivo) imagenes[i.clave] = i.archivo;
+        }
     }
     return { textos, imagenes };
 };

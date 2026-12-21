@@ -16,10 +16,21 @@ COPY --from=contenido / /contenido/
 ARG SOURCE_COMMIT=desconocido
 RUN if [ -f /contenido/sitio.json ]; then export CMS_ARCHIVO=/contenido/sitio.json; fi; SOURCE_COMMIT="$SOURCE_COMMIT" npm run build
 
-# ---- Sitio: solo nginx (sin root) y los archivos generados ----
-FROM nginxinc/nginx-unprivileged:1.30.6-alpine3.24
+# ---- Servidor: nginx (sin root) con las reglas del sitio y sin archivos ----
+# En producción (Dokploy) es el que se usa: lee la carpeta que arma el servicio de respaldos, montada en /srv/volumen.
+# El enlace /srv/www apunta a la versión publicada («actual»); mientras no haya una, nginx responde 404.
+FROM nginxinc/nginx-unprivileged:1.30.6-alpine3.24 AS servidor
 COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY docker/nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
-COPY --from=build /app/dist /srv/www
+USER root
+RUN ln -s /srv/volumen/actual /srv/www
+USER nginx
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s CMD wget -qO /dev/null http://127.0.0.1:8080/healthz || exit 1
+
+# ---- Sitio completo (desarrollo y CI): el servidor con los archivos generados dentro de la imagen ----
+FROM servidor AS sitio
+USER root
+RUN rm /srv/www
+COPY --from=build /app/dist /srv/www
+USER nginx

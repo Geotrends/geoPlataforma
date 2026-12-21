@@ -15,7 +15,7 @@ Documento de diseño. **Nada de esto está implementado todavía.** Las tareas y
 | Imagen de Strapi | Se construye en GitHub Actions (pide unos 2,4 GB) y la EC2 solo la descarga |
 | Historial de contenido | Extensión propia de Strapi, guardada en Postgres |
 | Credenciales AWS | Rol de instancia (sin llaves en variables de entorno) |
-| Build y despliegue | Dokploy construye con un Dockerfile multi-etapa y despliega. GitHub Actions queda solo para el CI de los PR |
+| Build y despliegue | Dokploy despliega el código. El contenido se publica sin pasar por Dokploy: el servicio de respaldos construye el sitio en una carpeta que nginx lee. GitHub Actions queda solo para el CI de los PR |
 | Respaldos | Dump de Postgres a S3 antes de cada build, versionado y con retención |
 
 ## Flujo de publicación
@@ -26,11 +26,10 @@ flowchart LR
   B --> C[Contenedor de respaldos]
   C --> D[pg_dump con usuario de solo lectura]
   D --> E[Subida a S3 con hash del commit]
-  E --> F[API de despliegue de Dokploy]
-  F --> G[Build en Dokploy: lee la API de Strapi y genera dist/]
-  G --> H[Imagen Docker con nginx]
-  H --> I[Dokploy despliega]
-  I --> J[Sitio en línea]
+  E --> F[Lee el contenido de la API de Strapi]
+  F --> G[Build del sitio en una carpeta nueva, sin claves]
+  G --> H[El enlace actual pasa a la carpeta nueva]
+  H --> J[Sitio en línea: nginx solo lee la carpeta]
   D -. falla .-> K[No hay build; sigue la versión anterior]
   G -. falla .-> K
 ```
@@ -43,7 +42,7 @@ Si el respaldo o el build fallan, el flujo se detiene y la versión en línea no
 - Se conecta con un usuario de Postgres que solo tiene el rol `pg_read_all_data`: puede leer y volcar, no modificar.
 - Escribe en S3 con el rol de instancia, que solo permite `PutObject` en el bucket de respaldos.
 - Expone un endpoint interno protegido con un secreto compartido que Strapi envía en su webhook.
-- Al terminar el dump con éxito llama a la API de Dokploy para iniciar el build, con un token guardado como secreto. No hace falta ningún token de GitHub en el servidor.
+- Al terminar el dump con éxito construye el sitio él mismo: ejecuta el build en un proceso aparte, sin ninguna clave, y cambia el enlace `actual` de forma atómica. No hace falta ningún token de Dokploy ni de GitHub en el servidor.
 
 ## Respaldos y retención
 
@@ -205,7 +204,6 @@ Requisito en la EC2: `HttpPutResponseHopLimit = 2` (IMDSv2), para que los conten
 ## Pendientes de decisión
 
 - Tamaño de la EC2: el build corre en la misma instancia que Postgres y Strapi. Dimensionarla (CPU y memoria) con el build real; si es pesado, mover esa etapa a GitHub Actions es un cambio pequeño porque el Dockerfile es el mismo.
-- Permisos y rotación del token de la API de Dokploy que usa el contenedor de respaldos.
 - Quién puede publicar en Strapi y con qué rol (borrador vs publicado).
 - Cuánto tarda el build con el volumen real de contenido (si crece, se podrá regenerar solo lo que cambió).
 - Dominio propio para medios (por ejemplo `media.geotrends.co`) y certificado.

@@ -3,7 +3,7 @@
     "version": "1.0.0",
     "private": true,
     "type": "module",
-    "description": "Respalda Postgres en S3 y después pide a Dokploy construir el sitio",
+    "description": "Respalda Postgres en S3 y construye el sitio en una carpeta que lee nginx",
     "scripts": {
         "test": "node --test tests/"
     },

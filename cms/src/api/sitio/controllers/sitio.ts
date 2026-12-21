@@ -22,12 +22,20 @@ const POPULAR: Record<string, Dato> = {
   },
   integrante: { foto: true },
   pregunta: '*',
-  vacante: '*',
+  vacante: { imagen: true },
   articulo: {
     portada: true,
     cuerpo: { on: { 'contenido.texto': {}, 'contenido.imagen': { populate: { imagen: true } }, 'contenido.destacado': {} } },
   },
-  pagina: { secciones: { populate: { textos: true, imagenes: { populate: { archivo: true } } } } },
+  pagina: {
+    secciones: {
+      populate: {
+        textos: true,
+        imagenes: { populate: { archivo: true } },
+        grupos: { populate: { textos: true, imagenes: { populate: { archivo: true } } } },
+      },
+    },
+  },
 };
 
 const base = (x: Dato) => ({ id: x.documentId, doc: x.documentId, orden: x.orden ?? 100 });
@@ -93,7 +101,14 @@ const MAPAS: Record<string, (x: Dato) => Dato> = {
     funciones: x.funciones ?? '',
   }),
   pregunta: (x) => ({ ...base(x), grupo: x.grupo, pregunta: x.pregunta, respuesta: x.respuesta }),
-  vacante: (x) => ({ ...base(x), titulo: x.titulo, apertura: x.apertura || undefined, cierre: x.cierre || undefined, cuerpo: x.cuerpo }),
+  vacante: (x) => ({
+    ...base(x),
+    titulo: x.titulo,
+    apertura: x.apertura || undefined,
+    cierre: x.cierre || undefined,
+    imagen: media(x.imagen),
+    cuerpo: x.cuerpo,
+  }),
   articulo: (x) => ({
     ...base(x),
     id: x.slug,
@@ -138,12 +153,18 @@ export default ({ strapi }: { strapi: Core.Strapi }) => ({
       }
       const paginas = (await datos('pagina')).map((p) => ({
         clave: p.clave,
-        secciones: (p.secciones ?? []).map((s: Dato) => ({
-          clave: s.clave,
-          nombre: s.nombre,
-          textos: (s.textos ?? []).map((t: Dato) => ({ clave: t.clave, valor: t.valor })),
-          imagenes: (s.imagenes ?? []).map((i: Dato) => ({ clave: i.clave, archivo: media(i.archivo) })),
-        })),
+        // Los grupos (tarjeta 1, tarjeta 2…) son solo para quien edita: el sitio recibe los textos e imágenes de la sección juntos
+        secciones: (p.secciones ?? []).map((s: Dato) => {
+          const partes: Dato[] = [s, ...(s.grupos ?? [])];
+          return {
+            clave: s.clave,
+            nombre: s.nombre,
+            textos: partes.flatMap((x) => x.textos ?? []).map((t: Dato) => ({ clave: t.clave, valor: t.valor })),
+            imagenes: partes
+              .flatMap((x) => x.imagenes ?? [])
+              .map((i: Dato) => ({ clave: i.clave, archivo: media(i.archivo) })),
+          };
+        }),
       }));
       salida[idioma] = { paginas, listas };
     }
