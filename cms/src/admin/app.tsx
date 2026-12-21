@@ -1,9 +1,14 @@
 import type { ContentManagerPlugin } from '@strapi/content-manager/strapi-admin';
 import { Rocket, User } from '@strapi/icons';
 import type { StrapiApp } from '@strapi/strapi/admin';
+import './marca.css';
+import favicon from './marca/favicon-32.png';
+import isotipo from './marca/isotipo-verde.webp';
+import logo from './marca/logo-positivo.webp';
 import { PanelHistorial } from './historial';
 import { PaginaPersonas } from './personas';
 import { PaginaPublicar } from './publicar';
+import { tema } from './tema';
 
 // Strapi arranca en inglés. Cada persona puede cambiarlo en su perfil.
 if (!localStorage.getItem('strapi-admin-language')) localStorage.setItem('strapi-admin-language', 'es');
@@ -60,6 +65,10 @@ usarUnSoloLogin();
 export default {
   config: {
     locales: ['es'],
+    theme: tema,
+    auth: { logo },
+    menu: { logo: isotipo },
+    head: { favicon },
     tutorials: false,
     notifications: { releases: false },
   },
