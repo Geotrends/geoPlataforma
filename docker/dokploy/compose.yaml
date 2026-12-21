@@ -37,10 +37,11 @@ services:
   vista-previa:
     <<: *seguridad
     profiles: [vista-previa]
-    build:
-      context: ../..
-      target: servidor
+    # Misma imagen que «web» (la construye ese servicio); si ambos la construyeran a la vez, Docker falla con «already exists»
     image: geotrends-web:servidor
+    depends_on:
+      web:
+        condition: service_started
     volumes:
       - ${DATOS_DIR:?}/contenido-borrador:/srv/volumen:ro
     read_only: true

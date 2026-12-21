@@ -120,10 +120,9 @@ services:
 
   # Vista previa: el mismo sitio construido con los borradores (en producción va detrás de Authelia)
   previa:
-    build:
-      context: .
-      target: servidor
+    # Misma imagen que «sitio» (la construye ese servicio); construirla dos veces a la vez falla con «already exists»
     image: geotrends-web:servidor
+    depends_on: [sitio]
     profiles: [publicar]
     ports:
       - "127.0.0.1:${PREVIA_PORT:-8083}:8080"
