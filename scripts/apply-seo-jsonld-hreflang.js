@@ -7,13 +7,13 @@ const path = require('path');
 
 const htmlRoot = path.join(__dirname, '..', 'public', 'html');
 
-const JSONLD = `    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://es.geotrends.co/#organization","name":"Geotrends","url":"https://es.geotrends.co/","logo":{"@type":"ImageObject","url":"https://es.geotrends.co/img_video/brand/logo-positivo.webp"},"sameAs":["https://www.linkedin.com/company/geotrends-co/","https://www.instagram.com/geotrendsco/"]},{"@type":"WebSite","@id":"https://es.geotrends.co/#website","url":"https://es.geotrends.co/","name":"Geotrends","publisher":{"@id":"https://es.geotrends.co/#organization"},"inLanguage":["es","en"]}]}</script>
+const JSONLD = `    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://geotrends.co/#organization","name":"Geotrends","url":"https://geotrends.co/","logo":{"@type":"ImageObject","url":"https://geotrends.co/img_video/brand/logo-positivo.webp"},"sameAs":["https://www.linkedin.com/company/geotrends-co/","https://www.instagram.com/geotrendsco/"]},{"@type":"WebSite","@id":"https://geotrends.co/#website","url":"https://geotrends.co/","name":"Geotrends","publisher":{"@id":"https://geotrends.co/#organization"},"inLanguage":["es","en"]}]}</script>
 `;
 
 function enFromEsCanonical(esCanonical) {
     const u = new URL(esCanonical);
-    if (u.pathname === '/' || u.pathname === '') return 'https://es.geotrends.co/en';
-    return 'https://es.geotrends.co/en' + u.pathname;
+    if (u.pathname === '/' || u.pathname === '') return 'https://geotrends.co/en';
+    return 'https://geotrends.co/en' + u.pathname;
 }
 
 function patchContent(s, isEsPage) {
