@@ -62,6 +62,16 @@ const usarUnSoloLogin = () => {
 };
 usarUnSoloLogin();
 
+/**
+ * La estructura (tipos y campos) se cambia en el código. En producción el constructor de tipos es de solo lectura, así
+ * que no se ofrece en el menú (ni el enlace al marketplace). Con `strapi develop` sí aparece, para poder diseñar.
+ */
+if (process.env.NODE_ENV === 'production') {
+  const estilo = document.createElement('style');
+  estilo.textContent = `nav a[href='/admin/plugins/content-type-builder'], nav a[href^='https://market.strapi.io'] { display: none !important; }`;
+  document.head.appendChild(estilo);
+}
+
 export default {
   config: {
     locales: ['es'],
