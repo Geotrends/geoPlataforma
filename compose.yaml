@@ -30,7 +30,8 @@ services:
       AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?copia .env.example a .env}
       S3_ENDPOINT: http://s3:8333
       S3_MEDIA_BUCKET: ${S3_MEDIA_BUCKET:-geotrends-media}
-      S3_PUBLIC_URL: ${S3_PUBLIC_URL:-http://localhost:${S3_PORT:-8333}/${S3_MEDIA_BUCKET:-geotrends-media}}
+      # s3.localhost lo resuelve el navegador (equipo local) y el servicio de respaldos (alias de la red de Docker); con el puerto 8333
+      S3_PUBLIC_URL: ${S3_PUBLIC_URL:-http://s3.localhost:${S3_PORT:-8333}/${S3_MEDIA_BUCKET:-geotrends-media}}
       STRAPI_PLUGIN_I18N_INIT_LOCALE_CODE: es
       APP_KEYS: ${CMS_APP_KEYS:?copia .env.example a .env}
       API_TOKEN_SALT: ${CMS_API_TOKEN_SALT:?copia .env.example a .env}
@@ -144,6 +145,9 @@ services:
       AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?copia .env.example a .env}
     ports:
       - "127.0.0.1:${S3_PORT:-8333}:8333"
+    networks:
+      default:
+        aliases: [s3.localhost]
     volumes:
       - s3-data:/data
     healthcheck:
