@@ -11,7 +11,7 @@ interface Resultado {
   mensaje: string;
 }
 interface Estado {
-  fase: 'libre' | 'respaldando' | 'desplegando' | 'sin-servicio';
+  fase: 'libre' | 'respaldando' | 'construyendo' | 'sin-servicio';
   pendiente?: boolean;
   ultimo: Resultado | null;
   avisos: { tipo: string; titulo: string; falta: string }[];
@@ -21,7 +21,7 @@ interface Estado {
 
 const FASES: Record<string, string> = {
   respaldando: 'Guardando una copia del contenido…',
-  desplegando: 'Construyendo el sitio nuevo…',
+  construyendo: 'Construyendo el sitio nuevo…',
 };
 const IDIOMA: Record<string, string> = { es: 'español', en: 'inglés' };
 const fecha = (iso: string) => new Date(iso).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' });
@@ -50,7 +50,7 @@ export const PaginaPublicar = () => {
     setEnviando(true);
     try {
       await post('/publicar', {});
-      toggleNotification({ type: 'success', message: 'Publicación iniciada. Tarda unos minutos.' });
+      toggleNotification({ type: 'success', message: 'Publicación iniciada. En unos segundos estará en línea.' });
       await cargar();
     } catch {
       toggleNotification({ type: 'danger', message: 'No se pudo iniciar la publicación' });
@@ -69,7 +69,7 @@ export const PaginaPublicar = () => {
     }
   };
 
-  const ocupado = estado?.fase === 'respaldando' || estado?.fase === 'desplegando';
+  const ocupado = estado?.fase === 'respaldando' || estado?.fase === 'construyendo';
 
   return (
     <Main>

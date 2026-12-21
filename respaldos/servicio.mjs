@@ -1,8 +1,9 @@
-// Respaldo de Postgres y orden de despliegue. Sin dependencias web: solo node:http.
-// Flujo: POST /publicar → pg_dump a S3 → (solo si salió bien) API de Dokploy → sitio nuevo.
+// Respaldo de Postgres y construcción del sitio. Sin dependencias web: solo node:http.
+// Flujo: POST /publicar → pg_dump a S3 → (solo si salió bien) contenido de Strapi → build del sitio en una carpeta nueva
+// → el enlace «actual» pasa a ella (el cambio es atómico). Nginx solo lee esa carpeta; Dokploy no interviene.
 import { spawn } from 'node:child_process';
-import { createReadStream } from 'node:fs';
-import { mkdtemp, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { createReadStream, readFileSync } from 'node:fs';
+import { mkdtemp, readdir, readFile, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
@@ -17,6 +18,15 @@ const env = (nombre, porDefecto) => {
     return v;
 };
 
+/** Huella del código con el que se hizo la imagen (la calcula el Dockerfile). Cambia cuando cambia el sitio o el build. */
+function huellaDelCodigo() {
+    try {
+        return readFileSync(process.env.CODIGO_ARCHIVO || '/app/codigo.txt', 'utf8').trim();
+    } catch {
+        return '';
+    }
+}
+
 export const configuracion = () => ({
     secreto: env('RESPALDOS_SECRETO'),
     puerto: Number(env('RESPALDOS_PUERTO', '8090')),
@@ -24,16 +34,16 @@ export const configuracion = () => ({
     clave: env('RESPALDOS_CLAVE', 'contenido/geotrends.dump'),
     region: env('AWS_REGION', 'us-east-1'),
     endpoint: process.env.S3_ENDPOINT || undefined,
-    dokployUrl: env('DOKPLOY_URL').replace(/\/$/, ''),
-    dokployToken: env('DOKPLOY_TOKEN'),
-    dokployApp: env('DOKPLOY_APPLICATION_ID'),
-    dokployRuta: process.env.DOKPLOY_RUTA || 'application.deploy',
     versionUrl: process.env.SITIO_VERSION_URL || '', // version.json del sitio en línea
     pgDump: process.env.PG_DUMP || 'pg_dump',
-    borradorDir: process.env.BORRADOR_DIR || '', // contenido con borradores, para la vista previa
-    cmsUrl: process.env.CMS_URL || '', // con CMS_TOKEN: deja el contenido en CONTENIDO_DIR para el build
+    cmsUrl: process.env.CMS_URL || '',
     cmsToken: process.env.CMS_TOKEN || '',
-    contenidoDir: process.env.CONTENIDO_DIR || '/contenido',
+    sitioDir: process.env.SITIO_DIR || '/sitio', // versiones del sitio público (la lee nginx)
+    previaDir: process.env.PREVIA_DIR || '', // versiones de la vista previa, con borradores; vacío = sin vista previa
+    codigoDir: process.env.CODIGO_DIR || '/app', // scripts/ y public/ con los que se construye
+    commit: process.env.SOURCE_COMMIT || 'desconocido',
+    codigo: huellaDelCodigo(),
+    guardadas: 3, // versiones que se conservan para volver atrás
 });
 
 const iguales = (a, b) => {
@@ -42,8 +52,47 @@ const iguales = (a, b) => {
     return x.length === y.length && timingSafeEqual(x, y);
 };
 
-/** Quien dispara el respaldo y el despliegue es solo Strapi, con el secreto compartido. */
-export const crearServicio = (cfg, { s3 = null, pedir = fetch } = {}) => {
+/**
+ * Construye el sitio con scripts/build.mjs en un proceso aparte. Solo recibe lo que necesita: ni las claves de Postgres
+ * ni las de AWS ni el token de Strapi llegan al build.
+ */
+export const construirConNode =
+    (cfg) =>
+    async ({ archivo, destino }) => {
+        const trabajo = await mkdtemp(join(tmpdir(), 'build-'));
+        try {
+            await new Promise((ok, mal) => {
+                let salida = '';
+                const build = spawn(process.execPath, [join(cfg.codigoDir, 'scripts/build.mjs')], {
+                    cwd: cfg.codigoDir,
+                    env: {
+                        PATH: process.env.PATH,
+                        HOME: tmpdir(),
+                        NODE_ENV: 'production',
+                        BUILD_SALIDA: destino,
+                        BUILD_TRABAJO: trabajo,
+                        SOURCE_COMMIT: cfg.commit,
+                        CODIGO: cfg.codigo,
+                        ...(archivo ? { CMS_ARCHIVO: archivo } : {}),
+                    },
+                    stdio: ['ignore', 'pipe', 'pipe'],
+                    timeout: 5 * 60 * 1000,
+                });
+                const guardar = (d) => (salida = (salida + d).slice(-2000));
+                build.stdout.on('data', guardar);
+                build.stderr.on('data', guardar);
+                build.on('error', mal);
+                build.on('close', (codigo) =>
+                    codigo === 0 ? ok() : mal(new Error(`el build terminó con código ${codigo}: ${salida.trim()}`))
+                );
+            });
+        } finally {
+            await rm(trabajo, { recursive: true, force: true });
+        }
+    };
+
+/** Quien dispara el respaldo y la construcción es solo Strapi, con el secreto compartido. */
+export const crearServicio = (cfg, { s3 = null, pedir = fetch, construir = construirConNode(cfg) } = {}) => {
     const cliente =
         s3 ??
         new S3Client({
@@ -59,6 +108,7 @@ export const crearServicio = (cfg, { s3 = null, pedir = fetch } = {}) => {
         });
 
     const estado = { fase: 'libre', pendiente: false, ultimo: null };
+    let ultimaVersion = 0;
     let corriendo = null;
 
     const versionEnLinea = async () => {
@@ -91,7 +141,7 @@ export const crearServicio = (cfg, { s3 = null, pedir = fetch } = {}) => {
                 );
             });
             const { size } = await stat(archivo);
-            if (size < 1024) throw new Error('El respaldo quedó vacío; no se despliega');
+            if (size < 1024) throw new Error('El respaldo quedó vacío; no se publica');
             await new Upload({
                 client: cliente,
                 params: {
@@ -114,10 +164,8 @@ export const crearServicio = (cfg, { s3 = null, pedir = fetch } = {}) => {
         }
     };
 
-    /** Copia lo publicado en Strapi a la carpeta que lee el build. Si está incompleto, no se despliega. */
+    /** Trae el contenido de Strapi a un archivo temporal. Si está incompleto, no se construye nada. */
     const exportarContenido = async (borrador = false) => {
-        const carpeta = borrador ? cfg.borradorDir : cfg.contenidoDir;
-        if (!carpeta) return null;
         const r = await pedir(`${cfg.cmsUrl.replace(/\/$/, '')}/api/sitio${borrador ? '?estado=borrador' : ''}`, {
             headers: { authorization: `Bearer ${cfg.cmsToken}` },
             signal: AbortSignal.timeout(60000),
@@ -127,22 +175,72 @@ export const crearServicio = (cfg, { s3 = null, pedir = fetch } = {}) => {
         const datos = JSON.parse(texto);
         if (!datos?.es?.paginas?.length || !datos?.en?.paginas?.length)
             throw new Error('El contenido de Strapi llegó incompleto');
-        const destino = join(carpeta, 'sitio.json');
-        await writeFile(`${destino}.nuevo`, texto);
-        await rename(`${destino}.nuevo`, destino);
-        return destino;
+        const carpeta = await mkdtemp(join(tmpdir(), 'contenido-'));
+        const archivo = join(carpeta, 'sitio.json');
+        await writeFile(archivo, texto);
+        return archivo;
     };
 
-    const desplegar = async () => {
-        const r = await pedir(`${cfg.dokployUrl}/api/${cfg.dokployRuta}`, {
-            method: 'POST',
-            headers: { 'content-type': 'application/json', 'x-api-key': cfg.dokployToken },
-            body: JSON.stringify({
-                [cfg.dokployRuta.startsWith('compose') ? 'composeId' : 'applicationId']: cfg.dokployApp,
-            }),
-            signal: AbortSignal.timeout(30000),
-        });
-        if (!r.ok) throw new Error(`Dokploy respondió ${r.status}`);
+    const versionDe = async (carpeta) => {
+        try {
+            return JSON.parse(await readFile(join(carpeta, 'actual', 'version.json'), 'utf8'));
+        } catch {
+            return null;
+        }
+    };
+
+    /**
+     * Construye el sitio en una carpeta nueva y solo entonces cambia el enlace «actual» (rename atómico): nginx nunca ve
+     * un sitio a medias. Si el build falla, la carpeta a medias se borra y el sitio actual sigue igual.
+     */
+    const construirYCambiar = async (carpeta, archivo) => {
+        ultimaVersion = Math.max(Date.now(), ultimaVersion + 1); // nunca se repite, ni con dos builds en el mismo milisegundo
+        const nombre = `v-${ultimaVersion}`;
+        const destino = join(carpeta, nombre);
+        try {
+            await construir({ archivo, destino });
+            await stat(join(destino, 'version.json'));
+            const enlace = join(carpeta, 'actual.nuevo');
+            await rm(enlace, { force: true });
+            await symlink(nombre, enlace);
+            await rename(enlace, join(carpeta, 'actual'));
+        } catch (e) {
+            await rm(destino, { recursive: true, force: true });
+            throw e;
+        } finally {
+            if (archivo) await rm(join(archivo, '..'), { recursive: true, force: true });
+        }
+        // Se conservan las últimas versiones para poder volver atrás a mano
+        const versiones = (await readdir(carpeta)).filter((n) => /^v-\d+$/.test(n)).sort();
+        for (const vieja of versiones.slice(0, -cfg.guardadas))
+            await rm(join(carpeta, vieja), { recursive: true, force: true });
+        return nombre;
+    };
+
+    /** Al arrancar, deja un sitio listo si falta o si es de un código distinto (despliegue nuevo). */
+    const alIniciar = async () => {
+        for (const [carpeta, borrador] of [
+            [cfg.sitioDir, false],
+            [cfg.previaDir, true],
+        ]) {
+            if (!carpeta) continue;
+            const actual = await versionDe(carpeta);
+            if (actual && cfg.codigo && actual.codigo === cfg.codigo) continue;
+            try {
+                let archivo = null;
+                try {
+                    archivo = await exportarContenido(borrador);
+                } catch (e) {
+                    // Sin contenido todavía (primera instalación): se publica la copia del repositorio, salvo que ya haya un sitio
+                    if (actual) throw e;
+                    console.error(`Sin contenido de Strapi (${e.message}); se usa el del repositorio`);
+                }
+                await construirYCambiar(carpeta, archivo);
+                console.log(`Sitio ${borrador ? 'de la vista previa ' : ''}construido al arrancar`);
+            } catch (e) {
+                console.error(`No se pudo construir el sitio al arrancar: ${e.message}`);
+            }
+        }
     };
 
     /** La vista previa no publica nada: sin respaldo, deja los borradores para el build de la vista previa. */
@@ -157,12 +255,13 @@ export const crearServicio = (cfg, { s3 = null, pedir = fetch } = {}) => {
         };
         estado.ultimo = ultimo;
         try {
-            estado.fase = 'desplegando';
-            await exportarContenido(true);
-            ultimo.paso = 'despliegue';
-            await desplegar();
+            estado.fase = 'construyendo';
+            if (!cfg.previaDir) throw new Error('La vista previa no está activada');
+            const archivo = await exportarContenido(true);
+            ultimo.paso = 'construcción';
+            await construirYCambiar(cfg.previaDir, archivo);
             ultimo.ok = true;
-            ultimo.mensaje = 'Vista previa en construcción; el sitio público no cambió';
+            ultimo.mensaje = 'Vista previa actualizada; el sitio público no cambió';
         } catch (e) {
             ultimo.mensaje = `No se pudo actualizar la vista previa: ${e.message}`;
             console.error(ultimo.mensaje);
@@ -180,12 +279,12 @@ export const crearServicio = (cfg, { s3 = null, pedir = fetch } = {}) => {
             estado.fase = 'respaldando';
             ultimo.respaldo = await respaldar(usuario);
             ultimo.paso = 'contenido';
-            await exportarContenido();
-            estado.fase = 'desplegando';
-            ultimo.paso = 'despliegue';
-            await desplegar();
+            const archivo = await exportarContenido();
+            estado.fase = 'construyendo';
+            ultimo.paso = 'construcción';
+            await construirYCambiar(cfg.sitioDir, archivo);
             ultimo.ok = true;
-            ultimo.mensaje = 'Respaldo guardado y construcción del sitio iniciada';
+            ultimo.mensaje = 'Respaldo guardado y sitio publicado';
         } catch (e) {
             const quedo = 'La versión anterior del sitio sigue en línea.';
             ultimo.mensaje =
@@ -193,7 +292,7 @@ export const crearServicio = (cfg, { s3 = null, pedir = fetch } = {}) => {
                     ? `El respaldo falló, el sitio no se publicó: ${e.message}`
                     : ultimo.paso === 'contenido'
                       ? `El respaldo está guardado, pero no se pudo leer el contenido de Strapi: ${e.message}. ${quedo}`
-                      : `El respaldo está guardado, pero no se pudo iniciar el despliegue: ${e.message}`;
+                      : `El respaldo está guardado, pero no se pudo construir el sitio: ${e.message}. ${quedo}`;
             console.error(ultimo.mensaje);
         } finally {
             ultimo.fin = new Date().toISOString();
@@ -254,11 +353,27 @@ export const crearServicio = (cfg, { s3 = null, pedir = fetch } = {}) => {
     });
 
     servidor.on('close', () => cliente.destroy());
-    return { servidor, publicar, estado, esperar: () => corriendo };
+    /** Reconstruye al arrancar lo que falte; las publicaciones que lleguen mientras tanto esperan su turno. */
+    const iniciar = () => {
+        estado.fase = 'construyendo';
+        corriendo = alIniciar().finally(() => {
+            corriendo = null;
+            estado.fase = 'libre';
+            // Lo que se pidió mientras se construía al arrancar corre ahora
+            const pendiente = estado.pendiente;
+            estado.pendiente = false;
+            if (pendiente) publicar('cola', pendiente === 'previa');
+        });
+        return corriendo;
+    };
+    return { servidor, publicar, estado, iniciar, esperar: () => corriendo };
 };
 
 if (import.meta.url === `file://${process.argv[1]}`) {
     const cfg = configuracion();
-    const { servidor } = crearServicio(cfg);
-    servidor.listen(cfg.puerto, '0.0.0.0', () => console.log(`Respaldos escuchando en :${cfg.puerto}`));
+    const { servidor, iniciar } = crearServicio(cfg);
+    servidor.listen(cfg.puerto, '0.0.0.0', () => {
+        console.log(`Respaldos escuchando en :${cfg.puerto}`);
+        iniciar();
+    });
 }

@@ -30,7 +30,7 @@ services:
       AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?copia .env.example a .env}
       S3_ENDPOINT: http://s3:8333
       S3_MEDIA_BUCKET: ${S3_MEDIA_BUCKET:-geotrends-media}
-      S3_PUBLIC_URL: http://localhost:${S3_PORT:-8333}/${S3_MEDIA_BUCKET:-geotrends-media}
+      S3_PUBLIC_URL: ${S3_PUBLIC_URL:-http://localhost:${S3_PORT:-8333}/${S3_MEDIA_BUCKET:-geotrends-media}}
       STRAPI_PLUGIN_I18N_INIT_LOCALE_CODE: es
       APP_KEYS: ${CMS_APP_KEYS:?copia .env.example a .env}
       API_TOKEN_SALT: ${CMS_API_TOKEN_SALT:?copia .env.example a .env}
@@ -59,10 +59,12 @@ services:
     security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
 
-  # Respalda Postgres en S3 y pide a Dokploy construir el sitio (botón «Publicar sitio» de Strapi).
-  # En local no hay Dokploy: DOKPLOY_URL apunta a un servidor de prueba. Perfil: docker compose --profile publicar up -d
+  # Respalda Postgres en S3 y construye el sitio (botón «Publicar sitio» de Strapi). Perfil: docker compose --profile publicar up -d
+  # El sitio publicado queda en el volumen «sitio» y se ve en http://localhost:8082 (nginx de solo lectura).
   respaldos:
-    build: ./respaldos
+    build:
+      context: .
+      dockerfile: respaldos/Dockerfile
     image: geotrends-respaldos:dev
     profiles: [publicar]
     environment:
@@ -75,16 +77,18 @@ services:
       S3_BACKUPS_BUCKET: ${S3_BACKUPS_BUCKET:-geotrends-backups}
       AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?copia .env.example a .env}
       AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?copia .env.example a .env}
-      DOKPLOY_URL: ${DOKPLOY_URL:-http://host.docker.internal:3999}
-      DOKPLOY_TOKEN: ${DOKPLOY_TOKEN:-desarrollo}
-      DOKPLOY_APPLICATION_ID: ${DOKPLOY_APPLICATION_ID:-desarrollo}
-      SITIO_VERSION_URL: http://web:8080/version.json
+      SITIO_VERSION_URL: http://sitio:8080/version.json
       # Token «Personalizado» con el único permiso sitio → find (se crea en el panel de Strapi y se pone en .env)
       CMS_URL: http://cms:1337
       CMS_TOKEN: ${CMS_TOKEN_BUILD:-}
-      BORRADOR_DIR: /contenido-borrador
+      SITIO_DIR: /sitio
+      PREVIA_DIR: /sitio-previa
+      SOURCE_COMMIT: ${SOURCE_COMMIT:-desarrollo}
+    volumes:
+      - sitio:/sitio
+      - sitio-previa:/sitio-previa
     read_only: true
-    tmpfs: [/tmp, '/contenido:uid=1000,gid=1000', '/contenido-borrador:uid=1000,gid=1000']
+    tmpfs: ['/tmp:uid=1000,gid=1000,mode=0700,size=512m']
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     depends_on:
@@ -92,6 +96,23 @@ services:
         condition: service_healthy
       s3-init:
         condition: service_completed_successfully
+    restart: unless-stopped
+
+  # El sitio que arma «respaldos»: nginx de solo lectura sobre el volumen (igual que en producción)
+  sitio:
+    build:
+      context: .
+      target: servidor
+    image: geotrends-web:servidor
+    profiles: [publicar]
+    ports:
+      - "127.0.0.1:${SITIO_PORT:-8082}:8080"
+    volumes:
+      - sitio:/srv/volumen:ro
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
 
   postgres:
@@ -200,5 +221,7 @@ services:
 
 volumes:
   authelia-data:
+  sitio:
+  sitio-previa:
   postgres-data:
   s3-data:

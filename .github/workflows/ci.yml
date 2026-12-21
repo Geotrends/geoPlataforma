@@ -62,6 +62,11 @@ jobs:
       - name: Validar el compose
         run: docker compose --env-file .env.example config --quiet
 
+      - name: Construir la imagen del servicio de publicación y la de solo nginx
+        run: |
+          docker build -f respaldos/Dockerfile -t respaldos-prueba .
+          docker build --target servidor -t servidor-prueba .
+
       - name: Construir y levantar el sitio
         run: docker compose --env-file .env.example up -d --build --wait web
         env:
