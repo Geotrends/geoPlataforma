@@ -50,10 +50,15 @@ services:
     labels:
       traefik.enable: "true"
       traefik.docker.network: dokploy-network
-      traefik.http.routers.previa.rule: Host(`${PREVIEW_HOST:?}`)
+      # La vista previa cuelga del dominio del CMS (https://<CMS_HOST>/preview). Las carpetas de recursos del sitio
+      # (css, js, img_video, cookies) van aquí también porque las páginas las piden desde la raíz; ninguna choca con Strapi.
+      traefik.http.routers.previa.rule: Host(`${CMS_HOST:?}`) && (Path(`/preview`) || PathPrefix(`/preview/`) || PathPrefix(`/css/`) || PathPrefix(`/js/`) || PathPrefix(`/img_video/`) || PathPrefix(`/cookies/`) || Path(`/favicon.ico`))
+      # Gana al router del CMS, que atiende el resto del dominio
+      traefik.http.routers.previa.priority: "200"
       traefik.http.routers.previa.entrypoints: websecure
       traefik.http.routers.previa.tls.certresolver: letsencrypt
-      traefik.http.routers.previa.middlewares: authelia@docker
+      traefik.http.routers.previa.middlewares: authelia@docker,previa-prefijo
+      traefik.http.middlewares.previa-prefijo.stripprefix.prefixes: /preview
       traefik.http.services.previa.loadbalancer.server.port: "8080"
 
   # ---- CMS: Strapi, detrás de Authelia ----
@@ -79,7 +84,7 @@ services:
       ENCRYPTION_KEY: ${CMS_ENCRYPTION_KEY:?}
       RESPALDOS_URL: http://respaldos:8090
       RESPALDOS_SECRETO: ${RESPALDOS_SECRETO:?}
-      PREVIEW_URL: https://${PREVIEW_HOST:?}
+      PREVIEW_URL: https://${CMS_HOST:?}/preview/
       # Un solo inicio de sesión: Strapi confía en Authelia si la petición trae este secreto, que solo pone Traefik
       ACCESO_CMS_SECRETO: ${ACCESO_CMS_SECRETO:?}
       ACCESO_URL: https://${ACCESO_HOST:?}
@@ -175,7 +180,7 @@ services:
       ACCESO_DOMINIO: ${ACCESO_DOMINIO:?}
       ACCESO_HOST: ${ACCESO_HOST:?}
       ACCESO_CMS_HOST: ${CMS_HOST:?}
-      ACCESO_PREVIEW_HOST: ${PREVIEW_HOST:?}
+      ACCESO_PREVIEW_HOST: ${CMS_HOST:?}
       ACCESO_PUERTO: ""
       AUTHELIA_SESSION_SECRET: ${ACCESO_SESSION_SECRET:?}
       AUTHELIA_STORAGE_ENCRYPTION_KEY: ${ACCESO_STORAGE_KEY:?}

@@ -328,7 +328,7 @@ Tabla: Parámetros de configuración del sistema.
 | Variable | Servicio | Descripción |
 |---|---|---|
 | `DATOS_DIR` | Todos | Carpeta del servidor con los datos persistentes |
-| `SITIO_HOST`, `CMS_HOST`, `PREVIEW_HOST`, `ACCESO_HOST`, `ACCESO_DOMINIO` | Traefik | Dominios del sitio, el CMS, la vista previa y el acceso |
+| `SITIO_HOST`, `CMS_HOST`, `ACCESO_HOST`, `ACCESO_DOMINIO` | Traefik | Dominios del sitio, el CMS y el acceso; la vista previa cuelga de `https://<CMS_HOST>/preview/` (Traefik la enruta por prefijo, con mayor prioridad que el CMS, y le quita `/preview`) |
 | `ACCESO_SMTP_SERVIDOR`, `ACCESO_SMTP_USUARIO`, `ACCESO_SMTP_CLAVE`, `ACCESO_SMTP_REMITENTE` | authelia | Correo por Amazon SES |
 | `AWS_REGION`, `S3_MEDIA_BUCKET`, `S3_PUBLIC_URL`, `S3_BACKUPS_BUCKET` | cms, respaldos | Región, buckets y dirección pública de los medios |
 | `POSTGRES_PASSWORD`, `RESPALDOS_CLAVE_BD` | postgres, cms, respaldos | Clave de la base y del usuario de solo lectura |
