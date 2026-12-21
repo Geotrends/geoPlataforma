@@ -31,6 +31,12 @@ services:
       traefik.http.routers.sitio.entrypoints: websecure
       traefik.http.routers.sitio.tls.certresolver: letsencrypt
       traefik.http.services.sitio.loadbalancer.server.port: "8080"
+      # http:// → https:// (el dominio raíz se reenvía a http://www…, y sin esto da 404)
+      traefik.http.routers.sitio-http.rule: Host(`${SITIO_HOST:?}`)
+      traefik.http.routers.sitio-http.entrypoints: web
+      traefik.http.routers.sitio-http.middlewares: a-https
+      traefik.http.middlewares.a-https.redirectscheme.scheme: https
+      traefik.http.middlewares.a-https.redirectscheme.permanent: "true"
 
   # ---- Vista previa: el mismo sitio, pero construido con los borradores; detrás de Authelia ----
   # Se activa con el perfil «vista-previa» (ver Manual de instalación). La actualiza el botón «Vista previa» del CMS.
@@ -108,6 +114,9 @@ services:
       traefik.http.routers.cms.middlewares: authelia@docker,secreto-cms@docker
       traefik.http.middlewares.secreto-cms.headers.customrequestheaders.X-Acceso-Secreto: ${ACCESO_CMS_SECRETO:?}
       traefik.http.services.cms.loadbalancer.server.port: "1337"
+      traefik.http.routers.cms-http.rule: Host(`${CMS_HOST:?}`)
+      traefik.http.routers.cms-http.entrypoints: web
+      traefik.http.routers.cms-http.middlewares: a-https
 
   postgres:
     <<: *seguridad
@@ -205,6 +214,9 @@ services:
       traefik.http.routers.acceso.entrypoints: websecure
       traefik.http.routers.acceso.tls.certresolver: letsencrypt
       traefik.http.services.acceso.loadbalancer.server.port: "9091"
+      traefik.http.routers.acceso-http.rule: Host(`${ACCESO_HOST:?}`)
+      traefik.http.routers.acceso-http.entrypoints: web
+      traefik.http.routers.acceso-http.middlewares: a-https
       traefik.http.middlewares.authelia.forwardauth.address: http://authelia:9091/api/authz/forward-auth
       traefik.http.middlewares.authelia.forwardauth.trustForwardHeader: "false"
       traefik.http.middlewares.authelia.forwardauth.authResponseHeaders: Remote-User,Remote-Groups,Remote-Email,Remote-Name
