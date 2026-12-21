@@ -314,7 +314,7 @@ Para retirarlo de la web, se pulsa **Despublicar**. Los cambios aún no se ven e
 ![Pantalla Publicar sitio.](../img/08-publicar-sitio.png){5.6}
 
 3. Leer los avisos. Si hay contenido publicado en un solo idioma, aparece una advertencia amarilla con su nombre y el idioma que falta.
-4. Pulsar el botón **Publicar sitio** (1). El botón muestra el avance: «Guardando una copia del contenido…» y luego «Construyendo el sitio nuevo…». Tarda unos minutos.
+4. Pulsar el botón **Publicar sitio** (1). El botón muestra el avance: «Guardando una copia del contenido…» y luego «Construyendo el sitio nuevo…». Tarda unos segundos.
 5. Al terminar, el recuadro de resultado indica quién publicó, cuándo y cómo salió. Si falla, explica el motivo y **el sitio anterior sigue en línea**.
 
 Si dos personas pulsan el botón a la vez, la segunda publicación espera a la primera y se hace una sola vez después.
@@ -323,7 +323,7 @@ Si dos personas pulsan el botón a la vez, la segunda publicación espera a la p
 
 La vista previa muestra el sitio con los borradores, sin cambiar la web pública.
 
-1. En **Publicar sitio**, pulsar **Actualizar vista previa** y esperar unos minutos.
+1. En **Publicar sitio**, pulsar **Actualizar vista previa** y esperar unos segundos.
 2. Pulsar **Abrir la vista previa**. Se pide el mismo acceso con doble factor.
 3. Revisar las páginas en español e inglés y, si todo está bien, publicar los contenidos y después el sitio.
 
@@ -407,7 +407,7 @@ Tabla: Mensajes del sistema y acciones recomendadas.
 | «La publicación del sitio no está configurada» | El panel no encuentra el servicio de respaldos | Avisar al Administrador técnico |
 | «El respaldo falló, el sitio no se publicó» | No se pudo copiar la base de datos | Avisar al Administrador técnico; el sitio sigue en línea |
 | «No se pudo leer el contenido de Strapi» o «llegó incompleto» | El contenido publicado está vacío o no responde | Revisar que haya contenido publicado en ambos idiomas y reintentar |
-| «El respaldo está guardado, pero no se pudo iniciar el despliegue» | El servidor no recibió la orden de construir | Avisar al Administrador técnico |
+| «El respaldo está guardado, pero no se pudo construir el sitio» | El sitio no se pudo construir con el contenido actual | Avisar al Administrador técnico |
 | «Enlace no permitido» en el build | Un enlace del contenido usa un formato inseguro | Usar direcciones `https://`, `mailto:`, `tel:` o rutas del sitio |
 
 # Preguntas frecuentes
@@ -417,7 +417,7 @@ Tabla: Preguntas frecuentes.
 | Pregunta | Respuesta |
 |---|---|
 | Guardé y no veo el cambio en la web | Guardar crea un borrador. Hay que **Publicar** el contenido y después **Publicar sitio**. |
-| ¿Cuánto tarda un cambio en verse? | Unos minutos después de pulsar **Publicar sitio**. |
+| ¿Cuánto tarda un cambio en verse? | Unos segundos después de pulsar **Publicar sitio**. Si no lo ves, recarga la página sin caché (Ctrl+Shift+R). |
 | ¿Puedo deshacer un cambio? | Sí: en **Historial** se elige la versión y se pulsa **Restaurar**; después se publica. |
 | ¿Qué pasa si publico algo mal? | Se restaura la versión anterior desde el historial y se vuelve a publicar el sitio. |
 | ¿Dónde se cambia el teléfono o el correo del pie de página? | En la página `global`, sección `global-pie`. |

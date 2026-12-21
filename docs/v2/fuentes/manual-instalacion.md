@@ -121,7 +121,7 @@ Resultado esperado: la línea `Swap:` de `free -h` muestra 2,0 GiB.
 
 ## Directorios y variables de entorno
 
-En producción se crean las carpetas que el compose monta desde el servidor. Van dentro de `/etc/dokploy` porque Dokploy construye las imágenes desde su propio contenedor, que solo ve esa carpeta; en otra ruta el despliegue falla con `failed to get build context contenido`.
+En producción se crean las carpetas que el compose monta desde el servidor. Van dentro de `/etc/dokploy` porque Dokploy ejecuta el compose desde su propio contenedor, que solo ve esa carpeta. `contenido` y `contenido-borrador` guardan las versiones construidas del sitio público y de la vista previa; las escribe el servicio de respaldos (usuario `1000`) y nginx solo las lee.
 
 ```
 sudo mkdir -p /etc/dokploy/geotrends/contenido /etc/dokploy/geotrends/contenido-borrador /etc/dokploy/geotrends/usuarios
@@ -211,7 +211,6 @@ Tabla: Parámetros de configuración del sistema.
 | `ACCESO_SMTP_SERVIDOR`, `ACCESO_SMTP_USUARIO`, `ACCESO_SMTP_CLAVE`, `ACCESO_SMTP_REMITENTE` | Correo de Authelia por Amazon SES | Credenciales SMTP creadas en la consola de SES (paso 4 de 6.8) |
 | `CMS_TOKEN_BUILD` | Token Personalizado `Sitio › find` | Se crea en Strapi |
 | `RESPALDOS_SECRETO` | Secreto compartido entre Strapi y respaldos | `openssl rand -base64 32` |
-| `DOKPLOY_URL`, `DOKPLOY_TOKEN`, `DOKPLOY_COMPOSE_ID` | Dirección, token de API e identificador del compose en Dokploy | Se obtienen en Dokploy |
 | `DATOS_DIR` | Carpeta del servidor con `contenido`, `contenido-borrador` y `usuarios` | `/etc/dokploy/geotrends` |
 | `SITIO_HOST`, `CMS_HOST`, `PREVIEW_HOST`, `ACCESO_HOST`, `ACCESO_DOMINIO` | Dominios del sitio, CMS, vista previa y acceso | `prueba.geoplataforma.dash.geotrends.co`, `cms.geoplataforma.dash.geotrends.co`, `preview.geoplataforma.dash.geotrends.co`, `acceso.geoplataforma.dash.geotrends.co` y `geoplataforma.dash.geotrends.co` |
 | `ACCESO_SESSION_SECRET`, `ACCESO_STORAGE_KEY`, `ACCESO_JWT_SECRET` | Secretos de Authelia | `openssl rand -base64 32` |
@@ -290,7 +289,7 @@ docker run --rm --network <red-interna> -v "$PWD":/app -w /app -e CMS_URL=http:/
 
 Esta carga completa **sobrescribe** el contenido del CMS con el del HTML: solo se usa una vez, con el CMS vacío. Cuando el sitio gane campos nuevos y el CMS ya tenga cambios, se usa `node scripts/cms/migrar.mjs --solo-nuevo` (sección 8.3).
 
-10. **Publicación.** En Dokploy, crear el token de API (**Settings › Profile › API**) para `DOKPLOY_TOKEN`, copiar el identificador del compose (aparece en su URL) en `DOKPLOY_COMPOSE_ID` y volver a desplegar. Entrar a Strapi y pulsar **Publicar sitio**.
+10. **Publicación.** Entrar a Strapi y pulsar **Publicar sitio**. No hace falta ningún token de Dokploy: el servicio de respaldos construye el sitio por su cuenta y tarda segundos. Al desplegar por primera vez, ese servicio construye solo el sitio inicial (con el contenido de Strapi si ya hay, o con la copia del repositorio si no).
 11. **Vista previa.** Para encenderla, agregar en Environment `COMPOSE_PROFILES=vista-previa` y volver a desplegar. Comprobar con `docker ps --format '{{.Names}}' | grep vista-previa` y abrir `https://<PREVIEW_HOST>`, que pide el doble factor. Sin esa variable el servicio no existe y el dominio de la vista previa no responde. Si el botón **Actualizar vista previa** falla con «Strapi respondió 401», el token `CMS_TOKEN_BUILD` sigue en `pendiente` o no se desplegó después de cambiarlo.
 12. **CloudFront del sitio** (cuando se decida el cambio): cambiar el origen de la distribución actual al dominio de la EC2. Revertir es volver a poner el bucket S3 anterior como origen.
 
@@ -343,7 +342,8 @@ Resultado esperado: una línea `agregado: 0 documentos nuevos y N textos o imág
 
 ## Reversión a la versión anterior
 
-- **Sitio o Strapi:** en Dokploy, usar el despliegue anterior del compose (pestaña Deployments) o desplegar el commit anterior del repositorio.
+- **Sitio publicado:** las tres últimas versiones quedan en `/etc/dokploy/geotrends/contenido` (carpetas `v-…`). Para volver a una, apuntar el enlace `actual` a ella, por ejemplo `cd /etc/dokploy/geotrends/contenido && sudo ln -sfn v-<número> actual`.
+- **Código o Strapi:** en Dokploy, usar el despliegue anterior del compose (pestaña Deployments) o desplegar el commit anterior del repositorio.
 - **Datos:** restaurar el respaldo anterior (sección 9.3).
 - **Producción completa:** devolver el origen de CloudFront al bucket S3 anterior.
 
@@ -421,7 +421,7 @@ Tabla: Problemas frecuentes durante la instalación y su solución.
 | El build falla con «No se pudo leer … /api/sitio» | Token inválido o Strapi detenido | Revisar `CMS_TOKEN` y que el token sea Personalizado con `Sitio › find` |
 | El build falla con «El contenido del CMS está incompleto» | No hay contenido publicado en ambos idiomas | Publicar el contenido y reintentar; el sitio anterior sigue en línea |
 | El respaldo falla con «password authentication failed» | Usuario `respaldos` sin crear o con otra clave | Ejecutar `docker/postgres/lector.sh` (sección 6.3) con `RESPALDOS_CLAVE_BD` |
-| Dokploy responde 401 o 404 al desplegar | Token o identificador incorrectos | Revisar `DOKPLOY_TOKEN` y `DOKPLOY_COMPOSE_ID` |
+| El sitio da 404 y no se ha publicado nada | El servicio de respaldos no pudo construir al arrancar | Revisar `docker logs` del servicio `respaldos`; que `CMS_TOKEN_BUILD` sea válido y que las carpetas de `/etc/dokploy/geotrends` sean de `1000:1000` |
 | El sitio muestra contenido viejo | Se reutilizó la caché de Docker | Verificar que `/etc/dokploy/geotrends/contenido/sitio.json` cambió; el compose lo toma como contexto de build |
 | No llega el correo de invitación o de contraseña | SES sigue en modo de pruebas o las credenciales SMTP son incorrectas | Revisar `docker compose logs authelia` y los pasos de SES; después, **Enviar enlace** en **Personas** |
 | «Al CMS se entra por la dirección pública, con doble factor» | Se abrió Strapi sin pasar por Traefik, o `ACCESO_CMS_SECRETO` difiere entre servicios | Entrar por `https://<CMS_HOST>/admin`; volver a desplegar el compose completo |

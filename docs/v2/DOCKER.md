@@ -24,7 +24,7 @@ Perfiles opcionales:
 | Perfil | Comando | Qué agrega |
 |---|---|---|
 | `acceso` | `docker compose --profile acceso up -d` | Traefik y Authelia: doble factor delante del CMS en `https://cms.geotrends.localhost:8443` (con `ACCESO_CMS_SECRETO` en `.env`, un solo inicio de sesión; las personas se gestionan en «Personas», dentro de Strapi) |
-| `publicar` | `docker compose --profile publicar up -d --build` | El contenedor de respaldos y el botón «Publicar sitio» de Strapi. Dokploy no existe en local: `DOKPLOY_URL` apunta a un servidor de prueba |
+| `publicar` | `docker compose --profile publicar up -d --build` | El contenedor de respaldos, que construye el sitio, y el botón «Publicar sitio» de Strapi. El sitio publicado se ve en `http://localhost:8082` (nginx de solo lectura sobre el volumen). Con `S3_PUBLIC_URL=http://s3:8333/geotrends-media` en `.env`, las imágenes se descargan desde dentro de Docker |
 
 Los puertos solo escuchan en tu equipo. Si alguno está ocupado, se cambia en `.env`.
 

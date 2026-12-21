@@ -109,8 +109,8 @@ Tabla: Registro de decisiones de arquitectura.
 | AD-03 | Historial de cambios propio | Strapi Community no incluye historial por contenido con restauración | Versiones de pago |
 | AD-04 | Doble factor con Authelia y Traefik | Código TOTP (Google Authenticator) sin costo, delante de todo el CMS | MFA de pago del CMS |
 | AD-05 | Postgres y S3 para datos y archivos | Datos relacionales en la base; imágenes y videos fuera del disco de la instancia | Archivos en disco |
-| AD-06 | Servicio de respaldos que dispara el despliegue | Garantiza el orden: respaldo, exportación y despliegue | Despliegue directo desde el CMS |
-| AD-07 | Contenido exportado como contexto de Docker adicional | El caché de Docker se invalida solo cuando el contenido cambia | Argumento de construcción con la fecha |
+| AD-06 | Servicio de respaldos que respalda y construye el sitio | Garantiza el orden (respaldo, contenido, build) y publica en segundos, sin reconstruir contenedores | Despliegue de todo el compose en Dokploy en cada cambio (3 a 5 minutos) |
+| AD-07 | Sitio publicado en versiones dentro de una carpeta, con un enlace «actual» | El cambio de versión es atómico, quedan las tres últimas para volver atrás y nginx solo lee | Imagen de nginx reconstruida en cada publicación |
 | AD-08 | Plantilla de CloudFormation | La infraestructura se crea y se revisa como código | Consola de AWS |
 
 ## Componentes y módulos
@@ -127,7 +127,7 @@ Tabla: Componentes del sistema y sus responsabilidades.
 | Publicación | `cms/src/publicar/`, `cms/src/admin/publicar.tsx` | Página Publicar sitio; avisa al servicio de respaldos |
 | Roles | `cms/src/roles.ts` | Crea Redactor y Publicador al iniciar |
 | Pantallas del editor | `cms/src/pantallas.ts` | Oculta las claves técnicas y muestra la etiqueta descriptiva de cada texto, imagen y sección |
-| Servicio de respaldos | `respaldos/servicio.mjs` | Copia de Postgres a S3, exportación del contenido y orden de despliegue |
+| Servicio de respaldos | `respaldos/servicio.mjs` | Copia de Postgres a S3, exportación del contenido y construcción del sitio en una carpeta que lee nginx |
 | Doble factor | `docker/authelia/`, Traefik | Contraseña y TOTP antes de llegar al CMS y a la vista previa |
 | Infraestructura | `infra/geotrends.yaml` | Buckets, CloudFront de medios, ECR del sitio, roles y snapshots |
 
@@ -237,11 +237,13 @@ El proceso completo se muestra en la Figura 5.
 1. La persona con rol Publicador pulsa Publicar sitio. El CMS valida su permiso y llama al servicio de respaldos con el secreto compartido.
 2. El servicio ejecuta `pg_dump` con el usuario de solo lectura a un archivo temporal y comprueba su tamaño.
 3. Sube el volcado a S3 (`contenido/geotrends.dump`) con metadatos (versión, usuario y fecha) y verifica el tamaño del objeto subido.
-4. Exporta el contenido publicado desde `/api/sitio` a `sitio.json` mediante un archivo temporal y un cambio de nombre atómico.
-5. Llama a la API de Dokploy (`compose.deploy`). Dokploy construye de nuevo la imagen del sitio con el contenido nuevo y la reemplaza.
-6. Si algún paso falla, el sitio anterior sigue en línea y el estado queda en `GET /publicar/estado`.
+4. Descarga el contenido publicado desde `/api/sitio` a un archivo temporal y comprueba que esté completo.
+5. Construye el sitio con `scripts/build.mjs` en un proceso aparte, dentro de una carpeta nueva (`v-<fecha>`), y cambia el enlace `actual` a ella con un cambio de nombre atómico. Nginx lee ese enlace: no hay que reconstruir ni reiniciar ningún contenedor. Se conservan las tres últimas versiones.
+6. Si algún paso falla, la carpeta a medias se borra, el sitio anterior sigue en línea y el estado queda en `GET /publicar/estado`.
 
-Solo se ejecuta una publicación a la vez; si llega otra petición durante la ejecución queda en cola, y si se junta una vista previa con una publicación, la publicación tiene prioridad. La vista previa omite el respaldo, exporta los borradores a otra carpeta y despliega el servicio `vista-previa`.
+Solo se ejecuta una publicación a la vez; si llega otra petición durante la ejecución queda en cola, y si se junta una vista previa con una publicación, la publicación tiene prioridad. La vista previa omite el respaldo, descarga los borradores y construye en su propia carpeta, que lee el servicio `vista-previa`. Al arrancar, el servicio construye el sitio si falta o si el código cambió (despliegue nuevo), de modo que un despliegue de código también deja el sitio al día.
+
+El build corre sin ninguna clave: no recibe las de Postgres, AWS ni el token de Strapi ni el secreto del servicio, y trabaja en una carpeta temporal en memoria. Solo el servicio de respaldos puede escribir el sitio; `web` y `vista-previa` lo montan de solo lectura.
 
 ## Historial de cambios
 
@@ -278,7 +280,7 @@ Tabla: Integraciones externas.
 
 | Sistema | Uso | Mecanismo |
 |---|---|---|
-| Dokploy | Reconstruir y desplegar el compose | HTTP POST a `${DOKPLOY_URL}/api/compose.deploy` con la cabecera `x-api-key` |
+| Dokploy | Desplegar el código (no interviene al publicar contenido) | Despliegue por Git desde el panel |
 | S3 de AWS | Archivos del CMS y respaldos | AWS SDK; en producción con el rol de la instancia |
 | CloudFront | Entrega de las imágenes del CMS | Origen S3 con control de acceso de origen (OAC) |
 | ECR | Imágenes anteriores del sitio, para volver atrás | Rol de la instancia |
@@ -315,7 +317,7 @@ El contenido viaja en JSON. La respuesta de `/api/sitio` tiene la forma descrita
 
 ## Gestión de secretos y accesos
 
-Los secretos (contraseñas, claves de Strapi, token de Dokploy, secreto de respaldos) se cargan como variables en Dokploy y en el archivo `.env` local, que no se versiona. Este documento no contiene valores. La instancia accede a AWS con un rol, no con llaves. GitHub Actions solo ejecuta las pruebas y no tiene acceso a AWS.
+Los secretos (contraseñas, claves de Strapi, secreto de respaldos) se cargan como variables en Dokploy y en el archivo `.env` local, que no se versiona. Este documento no contiene valores. La instancia accede a AWS con un rol, no con llaves. GitHub Actions solo ejecuta las pruebas y no tiene acceso a AWS.
 
 Resultado de la simulación de ataques: se probaron acceso sin autenticar, escalada de privilegios entre roles, tokens con alcance excesivo, carga de archivos peligrosos, inyección de código (XSS) en el contenido, suplantación de cabeceras y rutas alternativas para saltar el doble factor, enumeración de usuarios y fuerza bruta. Los hallazgos críticos, altos y medios se corrigieron y quedaron como pruebas automáticas.
 
@@ -333,7 +335,6 @@ Tabla: Parámetros de configuración del sistema.
 | `CMS_APP_KEYS`, `CMS_API_TOKEN_SALT`, `CMS_ADMIN_JWT_SECRET`, `CMS_TRANSFER_TOKEN_SALT`, `CMS_ENCRYPTION_KEY` | cms | Secretos de Strapi |
 | `CMS_TOKEN_BUILD` | respaldos | Token de API que lee `/api/sitio` |
 | `RESPALDOS_SECRETO` | cms, respaldos | Secreto compartido entre el CMS y el servicio de respaldos |
-| `DOKPLOY_URL`, `DOKPLOY_TOKEN`, `DOKPLOY_COMPOSE_ID` | respaldos | Acceso a la API de Dokploy |
 | `ACCESO_SESSION_SECRET`, `ACCESO_STORAGE_KEY`, `ACCESO_JWT_SECRET` | authelia | Secretos de sesión, de cifrado y de los enlaces de contraseña |
 | `ACCESO_CMS_SECRETO` | cms, Traefik | Prueba de que la petición pasó por Authelia |
 | `ACCESO_PRIMER_CORREO`, `ACCESO_PRIMER_NOMBRE` | cms | Primera persona Administradora |
@@ -405,7 +406,7 @@ Tabla: Limitaciones conocidas y acciones propuestas.
 | Limitación | Impacto | Acción propuesta |
 |---|---|---|
 | Seis avisos de severidad alta en `npm audit` en dependencias internas de Strapi (zod, koa-body, koa-session, react-router) sin corrección publicada | Riesgo aceptado: el CMS queda detrás del doble factor | Actualizar Strapi cuando haya corrección |
-| La llamada a `compose.deploy` de Dokploy se probó contra un servidor simulado, no contra Dokploy 0.25.6 | Puede requerir ajustar la ruta o el identificador | Probar en la instancia real y, si hace falta, cambiar `DOKPLOY_RUTA` |
+| El build del sitio dentro del servicio de respaldos se probó en local con Docker y con pruebas automáticas; en la instancia real conviene medir el tiempo | Puede variar con el contenido | Medir tras el primer despliegue; la memoria del build es de 512 MB como máximo |
 | La construcción del sitio en una instancia de 4 GB no se midió | Posible falta de memoria | Medir en la instancia; aumentar la memoria si es necesario |
 | El límite de intentos de inicio de sesión está en la memoria del proceso | Se reinicia con el contenedor | Aceptado; el doble factor limita el riesgo |
 | Las credenciales SMTP de SES son un usuario de IAM con claves, a diferencia del resto de AWS | Una llave que custodiar | Guardarla solo en Dokploy y rotarla periódicamente |
