@@ -17,7 +17,7 @@
     var lang = (document.documentElement.lang || '').toLowerCase();
     if (lang.indexOf('en') === 0) return true;
     var path = window.location.pathname || '';
-    if (path === '/en' || path.indexOf('/en/') === 0) return true;
+    if (path === '/en' || path.indexOf('/en/') === 0 || path.indexOf('/preview/en/') === 0) return true;
     if (path.indexOf('/html/en/') !== -1) return true;
     return false;
   }
@@ -30,7 +30,9 @@
 
   function getBannerMarkup() {
     var en = isEnglishPage();
-    var policyHref = en ? '/en/politicas-privacidad' : '/politicas-privacidad';
+    // En la vista previa del CMS el sitio cuelga de /preview
+    var prefijo = /^\/preview(\/|$)/.test(window.location.pathname || '') ? '/preview' : '';
+    var policyHref = prefijo + (en ? '/en/politicas-privacidad' : '/politicas-privacidad');
     var t = window.GEO_TEXTOS;
     return (
       '<div id="cookie-banner" class="cookie-banner" role="dialog" aria-label="' + esc(t.cookiesEtiqueta) + '" aria-modal="true" hidden>' +
