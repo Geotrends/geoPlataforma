@@ -86,9 +86,9 @@ Tabla: Puertos y conexiones que deben estar habilitados.
 
 | Puerto | Sentido | Uso | Entorno |
 |---|---|---|---|
-| 80 y 443 | Entrada pública | Sitio, CMS y vista previa mediante Traefik (TLS Let's Encrypt) | Producción |
+| 80 y 443 | Entrada pública | Sitio, CMS, acceso y vista previa (`/preview/` del CMS) mediante Traefik (TLS Let's Encrypt) | Producción |
 | 22 y 3000 | Entrada restringida a la oficina | SSH y panel de Dokploy | Producción |
-| 443 | Salida | AWS (S3, ECR, SES), GitHub, Let's Encrypt, API de Dokploy | Producción |
+| 443 | Salida | AWS (S3, ECR, SES), GitHub, Let's Encrypt | Producción |
 | 587 | Salida | Amazon SES (correo de Authelia) | Producción |
 | 8080, 1337, 5433, 8333, 8443 | Solo `127.0.0.1` | Sitio, CMS, Postgres, S3 y acceso con doble factor | Local |
 | 1337, 5432, 8090, 9091 | Solo red interna de Docker | CMS, Postgres, respaldos y Authelia | Producción (no se publican) |
@@ -98,7 +98,7 @@ Tabla: Puertos y conexiones que deben estar habilitados.
 - Cuenta de AWS con permisos para crear pilas de CloudFormation, roles de IAM, buckets, ECR, SES y CloudFront.
 - Acceso de administración al repositorio `Geotrends/geoPlataforma` en GitHub.
 - Acceso al panel de Dokploy y a la EC2 por SSH.
-- Control del DNS del dominio (registros `A` o `CNAME` para el sitio, `cms`, `preview` y `acceso`).
+- Control del DNS del dominio (registros `A` para el sitio, sus alias `www` y `es`, `cms` y `acceso.cms`; la vista previa no necesita registro).
 
 # Preparación del entorno
 
@@ -488,7 +488,7 @@ Tabla: Lista de verificación previa a la instalación.
 | Pila de CloudFormation creada y salidas anotadas | |
 | Rol de instancia asociado e IMDSv2 con salto 2 | |
 | Credenciales SMTP de SES creadas | |
-| DNS de sitio, `cms`, `preview` y `acceso` apuntando a la EC2 | |
+| DNS de sitio, alias, `cms` y `acceso.cms` apuntando a la IP elástica de la EC2 | |
 | Carpetas `/etc/dokploy/geotrends/…` creadas, con su dueño y permisos | |
 | Secretos generados y guardados en el gestor de secretos | |
 
