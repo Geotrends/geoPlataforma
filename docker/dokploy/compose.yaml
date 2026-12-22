@@ -112,6 +112,11 @@ services:
       # Primera persona que administra: recibe el correo para poner su contraseña. Solo se usa si la lista no existe
       ACCESO_PRIMER_CORREO: ${ACCESO_PRIMER_CORREO:?}
       ACCESO_PRIMER_NOMBRE: ${ACCESO_PRIMER_NOMBRE:?}
+      # Pantalla «Analítica»: Strapi le pide los datos a Umami por la red interna
+      UMAMI_URL: http://analitica:3000
+      UMAMI_CLAVE: ${UMAMI_CLAVE:-}
+      # Identifica al sitio en cada visita; es público, no es un secreto
+      UMAMI_SITIO_ID: &sitio-id 8f0b6c1e-5d5a-4c2b-9a53-6b1f3d7e2c90
     volumes:
       # Lista de personas (users.yml): la escribe la pantalla «Personas» y la lee Authelia
       - ${DATOS_DIR:?}/usuarios:/acceso
@@ -258,7 +263,7 @@ services:
       DISABLE_TELEMETRY: "1"
       DISABLE_UPDATES: "1"
       NODE_OPTIONS: --max-old-space-size=256
-      UMAMI_SITIO_ID: &sitio-id 8f0b6c1e-5d5a-4c2b-9a53-6b1f3d7e2c90
+      UMAMI_SITIO_ID: *sitio-id
     volumes:
       - ../umami/salud.sh:/salud.sh:ro
     mem_limit: 512m
@@ -296,7 +301,6 @@ services:
     environment:
       UMAMI_URL: http://analitica:3000
       UMAMI_CLAVE: ${UMAMI_CLAVE:-}
-      # Identifica al sitio en cada visita; es público, no es un secreto
       UMAMI_SITIO_ID: *sitio-id
       SITIO_HOST: ${SITIO_HOST:?}
     volumes:
