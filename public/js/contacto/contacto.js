@@ -146,6 +146,8 @@
 
             if (response.ok && data && data.success) {
                 showMessage('success', t.contactoExito);
+                // Solo el hecho de enviarlo: nunca lo que se escribió
+                if (window.GeoAnalitica) window.GeoAnalitica.registrar('Formulario enviado', 'Formulario de contacto');
                 form.reset();
             } else {
                 console.error('[contacto] Web3Forms error:', data);
