@@ -141,12 +141,14 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:?copia .env.example a .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copia .env.example a .env}
       RESPALDOS_CLAVE: ${RESPALDOS_CLAVE_BD:-desarrollo}
+      ANALITICA_CLAVE: ${UMAMI_CLAVE_BD:-solo-desarrollo}
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
       # Crea el usuario de solo lectura de los respaldos la primera vez que se crea la base
       - ./docker/postgres/lector.sh:/docker-entrypoint-initdb.d/20-lector.sh:ro
+      - ./docker/postgres/analitica.sh:/docker-entrypoint-initdb.d/30-analitica.sh:ro
     healthcheck:
       test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 5s
@@ -240,6 +242,54 @@ services:
       cms:
         condition: service_healthy
     restart: unless-stopped
+
+  # Analítica del sitio. Perfil: docker compose --profile analitica up -d   (panel: http://localhost:3900, usuario admin)
+  # Umami tiene base y usuario propios en Postgres (docker/postgres/analitica.sh)
+  analitica:
+    image: ghcr.io/umami-software/umami:3.5.1
+    profiles: [analitica]
+    environment:
+      DATABASE_URL: postgresql://umami:${UMAMI_CLAVE_BD:-solo-desarrollo}@postgres:5432/umami
+      APP_SECRET: ${UMAMI_APP_SECRET:-solo-desarrollo}
+      # La IP la pone Traefik; las cabeceras de ubicación que mande el visitante no se creen
+      CLIENT_IP_HEADER: x-real-ip
+      SKIP_LOCATION_HEADERS: "1"
+      DISABLE_TELEMETRY: "1"
+      DISABLE_UPDATES: "1"
+    mem_limit: 512m
+    ports:
+      - "127.0.0.1:${UMAMI_PORT:-3900}:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:3000/api/heartbeat"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  # Cambia la clave de fábrica de Umami, registra el sitio y termina
+  analitica-preparar:
+    image: ghcr.io/umami-software/umami:3.5.1
+    profiles: [analitica]
+    entrypoint: [node, /preparar.mjs]
+    environment:
+      UMAMI_URL: http://analitica:3000
+      UMAMI_CLAVE: ${UMAMI_CLAVE:-solo-para-desarrollo}
+      # Identifica al sitio en cada visita; es público, no es un secreto
+      UMAMI_SITIO_ID: 8f0b6c1e-5d5a-4c2b-9a53-6b1f3d7e2c90
+      SITIO_HOST: localhost
+    volumes:
+      - ./docker/umami/preparar.mjs:/preparar.mjs:ro
+    depends_on:
+      analitica:
+        condition: service_healthy
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: "no"
 
 volumes:
   authelia-data:

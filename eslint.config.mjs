@@ -25,8 +25,8 @@ export default [
     },
     { files: ['scripts/**/*.mjs', 'tests/**/*.mjs', '*.config.mjs'], languageOptions: { sourceType: 'module' } },
     {
-        // Servicio de respaldos y herramientas de documentación (Node, módulos)
-        files: ['respaldos/**/*.mjs', 'docs/**/*.mjs'],
+        // Servicio de respaldos, analítica y herramientas de documentación (Node, módulos)
+        files: ['respaldos/**/*.mjs', 'docker/**/*.mjs', 'docs/**/*.mjs'],
         languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.node } },
     },
 ];
