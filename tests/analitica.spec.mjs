@@ -69,7 +69,9 @@ test('los clics llegan con tipo, nombre, sección y página, aunque cambien de p
     await page.goto(`${SITIO}/proyectos`);
     // La sección es la de la página, no el título de la tarjeta vecina
     await page.locator('.proyecto-card-link-wrap').nth(1).click();
-    await expect.poll(() => elementos(enviados).at(-1)).toMatch(/^Proyecto: Ver detalle .+ · proyectos · \/proyectos$/i);
+    await expect
+        .poll(() => elementos(enviados).at(-1))
+        .toMatch(/^Proyecto: Ver detalle .+ · proyectos · \/proyectos$/i);
     await ctx.close();
 });
 
