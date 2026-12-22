@@ -9,5 +9,6 @@ SELECT format('CREATE ROLE respaldos LOGIN PASSWORD %L', :'clave')
  WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'respaldos') \gexec
 SELECT format('ALTER ROLE respaldos PASSWORD %L', :'clave') \gexec
 GRANT pg_read_all_data TO respaldos;
+GRANT CONNECT ON DATABASE :"DBNAME" TO respaldos;
 ALTER ROLE respaldos SET default_transaction_read_only = on;
 SQL
