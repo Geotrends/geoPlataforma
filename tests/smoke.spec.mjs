@@ -139,6 +139,18 @@ test('cookies: GA4 no carga sin consentimiento y sí tras Aceptar', async ({ bro
     await ctx.close();
 });
 
+test('las páginas de servicios tienen el mismo pie que las demás', async ({ page }) => {
+    for (const idioma of ['', '/en']) {
+        await page.goto(`${idioma}/contacto`);
+        const pie = await page.locator('footer.footer .footer-content').innerText();
+        for (const pagina of ['ciudades', 'industria']) {
+            await page.goto(`${idioma}/${pagina}`);
+            expect(await page.locator('footer.footer .footer-content').innerText()).toBe(pie);
+            await expect(page.locator('#whatsapp-flotante')).toBeVisible(); // toma su enlace del pie
+        }
+    }
+});
+
 test('404 real en rutas inexistentes (ES y EN)', async ({ page }) => {
     for (const [url, titulo] of [
         ['/no-existe', /no encontrada/i],
