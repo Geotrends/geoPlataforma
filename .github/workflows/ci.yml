@@ -164,6 +164,16 @@ jobs:
       - name: Pruebas de la carga de contenido
         run: cms/tests/migracion.sh
 
+  # Umami detrás de Traefik con el compose de producción: qué se alcanza desde fuera y de dónde sale la ubicación
+  analitica:
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pruebas de la analítica
+        run: docker/umami/pruebas/analitica.sh
+
   # La infraestructura y el compose de producción se validan sin desplegar nada
   infraestructura:
     runs-on: ubuntu-latest
