@@ -3,6 +3,7 @@ services:
   traefik:
     image: traefik:v3.7.22
     command:
+      - --log.level=WARN
       - --entrypoints.web.address=:80
       - --entrypoints.websecure.address=:443
       - --providers.docker=true
@@ -22,6 +23,11 @@ services:
     volumes:
       - ../umami/pruebas/analitica.test.mjs:/analitica.test.mjs:ro
     networks: [dokploy-network]
+
+  # La red de prueba tiene otro nombre: sin esto, Traefik elige al azar entre las dos redes del contenedor
+  analitica:
+    labels:
+      traefik.docker.network: ${COMPOSE_PROJECT_NAME}
 
   # El servicio de respaldos de producción contra un S3 local
   s3:
