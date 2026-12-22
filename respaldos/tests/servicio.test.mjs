@@ -365,3 +365,30 @@ test('el build real corre sin las claves del servicio (Postgres, AWS, Strapi)', 
         /terminó con código/
     );
 });
+
+test('la analítica se copia una vez al día, desde su propia base y sin tocar el respaldo del contenido', async () => {
+    const argumentos = join(tmpdir(), `argumentos-${process.pid}.txt`);
+    const dump = guion(
+        'analitica',
+        `echo "$@" >> ${argumentos}; while [ $# -gt 0 ]; do [ "$1" = --file ] && f=$2; shift; done; head -c 5000 /dev/zero > "$f"`
+    );
+    const analiticaClave = `prueba/analitica-${Date.now()}-${Math.random()}.dump`;
+    const s = nuevo(dump, undefined, { analiticaBd: 'umami', analiticaClave });
+    assert.equal(await s.respaldarAnalitica(), true);
+    assert.equal(await s.respaldarAnalitica(), false, 'la segunda del mismo día no se repite');
+    const corridas = readFileSync(argumentos, 'utf8').trim().split('\n');
+    assert.equal(corridas.length, 1);
+    assert.match(corridas[0], /--dbname umami$/);
+    assert.equal(s.estado.ultimo, null, 'no aparece como una publicación');
+    const cliente = new S3Client({ region: 'us-east-1', endpoint: S3_ENDPOINT, forcePathStyle: true });
+    await assert.rejects(cliente.send(new GetObjectCommand({ Bucket: s.cfg.bucket, Key: s.cfg.clave })));
+    cliente.destroy();
+});
+
+test('si la copia de la analítica falla, el servicio sigue y lo intenta de nuevo', async () => {
+    const analiticaClave = `prueba/analitica-${Date.now()}-${Math.random()}.dump`;
+    const s = nuevo(dumpMalo, undefined, { analiticaBd: 'umami', analiticaClave });
+    assert.equal(await s.respaldarAnalitica(), false);
+    s.cfg.pgDump = dumpBueno;
+    assert.equal(await s.respaldarAnalitica(), true);
+});

@@ -172,6 +172,8 @@ services:
       RESPALDOS_SECRETO: ${RESPALDOS_SECRETO:?}
       AWS_REGION: ${AWS_REGION:-us-east-1}
       S3_BACKUPS_BUCKET: ${S3_BACKUPS_BUCKET:?}
+      # Con la analítica activada, copia también su base una vez al día
+      ANALITICA_BD: ${UMAMI_CLAVE_BD:+umami}
       CMS_URL: http://cms:1337
       CMS_TOKEN: ${CMS_TOKEN_BUILD:?}
       SITIO_DIR: /sitio
@@ -299,6 +301,31 @@ services:
       analitica:
         condition: service_healthy
     restart: "no"
+    networks: [interna]
+
+  # Borra cada día las visitas más antiguas que el plazo de conservación
+  analitica-retencion:
+    <<: *seguridad
+    image: postgres:17.12-alpine3.24
+    profiles: [analitica]
+    init: true
+    user: postgres
+    entrypoint: [sh, /retencion.sh]
+    environment:
+      PGHOST: postgres
+      PGDATABASE: umami
+      PGUSER: umami
+      PGPASSWORD: ${UMAMI_CLAVE_BD:-}
+      ANALITICA_MESES: ${ANALITICA_MESES:-24}
+    volumes:
+      - ../postgres/retencion.sh:/retencion.sh:ro
+    read_only: true
+    tmpfs: [/tmp]
+    mem_limit: 64m
+    # Las tablas las crea Umami al arrancar
+    depends_on:
+      analitica:
+        condition: service_healthy
     networks: [interna]
 
 networks:

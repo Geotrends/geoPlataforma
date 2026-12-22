@@ -32,6 +32,8 @@ export const configuracion = () => ({
     puerto: Number(env('RESPALDOS_PUERTO', '8090')),
     bucket: env('S3_BACKUPS_BUCKET'),
     clave: env('RESPALDOS_CLAVE', 'contenido/geotrends.dump'),
+    analiticaBd: process.env.ANALITICA_BD || '', // base de Umami; vacío = sin analítica
+    analiticaClave: env('ANALITICA_CLAVE_S3', 'analitica/umami.dump'),
     region: env('AWS_REGION', 'us-east-1'),
     endpoint: process.env.S3_ENDPOINT || undefined,
     versionUrl: process.env.SITIO_VERSION_URL || '', // version.json del sitio en línea
@@ -45,6 +47,8 @@ export const configuracion = () => ({
     codigo: huellaDelCodigo(),
     guardadas: 3, // versiones que se conservan para volver atrás
 });
+
+const HORA = 60 * 60 * 1000;
 
 const iguales = (a, b) => {
     const x = Buffer.from(a);
@@ -122,7 +126,7 @@ export const crearServicio = (cfg, { s3 = null, pedir = fetch, construir = const
     };
 
     /** pg_dump a un archivo temporal; solo si termina bien se sube a S3. Un dump a medias nunca reemplaza al bueno. */
-    const respaldar = async (usuario) => {
+    const respaldar = async (usuario, { base = '', clave = cfg.clave } = {}) => {
         const commit = await versionEnLinea();
         const carpeta = await mkdtemp(join(tmpdir(), 'respaldo-'));
         const archivo = join(carpeta, 'geotrends.dump');
@@ -131,7 +135,10 @@ export const crearServicio = (cfg, { s3 = null, pedir = fetch, construir = const
                 let errores = '';
                 const dump = spawn(
                     cfg.pgDump,
-                    ['--format=custom', '--no-owner', '--no-privileges', '--file', archivo],
+                    [
+                        ...['--format=custom', '--no-owner', '--no-privileges', '--file', archivo],
+                        ...(base ? ['--dbname', base] : []), // sin base: la de PGDATABASE
+                    ],
                     { stdio: ['ignore', 'ignore', 'pipe'], timeout: 10 * 60 * 1000 }
                 );
                 dump.stderr.on('data', (d) => (errores = (errores + d).slice(-2000)));
@@ -146,7 +153,7 @@ export const crearServicio = (cfg, { s3 = null, pedir = fetch, construir = const
                 client: cliente,
                 params: {
                     Bucket: cfg.bucket,
-                    Key: cfg.clave,
+                    Key: clave,
                     Body: createReadStream(archivo),
                     ContentType: 'application/octet-stream',
                     Metadata: {
@@ -156,11 +163,34 @@ export const crearServicio = (cfg, { s3 = null, pedir = fetch, construir = const
                     },
                 },
             }).done();
-            const cabecera = await cliente.send(new HeadObjectCommand({ Bucket: cfg.bucket, Key: cfg.clave }));
+            const cabecera = await cliente.send(new HeadObjectCommand({ Bucket: cfg.bucket, Key: clave }));
             if (cabecera.ContentLength !== size) throw new Error('El respaldo subido no coincide con el original');
-            return { clave: cfg.clave, version: cabecera.VersionId ?? null, bytes: size, commit };
+            return { clave, version: cabecera.VersionId ?? null, bytes: size, commit };
         } finally {
             await rm(carpeta, { recursive: true, force: true });
+        }
+    };
+
+    /** La fecha se lee de S3 y no de la memoria: reiniciar el servicio no repite la copia del día. */
+    const fechaDelRespaldo = async (clave) => {
+        try {
+            return (await cliente.send(new HeadObjectCommand({ Bucket: cfg.bucket, Key: clave }))).LastModified;
+        } catch {
+            return null; // todavía no hay copia
+        }
+    };
+
+    /** Copia diaria de la analítica. No depende de publicar; si falla, se intenta de nuevo en la siguiente revisión. */
+    const respaldarAnalitica = async () => {
+        const ultima = await fechaDelRespaldo(cfg.analiticaClave);
+        if (ultima && Date.now() - ultima < 24 * HORA) return false;
+        try {
+            await respaldar('diario', { base: cfg.analiticaBd, clave: cfg.analiticaClave });
+            console.log('Respaldo de la analítica guardado');
+            return true;
+        } catch (e) {
+            console.error(`El respaldo de la analítica falló: ${e.message}`);
+            return false;
         }
     };
 
@@ -352,7 +382,17 @@ export const crearServicio = (cfg, { s3 = null, pedir = fetch, construir = const
         responder(404, { error: 'No existe' });
     });
 
-    servidor.on('close', () => cliente.destroy());
+    let revision = null;
+    const programarAnalitica = () => {
+        if (!cfg.analiticaBd) return;
+        respaldarAnalitica();
+        revision = setInterval(respaldarAnalitica, HORA);
+    };
+
+    servidor.on('close', () => {
+        clearInterval(revision);
+        cliente.destroy();
+    });
     /** Reconstruye al arrancar lo que falte; las publicaciones que lleguen mientras tanto esperan su turno. */
     const iniciar = () => {
         estado.fase = 'construyendo';
@@ -366,14 +406,15 @@ export const crearServicio = (cfg, { s3 = null, pedir = fetch, construir = const
         });
         return corriendo;
     };
-    return { servidor, publicar, estado, iniciar, esperar: () => corriendo };
+    return { servidor, publicar, estado, iniciar, programarAnalitica, respaldarAnalitica, esperar: () => corriendo };
 };
 
 if (import.meta.url === `file://${process.argv[1]}`) {
     const cfg = configuracion();
-    const { servidor, iniciar } = crearServicio(cfg);
+    const { servidor, iniciar, programarAnalitica } = crearServicio(cfg);
     servidor.listen(cfg.puerto, '0.0.0.0', () => {
         console.log(`Respaldos escuchando en :${cfg.puerto}`);
         iniciar();
+        programarAnalitica();
     });
 }
