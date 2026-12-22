@@ -23,6 +23,27 @@ services:
       - ../umami/pruebas/analitica.test.mjs:/analitica.test.mjs:ro
     networks: [dokploy-network]
 
+  # El servicio de respaldos de producción contra un S3 local
+  s3:
+    image: chrislusf/seaweedfs:4.58
+    command: server -dir=/data -ip=s3 -ip.bind=0.0.0.0 -s3 -s3.port=8333 -volume.max=20 -master.volumeSizeLimitMB=1024
+    environment: &llaves
+      AWS_ACCESS_KEY_ID: desarrollo
+      AWS_SECRET_ACCESS_KEY: solo-para-desarrollo
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8333/healthz"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [interna]
+
+  respaldos:
+    environment:
+      <<: *llaves
+      S3_ENDPOINT: http://s3:8333
+    volumes:
+      - ../umami/pruebas/s3.mjs:/servicio/s3.mjs:ro
+
 networks:
   dokploy-network:
     name: ${COMPOSE_PROJECT_NAME}
