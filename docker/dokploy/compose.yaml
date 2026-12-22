@@ -140,9 +140,11 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-geotrends}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
       RESPALDOS_CLAVE: ${RESPALDOS_CLAVE_BD:?}
+      ANALITICA_CLAVE: ${UMAMI_CLAVE_BD:-}
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ../postgres/lector.sh:/docker-entrypoint-initdb.d/20-lector.sh:ro
+      - ../postgres/analitica.sh:/docker-entrypoint-initdb.d/30-analitica.sh:ro
     healthcheck:
       test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 5s
@@ -234,6 +236,70 @@ services:
       traefik.http.middlewares.authelia.forwardauth.address: http://authelia:9091/api/authz/forward-auth
       traefik.http.middlewares.authelia.forwardauth.trustForwardHeader: "false"
       traefik.http.middlewares.authelia.forwardauth.authResponseHeaders: Remote-User,Remote-Groups,Remote-Email,Remote-Name
+
+  # ---- Analítica del sitio (perfil «analitica»; plan: docs/v3/PLAN_ANALITICA.md) ----
+  # Umami tiene base y usuario propios en Postgres (docker/postgres/analitica.sh)
+  # Al sitio público solo salen dos rutas: el script y el envío de visitas. El panel y el resto de la API quedan internos.
+  analitica:
+    <<: *seguridad
+    image: ghcr.io/umami-software/umami:3.5.1
+    profiles: [analitica]
+    # Las claves son opcionales en el compose (el perfil también lo es), pero sin ellas Umami no arranca
+    command: [sh, -c, 'test -n "$$UMAMI_CLAVE_BD" && test -n "$$APP_SECRET" || { echo "Faltan UMAMI_CLAVE_BD o UMAMI_APP_SECRET"; exit 1; }; exec sh scripts/start-docker.sh']
+    environment:
+      UMAMI_CLAVE_BD: ${UMAMI_CLAVE_BD:-}
+      DATABASE_URL: postgresql://umami:${UMAMI_CLAVE_BD:-}@postgres:5432/umami
+      APP_SECRET: ${UMAMI_APP_SECRET:-}
+      # La IP la pone Traefik; las cabeceras de ubicación que mande el visitante no se creen
+      CLIENT_IP_HEADER: x-real-ip
+      SKIP_LOCATION_HEADERS: "1"
+      DISABLE_TELEMETRY: "1"
+      DISABLE_UPDATES: "1"
+    mem_limit: 512m
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:3000/api/heartbeat"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    networks: [dokploy-network, interna]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: dokploy-network
+      traefik.http.routers.analitica.rule: Host(`${SITIO_HOST:?}`) && ((Method(`GET`) && Path(`/m/script.js`)) || (Method(`POST`) && Path(`/m/api/send`)))
+      # Gana al router del sitio, que atiende el resto del dominio
+      traefik.http.routers.analitica.priority: "200"
+      traefik.http.routers.analitica.entrypoints: websecure
+      traefik.http.routers.analitica.tls.certresolver: letsencrypt
+      traefik.http.routers.analitica.middlewares: analitica-limite,analitica-tamano,analitica-prefijo
+      # Por visitante: 10 peticiones por segundo, con picos de 50
+      traefik.http.middlewares.analitica-limite.ratelimit.average: "10"
+      traefik.http.middlewares.analitica-limite.ratelimit.burst: "50"
+      traefik.http.middlewares.analitica-tamano.buffering.maxRequestBodyBytes: "65536"
+      traefik.http.middlewares.analitica-prefijo.stripprefix.prefixes: /m
+      traefik.http.services.analitica.loadbalancer.server.port: "3000"
+
+  # Cambia la clave de fábrica de Umami, registra el sitio y termina
+  analitica-preparar:
+    <<: *seguridad
+    image: ghcr.io/umami-software/umami:3.5.1
+    profiles: [analitica]
+    entrypoint: [node, /preparar.mjs]
+    environment:
+      UMAMI_URL: http://analitica:3000
+      UMAMI_CLAVE: ${UMAMI_CLAVE:-}
+      # Identifica al sitio en cada visita; es público, no es un secreto
+      UMAMI_SITIO_ID: 8f0b6c1e-5d5a-4c2b-9a53-6b1f3d7e2c90
+      SITIO_HOST: ${SITIO_HOST:?}
+    volumes:
+      - ../umami/preparar.mjs:/preparar.mjs:ro
+    depends_on:
+      analitica:
+        condition: service_healthy
+    restart: "no"
+    networks: [interna]
 
 networks:
   dokploy-network:
