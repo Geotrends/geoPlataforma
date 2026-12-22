@@ -79,4 +79,11 @@ for tabla in $(umami "select distinct table_name from information_schema.columns
     grep -q "DELETE FROM $tabla " docker/postgres/retencion.sh || { echo "retencion.sh no cubre $tabla"; exit 1; }
 done
 echo 'Copia, restauración y retención correctas'
+echo 'Recién reiniciado aguanta una ráfaga de visitas sin pasarse de memoria:'
+dc restart analitica >/dev/null 2>&1
+dc up -d --wait analitica >/dev/null 2>&1
+dc exec -T analitica node --input-type=module - <docker/umami/pruebas/rafaga.mjs
+pico=$(dc exec -T analitica sed -n 's/^VmHWM:[^0-9]*\([0-9]*\) kB/\1/p' /proc/1/status)
+echo "Pico de memoria: $((pico / 1024)) MB"
+[ "$pico" -lt $((450 * 1024)) ]
 docker stats --no-stream --format 'Memoria de Umami: {{.MemUsage}}' "$COMPOSE_PROJECT_NAME-analitica-1"
