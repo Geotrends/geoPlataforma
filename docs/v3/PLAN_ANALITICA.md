@@ -2,7 +2,7 @@
 
 **Objetivo:** ver en el CMS desde qué países y ciudades visitan el sitio, qué páginas se ven más y qué botones e imágenes reciben más clics.
 
-**Estado:** aprobado el 2026-12-22. Rama `v3/analitica-motor` terminada y probada en local (M2 a M5). Falta medir el servidor (M1) antes de desplegar.
+**Estado:** aprobado el 2026-12-22. motor, eventos y pantalla terminados y probados en local. Para activarla en producción faltan medir el servidor (M1) y la política de privacidad (E5).
 
 ## 1. Decisiones
 
@@ -77,7 +77,7 @@ Cada rama sale de `v3/main` y vuelve por PR con el CI en verde. **Quién:** `C` 
   - Medir su consumo real.
   - Comprobar qué datos de ciudad y de eventos entrega su API en esa versión.
   - *Hecho cuando:* registra una visita de prueba y no puede leer la base del CMS.
-  - *Resultado:* Umami 3.5.1. Su API entrega país, ciudad, páginas, procedencia y clics con su sección. En las pruebas usó entre 130 y 270 MB; el límite quedó en 512 MB. La imagen ocupa 1,3 GB de disco.
+  - *Resultado:* Umami 3.5.1. Su API entrega país, ciudad, páginas, procedencia y clics con su sección. En las pruebas usó entre 130 y 290 MB, con picos de 365 MB; el límite quedó en 512 MB. Sin «calentarlo» al arrancar, las primeras visitas simultáneas lo llevaban a 1,1 GB: su revisión de salud lo evita. La imagen ocupa 1,3 GB de disco.
 - [x] **M3 · Ruta pública `/m/`** (C). Traefik deja pasar solo el script y el envío de eventos, con límite de peticiones.
   - *Hecho cuando:* una prueba confirma que el login y el resto de la API de Umami no responden desde fuera.
 - [x] **M4 · IP real del visitante** (C). Umami debe recibir la IP del visitante y no la de Traefik; si no, los países salen mal. Revisarlo de nuevo si algún día se pone un CDN delante del sitio.
@@ -87,19 +87,19 @@ Cada rama sale de `v3/main` y vuelve por PR con el CI en verde. **Quién:** `C` 
 
 ### Rama `v3/analitica-eventos`
 
-- [ ] **E1 · Carga con consentimiento** (C). El script se carga desde el aviso de cookies, solo al aceptar, igual que GA4 hoy.
-- [ ] **E2 · Clics con nombre** (C). Un único script para todo el sitio. El nombre sale del contenido, así que los elementos nuevos del CMS se miden sin tocar código.
-- [ ] **E3 · Solo producción** (C). La vista previa y el entorno local no cuentan.
-- [ ] **E4 · Cambiar de opinión** (C). Hoy el aviso no vuelve a salir después de elegir. Añadir en el pie un enlace «Preferencias de cookies».
-- [ ] **E5 · Política de privacidad y texto del aviso** (C redacta, G valida). Guía: [POLITICA_PRIVACIDAD.md](POLITICA_PRIVACIDAD.md). Incluye la autorización en el formulario de contacto, que hoy no existe. Explicar qué se mide, para qué y por cuánto tiempo, en los dos idiomas.
-- [ ] **E6 · Pruebas** (C). Sin aceptar no sale ninguna petición; al aceptar se registran la visita y los clics. Los umbrales de Lighthouse se mantienen.
+- [x] **E1 · Carga con consentimiento** (C). El script se carga desde el aviso de cookies, solo al aceptar, igual que GA4 hoy.
+- [x] **E2 · Clics con nombre** (C). Un único script para todo el sitio. El nombre sale del contenido, así que los elementos nuevos del CMS se miden sin tocar código.
+- [x] **E3 · Solo producción** (C). La vista previa y el entorno local no cuentan.
+- [x] **E4 · Cambiar de opinión** (C). Hoy el aviso no vuelve a salir después de elegir. Añadir en el pie un enlace «Preferencias de cookies».
+- [ ] **E5 · Política de privacidad y texto del aviso** (C redacta, G valida). El texto del aviso y la política siguen como estaban. Guía: [POLITICA_PRIVACIDAD.md](POLITICA_PRIVACIDAD.md). Incluye la autorización en el formulario de contacto, que hoy no existe. Explicar qué se mide, para qué y por cuánto tiempo, en los dos idiomas.
+- [x] **E6 · Pruebas** (C). Sin aceptar no sale ninguna petición; al aceptar se registran la visita y los clics. Los umbrales de Lighthouse se mantienen.
 
 ### Rama `v3/analitica-cms`
 
-- [ ] **P1 · Rutas del CMS** (C). Piden los datos a Umami, exigen sesión y guardan la respuesta unos minutos para no cargar el servidor.
-- [ ] **P2 · Pantalla «Analítica»** (C). Selector de periodo (7 días, 30 días, 12 meses) y los datos de la sección 3, con la marca y en modo claro y oscuro.
-- [ ] **P3 · Estados** (C). Mensajes claros cuando aún no hay datos o Umami no responde.
-- [ ] **P4 · Pruebas y manual** (C). Pruebas de acceso con cada rol y guía de uso en `docs/v3/`.
+- [x] **P1 · Rutas del CMS** (C). Piden los datos a Umami, exigen sesión y guardan la respuesta unos minutos para no cargar el servidor.
+- [x] **P2 · Pantalla «Analítica»** (C). Selector de periodo (7 días, 30 días, 12 meses) y los datos de la sección 3, con la marca y en modo claro y oscuro.
+- [x] **P3 · Estados** (C). Mensajes claros cuando aún no hay datos o Umami no responde.
+- [x] **P4 · Pruebas y manual** (C). Pruebas de acceso con cada rol y [guía de uso](ANALITICA.md).
 
 ### Despliegue
 
