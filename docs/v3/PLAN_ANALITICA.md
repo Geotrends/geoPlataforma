@@ -2,7 +2,7 @@
 
 **Objetivo:** ver en el CMS desde qué países y ciudades visitan el sitio, qué páginas se ven más y qué botones e imágenes reciben más clics.
 
-**Estado:** propuesta. Nada de esto está implementado.
+**Estado:** aprobado el 2026-12-22. En curso la rama `v3/analitica-motor`: M2, M3 y M4 listas y probadas en local; faltan M1 y M5.
 
 ## 1. Decisiones
 
@@ -73,13 +73,14 @@ Cada rama sale de `v3/main` y vuelve por PR con el CI en verde. **Quién:** `C` 
 
 - [ ] **M1 · Medir el servidor** (S, con guía de C). Memoria, CPU y disco libres, en reposo y durante un despliegue y una publicación.
   - *Hecho cuando:* hay cifras y se decide si Umami cabe o hace falta una instancia mayor. **Sin esto no se despliega.**
-- [ ] **M2 · Umami en el entorno local** (C). Contenedor con versión fija y límite de memoria, base y usuario propios.
+- [x] **M2 · Umami en el entorno local** (C). Contenedor con versión fija y límite de memoria, base y usuario propios.
   - Medir su consumo real.
   - Comprobar qué datos de ciudad y de eventos entrega su API en esa versión.
   - *Hecho cuando:* registra una visita de prueba y no puede leer la base del CMS.
-- [ ] **M3 · Ruta pública `/m/`** (C). Traefik deja pasar solo el script y el envío de eventos, con límite de peticiones.
+  - *Resultado:* Umami 3.5.1. Su API entrega país, ciudad, páginas, procedencia y clics con su sección. En las pruebas usó entre 130 y 255 MB; el límite quedó en 512 MB. La imagen ocupa 1,3 GB de disco.
+- [x] **M3 · Ruta pública `/m/`** (C). Traefik deja pasar solo el script y el envío de eventos, con límite de peticiones.
   - *Hecho cuando:* una prueba confirma que el login y el resto de la API de Umami no responden desde fuera.
-- [ ] **M4 · IP real del visitante** (C). Umami debe recibir la IP del visitante y no la de Traefik; si no, los países salen mal. Revisarlo de nuevo si algún día se pone un CDN delante del sitio.
+- [x] **M4 · IP real del visitante** (C). Umami debe recibir la IP del visitante y no la de Traefik; si no, los países salen mal. Revisarlo de nuevo si algún día se pone un CDN delante del sitio.
 - [ ] **M5 · Respaldo y retención** (C). Copia diaria de la base de analítica en S3 y borrado de los datos vencidos.
   - *Hecho cuando:* se restaura una copia de prueba.
 
@@ -89,7 +90,7 @@ Cada rama sale de `v3/main` y vuelve por PR con el CI en verde. **Quién:** `C` 
 - [ ] **E2 · Clics con nombre** (C). Un único script para todo el sitio. El nombre sale del contenido, así que los elementos nuevos del CMS se miden sin tocar código.
 - [ ] **E3 · Solo producción** (C). La vista previa y el entorno local no cuentan.
 - [ ] **E4 · Cambiar de opinión** (C). Hoy el aviso no vuelve a salir después de elegir. Añadir en el pie un enlace «Preferencias de cookies».
-- [ ] **E5 · Política de privacidad y texto del aviso** (C redacta, G valida). Explicar qué se mide, para qué y por cuánto tiempo, en los dos idiomas.
+- [ ] **E5 · Política de privacidad y texto del aviso** (C redacta, G valida). Guía: [POLITICA_PRIVACIDAD.md](POLITICA_PRIVACIDAD.md). Incluye la autorización en el formulario de contacto, que hoy no existe. Explicar qué se mide, para qué y por cuánto tiempo, en los dos idiomas.
 - [ ] **E6 · Pruebas** (C). Sin aceptar no sale ninguna petición; al aceptar se registran la visita y los clics. Los umbrales de Lighthouse se mantienen.
 
 ### Rama `v3/analitica-cms`
