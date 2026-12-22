@@ -2,7 +2,7 @@
 
 **Objetivo:** ver en el CMS desde qué países y ciudades visitan el sitio, qué páginas se ven más y qué botones e imágenes reciben más clics.
 
-**Estado:** aprobado el 2026-12-22. En curso la rama `v3/analitica-motor`: M2, M3 y M4 listas y probadas en local; faltan M1 y M5.
+**Estado:** aprobado el 2026-12-22. Rama `v3/analitica-motor` terminada y probada en local (M2 a M5). Falta medir el servidor (M1) antes de desplegar.
 
 ## 1. Decisiones
 
@@ -77,12 +77,13 @@ Cada rama sale de `v3/main` y vuelve por PR con el CI en verde. **Quién:** `C` 
   - Medir su consumo real.
   - Comprobar qué datos de ciudad y de eventos entrega su API en esa versión.
   - *Hecho cuando:* registra una visita de prueba y no puede leer la base del CMS.
-  - *Resultado:* Umami 3.5.1. Su API entrega país, ciudad, páginas, procedencia y clics con su sección. En las pruebas usó entre 130 y 255 MB; el límite quedó en 512 MB. La imagen ocupa 1,3 GB de disco.
+  - *Resultado:* Umami 3.5.1. Su API entrega país, ciudad, páginas, procedencia y clics con su sección. En las pruebas usó entre 130 y 270 MB; el límite quedó en 512 MB. La imagen ocupa 1,3 GB de disco.
 - [x] **M3 · Ruta pública `/m/`** (C). Traefik deja pasar solo el script y el envío de eventos, con límite de peticiones.
   - *Hecho cuando:* una prueba confirma que el login y el resto de la API de Umami no responden desde fuera.
 - [x] **M4 · IP real del visitante** (C). Umami debe recibir la IP del visitante y no la de Traefik; si no, los países salen mal. Revisarlo de nuevo si algún día se pone un CDN delante del sitio.
-- [ ] **M5 · Respaldo y retención** (C). Copia diaria de la base de analítica en S3 y borrado de los datos vencidos.
+- [x] **M5 · Respaldo y retención** (C). Copia diaria de la base de analítica en S3 y borrado de los datos vencidos.
   - *Hecho cuando:* se restaura una copia de prueba.
+  - *Resultado:* las visitas se conservan 24 meses en la base (`ANALITICA_MESES`). Cada copia diaria las trae completas, y las copias duran 30 días en S3. Un dato borrado desaparece del todo a los 25 meses.
 
 ### Rama `v3/analitica-eventos`
 
