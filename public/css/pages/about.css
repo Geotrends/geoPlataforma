@@ -2997,12 +2997,12 @@ html body.page-about .about-panel-body {
   margin: 0 auto;
 }
 html body.page-about .about-panel-body p {
-  text-align: left;
-  text-justify: auto;
-  hyphens: none;
-  -webkit-hyphens: none;
   font-size: 1.12rem;
   line-height: 1.8;
+}
+html body.page-about .about-panel-body .microflown-card-text {
+  text-align: left; /* tarjeta angosta */
+  hyphens: manual;
 }
 
 /* Detalle del equipo: 3 por fila, última fila centrada, hover con acento */

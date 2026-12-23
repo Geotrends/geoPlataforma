@@ -715,6 +715,8 @@ body.trabaja-vacancy-modal-open {
 }
 
 .trabaja-vacancy-conv-list li {
+  text-align: justify;
+  hyphens: auto;
   margin-bottom: 0.35rem;
 }
 
