@@ -244,11 +244,12 @@ test('tema: oscuro por defecto, alterna a claro, persiste y no usa script inline
     await expect(btn).toHaveAttribute('aria-pressed', 'true');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    // Paleta tierra del brandbook: Beige Neutro de lienzo y Topographic Earth en el navbar
+    // Paleta «arena y terracota»: lienzo blanco cálido y navbar blanco con el logo a color
     for (const ruta of ['/nosotros', '/blog', '/ciudades']) {
         await page.goto(ruta);
-        await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(250, 243, 223)');
-        await expect(page.locator('.nav-container')).toHaveCSS('background-color', 'rgb(98, 69, 52)');
+        await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(253, 251, 247)');
+        await expect(page.locator('.nav-container')).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.94)');
+        await expect(page.locator('.navbar .logo-img')).toHaveCSS('content', /logo-positivo/);
     }
 });
 

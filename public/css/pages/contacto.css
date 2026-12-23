@@ -84,10 +84,6 @@ html:not([data-theme="dark"]) body.page-contacto .navbar.scrolled .nav-theme-btn
 }
 
 /* Icono de hamburguesa blanco en página Contacto */
-body.page-contacto .navbar .nav-hamburger-bar,
-body.page-contacto .navbar.scrolled .nav-hamburger-bar {
-  background: var(--gt-claro) !important;
-}
 
 html:not([data-theme="dark"]) body.page-contacto .contacto-page {
   background: var(--gt-claro);

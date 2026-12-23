@@ -12,15 +12,14 @@
     color: var(--gt-texto);
 }
 
-.error-page-logo {
-    padding: 0.75rem 1.5rem;
-    border-radius: var(--gt-r-pill);
-    background: var(--gt-oscuro); /* el logo es la versión en negativo */
-}
-
 .error-page-logo img {
     height: 36px;
     width: auto;
+}
+
+/* El HTML trae el logo en negativo, para el tema oscuro */
+html:not([data-theme="dark"]) .error-page-logo img {
+    content: url('../../img_video/brand/logo-positivo.webp');
 }
 
 .error-page-code {

@@ -68,10 +68,6 @@
 */
 
 /* Icono de hamburguesa blanco en página Nosotros */
-body.page-about .navbar .nav-hamburger-bar,
-body.page-about .navbar.scrolled .nav-hamburger-bar {
-  background: var(--gt-claro) !important;
-}
 
 /* Navbar pill transparente: el video se ve a través (video incluye el navbar) */
 body.page-about .navbar,
@@ -81,14 +77,6 @@ body.page-about .navbar.scrolled {
   left: 0;
   right: 0;
   background: transparent !important;
-}
-body.page-about .navbar .nav-container,
-body.page-about .navbar.scrolled .nav-container {
-  background: rgba(0, 0, 0, 0.2) !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border-radius: 50px !important;
-  border: 1px solid rgb(var(--gt-velo-rgb) / 0.08);
 }
 
 .about-page {

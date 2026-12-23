@@ -315,7 +315,7 @@ Aunque se llama `index.css`, se importa en **casi todas las páginas** como base
 ```
 
 
-**Temas.** Los colores salen de `css/brand.css`, siempre puros de la paleta del brandbook. El oscuro es el predeterminado. El claro va en tonos tierra: Beige Neutro (`#FAF3DF`) de lienzo, Gris Profundo para el texto, Topographic Earth (`#624534`) en acentos, navbar y footer, y Terracota Acústico (`#E6733C`) solo en bordes y detalles, porque como texto no llega a 4,5:1. `--gt-claro` y `--gt-oscuro` cambian con el tema: hay que usarlos en lugar de blancos o grises fijos. Los ajustes por página del tema claro están en `css/brand-light.css`.
+**Temas.** Los colores salen de `css/brand.css`. El oscuro es el predeterminado y usa los tonos puros del brandbook. El claro, «arena y terracota», parte del brandbook y añade variantes propias para la web: lienzo `#FDFBF7`, franjas de arena `#F7EFE4`, tarjetas blancas, botones y enlaces en Terracota oscuro `#B04A20` (el Terracota puro, `#E6733C`, no llega a 4,5:1 con texto blanco), fondos de iconos y etiquetas en `#FBE8DD` y pie de página en Tierra oscuro `#4B3529`. La barra de navegación cambia con el tema (tokens `--gt-navbar-*`), y su logo también: negativo en oscuro y positivo en claro. `--gt-claro` y `--gt-oscuro` cambian con el tema: hay que usarlos en lugar de blancos o grises fijos. Los ajustes por componente del tema claro están en `css/brand-light.css`.
 
 ### `theme.css`
 
