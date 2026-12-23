@@ -16,6 +16,8 @@
     var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     var motionPaused = !!((reduceMotionMq && reduceMotionMq.matches) || (conn && conn.saveData));
     var toggleBtn = null;
+    /** El navegador rechazó el autoplay (p. ej. iPhone en modo de bajo consumo): se reanuda con el primer toque. */
+    var autoplayBlocked = false;
 
     /** Siempre con prioridad: mismo comportamiento en cualquier tamaño de pantalla. */
     function isEagerPriorityVideo(v) {
@@ -79,7 +81,9 @@
                         if (isEffectivelyHidden(v)) return;
                         prepareForAutoplay(v);
                         var p2 = v.play();
-                        if (p2 && typeof p2.catch === 'function') p2.catch(function () {});
+                        if (p2 && typeof p2.catch === 'function') p2.catch(function (e) {
+                            if (e && e.name === 'NotAllowedError') setAutoplayBlocked(true);
+                        });
                     }, 120);
                 });
             }
@@ -137,16 +141,33 @@
         );
     }
 
+    function setAutoplayBlocked(blocked) {
+        if (autoplayBlocked === blocked) return;
+        autoplayBlocked = blocked;
+        renderToggle();
+    }
+
+    /** Dentro de un gesto iOS sí permite play(), también en modo de bajo consumo. */
+    function resumeBlocked() {
+        if (!autoplayBlocked || motionPaused) return;
+        setAutoplayBlocked(false);
+        collect().filter(isNearViewport).forEach(tryActivate);
+    }
+
+    function isStopped() {
+        return motionPaused || autoplayBlocked;
+    }
+
     function motionLabel() {
-        return motionPaused ? window.GEO_TEXTOS.videosReproducir : window.GEO_TEXTOS.videosPausar;
+        return isStopped() ? window.GEO_TEXTOS.videosReproducir : window.GEO_TEXTOS.videosPausar;
     }
 
     function renderToggle() {
         if (!toggleBtn) return;
-        toggleBtn.setAttribute('aria-pressed', motionPaused ? 'true' : 'false');
+        toggleBtn.setAttribute('aria-pressed', isStopped() ? 'true' : 'false');
         toggleBtn.setAttribute('aria-label', motionLabel());
         toggleBtn.title = motionLabel();
-        toggleBtn.innerHTML = motionPaused
+        toggleBtn.innerHTML = isStopped()
             ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'
             : '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
     }
@@ -168,7 +189,10 @@
         toggleBtn = document.createElement('button');
         toggleBtn.type = 'button';
         toggleBtn.className = 'motion-toggle';
-        toggleBtn.addEventListener('click', function () { setMotionPaused(!motionPaused); });
+        toggleBtn.addEventListener('click', function () {
+            if (autoplayBlocked && !motionPaused) resumeBlocked();
+            else setMotionPaused(!motionPaused);
+        });
         document.body.appendChild(toggleBtn);
         renderToggle();
     }
@@ -177,6 +201,13 @@
         var videos = collect();
         if (!videos.length) return;
         createToggle();
+        ['touchend', 'click', 'keydown'].forEach(function (type) {
+            document.addEventListener(type, function (e) {
+                // El botón de movimiento atiende su propio clic
+                if (toggleBtn.contains(e.target)) return;
+                resumeBlocked();
+            }, { passive: true });
+        });
 
         var lazyList = [];
         videos.forEach(function (v) {

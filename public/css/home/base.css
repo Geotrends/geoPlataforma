@@ -80,6 +80,12 @@ select:focus-visible {
 }
 
 
+/* iOS dibuja su propio botón de play si bloquea el autoplay; aquí no se puede tocar (pointer-events: none) */
+video[muted]::-webkit-media-controls-start-playback-button {
+    display: none !important;
+    -webkit-appearance: none;
+}
+
 /* Botón para pausar/reproducir los vídeos decorativos (WCAG 2.2.2) */
 .motion-toggle {
     position: fixed;

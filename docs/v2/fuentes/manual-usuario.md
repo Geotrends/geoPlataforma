@@ -320,6 +320,12 @@ Para retirarlo de la web, se pulsa **Despublicar**. Los cambios aún no se ven e
 
 Si dos personas pulsan el botón a la vez, la segunda publicación espera a la primera y se hace una sola vez después.
 
+#### Renovar la caché de los visitantes
+
+Si alguien sigue viendo una versión vieja del sitio, se marca la casilla **Renovar la caché de los visitantes** en la pantalla **Publicar sitio**. Se aplica al instante, sin publicar. Mientras esté marcada, el navegador de cada visitante borra lo que tenía guardado del sitio la próxima vez que lo consulte, como máximo una vez por semana. Debajo de la casilla se indica quién la activó y cuándo.
+
+No sirve si la red de esa persona todavía apunta al servidor anterior, ni mientras su navegador use la copia guardada sin consultar al sitio; en ese caso debe recargar la página. Cuando ya no haga falta, se desmarca.
+
 #### Revisar con la vista previa
 
 La vista previa muestra el sitio con los borradores, sin cambiar la web pública.

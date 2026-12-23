@@ -67,6 +67,9 @@ jobs:
           docker build -f respaldos/Dockerfile -t respaldos-prueba .
           docker build --target servidor -t servidor-prueba .
 
+      - name: Interruptor para renovar la caché de los visitantes
+        run: tests/renovar-cache.sh servidor-prueba
+
       - name: Construir y levantar el sitio
         run: docker compose --env-file .env.example up -d --build --wait web
         env:
