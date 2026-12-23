@@ -69,6 +69,11 @@ Reglas: las ramas nuevas parten del `v2/main` actualizado; commits en formato Co
 
 Guía: [DOCKER.md](DOCKER.md).
 
+## Caché y video en iPhone · `v2/cache-y-video-ios`
+
+- **Renovar la caché de los visitantes:** casilla en la pantalla «Publicar sitio». Crea el archivo `renovar-cache` en la carpeta del sitio y nginx, mientras exista, envía `Clear-Site-Data: "cache"` en las páginas HTML. La cookie técnica `geo_cache` (7 días) evita repetirlo en cada página.
+- **Video de la portada:** si el navegador bloquea el autoplay (iPhone en modo de bajo consumo), ya no se ocultan el video ni su imagen, y el video arranca con el primer toque.
+
 ## Siguientes ramas
 
 Tareas en [PLAN.md](PLAN.md), diseño en [ARQUITECTURA.md](ARQUITECTURA.md). Al cerrar cada rama se añade aquí su sección.
