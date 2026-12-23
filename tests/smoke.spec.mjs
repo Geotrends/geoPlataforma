@@ -1,5 +1,7 @@
 /* global document, getComputedStyle */
+import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
+import { pintar } from '../scripts/cms/plantilla.mjs';
 
 const PAGES = [
     '/',
@@ -308,4 +310,25 @@ test('texto: los párrafos largos van justificados; títulos y tarjetas, no', as
         ['.section-card-desc p', 'justify'],
         ['.section-card-desc-title', 'start'],
     ]);
+});
+
+test('portada: un logo por tema, editable en el CMS', async ({ page }) => {
+    await page.goto('/');
+    const [oscuro, claro] = [page.locator('.hero-logo-img--oscuro'), page.locator('.hero-logo-img--claro')];
+    await expect(oscuro).toBeVisible();
+    await expect(claro).toBeHidden();
+    await page.evaluate(() => localStorage.setItem('gt-theme', 'light'));
+    await page.reload();
+    await expect(claro).toBeVisible();
+    await expect(oscuro).toBeHidden();
+
+    const html = fs.readFileSync('public/html/index.html', 'utf8');
+    const logos = (imagenes) =>
+        [...pintar(html, { textos: {}, imagenes, listas: {} }).matchAll(/<img[^>]*hero-logo-img--[^>]*>/g)].map(
+            ([img]) => img.match(/src="([^"]*)"/)[1]
+        );
+    const [a, b] = [{ ruta: '/img_video/cms/a.webp' }, { ruta: '/img_video/cms/b.webp' }];
+    expect(logos({ 'hero/imagen': a, 'hero/imagen-claro': b })).toEqual([a.ruta, b.ruta]);
+    // Mientras el CMS no tenga el del modo claro, se usa el mismo en los dos
+    expect(logos({ 'hero/imagen': a })).toEqual([a.ruta, a.ruta]);
 });

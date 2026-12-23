@@ -58,6 +58,12 @@ const PALABRAS = {
     tema: 'tema',
 };
 
+/** Nombres fijos, para lo que no se entiende por su posición en la página. */
+const FIJAS = {
+    'hero/imagen': 'Logo en modo oscuro',
+    'hero/imagen-claro': 'Logo en modo claro',
+};
+
 const corto = (t, n = 38) => {
     const s = t.replace(/\s+/g, ' ').trim();
     return s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s;
@@ -164,7 +170,7 @@ export function etiquetasDePaginas(raiz) {
         for (const x of filas) {
             let rol = x.seccion === 'seo' ? (SEO[x.base] ?? ROL[x.base]) : (ROL[x.base] ?? x.base);
             if (x.rep && !x.grupo) rol += ` (${x.rep.nombre} ${x.rep.numero})`;
-            x.etiqueta = x.texto ? `${rol} «${x.texto}»` : rol;
+            x.etiqueta = FIJAS[x.clave] ?? (x.texto ? `${rol} «${x.texto}»` : rol);
             const k = `${x.seccion}|${x.grupo}|${x.etiqueta}`;
             cuantas[k] = (cuantas[k] ?? 0) + 1;
             x.veces = cuantas[k];
