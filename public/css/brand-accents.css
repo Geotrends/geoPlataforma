@@ -28,9 +28,10 @@
   text-decoration: underline;
 }
 
-/* Footer: siempre sobre fondo oscuro (Verde Bosque; Topographic Earth en el tema claro) */
+/* Footer: siempre sobre fondo oscuro (Verde Bosque; Tierra oscuro en el tema claro) */
+html:not([data-theme="dark"]) .footer,
 html:not([data-theme="dark"]) .footer :is(.footer-overlay, .footer-bg-fallback) {
-  background: var(--gt-tierra);
+  background: var(--gt-tierra-oscuro) !important;
 }
 html .footer a {
   color: var(--gt-claro);
@@ -40,37 +41,38 @@ html .footer a:focus-visible {
   color: var(--gt-lime);
 }
 
-/* Navbar: cristal Gris Profundo (Topographic Earth en el tema claro) (más opaco para sostener el contraste del texto).
-   Dentro de la barra, los tokens de texto/acento son los del tema oscuro; los menús desplegables
-   y el panel móvil del tema claro recuperan los tokens claros. */
+/* Navbar: cristal oscuro en el tema oscuro y blanco en el claro (tokens --gt-navbar-* de brand.css) */
 .navbar .nav-container {
-  --gt-texto: var(--gt-claro);
-  --gt-acento: var(--gt-lime);
+  --gt-texto: var(--gt-navbar-texto);
+  --gt-acento: var(--gt-navbar-activo);
 }
 html:not([data-theme="dark"]) .navbar .nav-container,
 html:not([data-theme="dark"]) .navbar.scrolled .nav-container,
 html:not([data-theme="dark"]) .navbar.scrolled.section-image .nav-container,
 html:not([data-theme="dark"]) .navbar.scrolled.section-dark .nav-container {
-  background: rgb(var(--gt-oscuro-rgb) / max(0.95, var(--gt-opaco))) !important;
+  background: var(--gt-navbar) !important;
 }
 html:not([data-theme="dark"]) .navbar .nav-dropdown-menu,
-html:not([data-theme="dark"]) .navbar .nav-services-panel,
 html:not([data-theme="dark"]) .navbar.nav-mobile-open .nav-links {
-  --gt-texto: var(--gt-gris-profundo);
-  --gt-acento: var(--gt-oscuro);
+  background: var(--gt-superficie) !important;
 }
 html:not([data-theme="dark"]) .navbar .nav-links > li > a,
 html:not([data-theme="dark"]) .navbar .nav-links > li > .nav-dropdown-toggle {
-  color: var(--gt-claro);
+  color: var(--gt-navbar-texto);
 }
-html:not([data-theme="dark"]) .navbar.nav-mobile-open .nav-links > li > a,
-html:not([data-theme="dark"]) .navbar.nav-mobile-open .nav-links > li > .nav-dropdown-toggle {
-  color: var(--gt-gris-profundo);
+/* El HTML trae el logo en negativo, para el tema oscuro */
+html:not([data-theme="dark"]) .navbar .logo-img {
+  content: url('../img_video/brand/isotipo-verde.webp');
+}
+@media (min-width: 901px) {
+  html:not([data-theme="dark"]) .navbar .logo-img {
+    content: url('../img_video/brand/logo-positivo.webp');
+  }
 }
 
 /* ---- Navbar unificado (todas las páginas, ambos temas) ----
-   Las páginas de Contacto, Nosotros, Blog, Servicios, etc. traían reglas del tema claro que asumían una barra
-   clara (franja blanca, texto oscuro). La marca usa siempre la píldora oscura con texto claro. */
+   Las páginas de Contacto, Nosotros, Blog, Servicios, etc. traían reglas propias (franja blanca, bordes, sombras).
+   Aquí se anulan: en todo el sitio es la misma píldora. */
 html body .navbar,
 html body .navbar.scrolled,
 html body .navbar.scrolled.section-image,
@@ -83,34 +85,39 @@ html body .navbar.scrolled.section-dark {
 }
 html body .navbar .nav-container,
 html body .navbar.scrolled .nav-container {
-  background: rgb(var(--gt-oscuro-rgb) / max(0.95, var(--gt-opaco))) !important;
-  border: 1px solid rgba(152, 160, 157, 0.35) !important;
+  background: var(--gt-navbar) !important;
+  border: 1px solid var(--gt-navbar-borde) !important;
   border-radius: 50px !important;
-  box-shadow: none !important;
+  box-shadow: var(--gt-navbar-sombra) !important;
+}
+/* Nosotros lleva un video detrás: en oscuro la píldora va casi opaca */
+html[data-theme="dark"] body.page-about .navbar .nav-container {
+  background: var(--gt-navbar) !important;
+  border: 1px solid var(--gt-grid-gray) !important;
 }
 html body .navbar .nav-hamburger-bar,
 html body .navbar.scrolled .nav-hamburger-bar {
-  background: var(--gt-claro) !important;
+  background: var(--gt-navbar-texto) !important;
 }
 html body .navbar .nav-theme-btn,
 html body .navbar.scrolled .nav-theme-btn {
-  color: var(--gt-claro) !important;
+  color: var(--gt-navbar-texto) !important;
   background: transparent !important;
-  border: 1px solid var(--gt-grid-gray) !important;
+  border: 1px solid var(--gt-borde) !important;
 }
 html body .navbar .nav-theme-btn:hover,
 html body .navbar.scrolled .nav-theme-btn:hover {
-  background: rgb(var(--gt-claro-rgb) / 0.14) !important;
+  background: var(--gt-acento-hover-bg) !important;
 }
 @media (min-width: 901px) {
   html body .navbar .nav-links > li > a,
   html body .navbar.scrolled .nav-links > li > a,
   html body .navbar .nav-links > li > .nav-dropdown-toggle,
   html body .navbar.scrolled .nav-links > li > .nav-dropdown-toggle {
-    color: var(--gt-claro) !important;
+    color: var(--gt-navbar-texto) !important;
   }
   html body .navbar .nav-links > li > a.active,
   html body .navbar .nav-links > li > a[aria-current="page"] {
-    color: var(--gt-lime) !important;
+    color: var(--gt-navbar-activo) !important;
   }
 }

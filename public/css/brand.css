@@ -23,6 +23,14 @@
   --gt-oscuro-rgb: 60 60 59;
   --gt-opaco: 0; /* 1 vuelve sólidos los textos y paneles translúcidos: max(0.85, var(--gt-opaco)) */
   --gt-borde: var(--gt-grid-gray);
+  --gt-realce: var(--gt-lime); /* fondo de textos resaltados y etiquetas, con texto Gris Profundo */
+
+  /* Navbar */
+  --gt-navbar: rgb(60 60 59 / 0.95);
+  --gt-navbar-texto: var(--gt-blanco);
+  --gt-navbar-activo: var(--gt-lime);
+  --gt-navbar-borde: rgb(152 160 157 / 0.35);
+  --gt-navbar-sombra: none;
 
   /* Semánticos: tema oscuro (predeterminado) */
   --gt-superficie: var(--gt-gris-profundo);
@@ -44,26 +52,42 @@
   --gt-r-pill: 9999px;
 }
 
-/* Tema claro (opcional), en tonos tierra: Beige Neutro de lienzo, Gris Profundo para el texto, Topographic Earth en
-   acentos y superficies oscuras (Beige sobre Tierra: 7,8:1) y Terracota Acústico en bordes y detalles, nunca en texto.
-   Solo colores puros de la paleta: sin tonos intermedios ni mezclas. */
+/* Tema claro (opcional), «arena y terracota»: lienzo blanco cálido, franjas de arena, tarjetas blancas y Terracota
+   como color de acción. Parte del brandbook y añade variantes propias para la web, porque los tonos puros no
+   alcanzan: el Terracota (#E6733C) no llega a 4,5:1 con texto blanco y el Beige a pantalla completa pesa demasiado. */
 html:not([data-theme="dark"]) {
-  --gt-claro: var(--gt-beige);
-  --gt-claro-rgb: 250 243 223;
-  --gt-velo-rgb: 250 243 223;
+  /* Variantes para la web */
+  --gt-arena: #F7EFE4;             /* de Beige: franjas de sección */
+  --gt-terracota-oscuro: #B04A20;  /* de Terracota: botones, enlaces y texto de acento */
+  --gt-terracota-claro: #FBE8DD;   /* de Terracota: fondo de iconos, etiquetas y resaltados */
+  --gt-tierra-oscuro: #4B3529;     /* de Tierra: pie de página y banda «Únete al equipo» */
+  --gt-borde-control: #D6C2AC;     /* campos y filtros: más marcado que --gt-borde */
+  --gt-sombra: 0 4px 20px rgb(98 69 52 / 0.07);
+
+  --gt-claro: #FDFBF7;
+  --gt-claro-rgb: 253 251 247;
+  --gt-velo-rgb: 253 251 247;
   --gt-oscuro: var(--gt-tierra);
   --gt-oscuro-rgb: 98 69 52;
   --gt-opaco: 1;
-  --gt-borde: var(--gt-terracota);
-  --gt-superficie: var(--gt-beige);
-  --gt-superficie-alt: var(--gt-tierra);
+  --gt-borde: #EDE0D0;
+  --gt-realce: var(--gt-terracota-claro);
+
+  --gt-navbar: rgb(255 255 255 / 0.94);
+  --gt-navbar-texto: var(--gt-gris-profundo);
+  --gt-navbar-activo: var(--gt-terracota-oscuro);
+  --gt-navbar-borde: var(--gt-borde);
+  --gt-navbar-sombra: 0 6px 24px rgb(98 69 52 / 0.1);
+
+  --gt-superficie: #fff;
+  --gt-superficie-alt: var(--gt-arena);
   --gt-texto: var(--gt-gris-profundo);
-  --gt-acento: var(--gt-tierra);
-  --gt-acento-hover-bg: transparent;
-  --gt-sobre-acento: var(--gt-beige);
-  --gt-enlace: var(--gt-tierra);
+  --gt-acento: var(--gt-terracota-oscuro);
+  --gt-acento-hover-bg: var(--gt-terracota-claro);
+  --gt-sobre-acento: #fff;
+  --gt-enlace: var(--gt-terracota-oscuro);
   --gt-ok: var(--gt-verde-bosque);
-  --gt-foco: var(--gt-tierra);
+  --gt-foco: var(--gt-terracota-oscuro);
 }
 
 /* Foco visible con contraste suficiente en ambos temas */
