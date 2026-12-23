@@ -48,7 +48,7 @@
                         <li hidden><a href="representaciones-distribucion.html">Representación y Distribución</a></li>
                     </ul>
                 </li>
-                <li><a data-cms="global-menu/enlace-5" href="proyectos.html">Proyectos</a></li>
+                <li><a data-cms="global-menu/enlace-5" href="#proyectos">Proyectos</a></li>
                 <li><a data-cms="global-menu/enlace-6" href="nosotros.html">Nosotros</a></li>
                 <li><a data-cms="global-menu/enlace-7" href="trabaja-con-nosotros.html">Trabaja con nosotros</a></li>
                 <li><a data-cms="global-menu/enlace-8" href="blog.html">Blog</a></li>
@@ -400,113 +400,305 @@
         <div class="tech-panel-backdrop" id="tech-panel-backdrop" aria-hidden="true"></div>
     </section>
 
-    <section class="process-section home-projects-section">
+    <section id="proyectos" class="process-section home-projects-section" aria-labelledby="proyectos-titulo">
         <div class="process-section-bg" aria-hidden="true"></div>
         <div class="home-projects-video-wrap" aria-hidden="true">
             <video data-cms="@data-poster=process-section/video-portada" class="home-projects-video-bg" muted loop playsinline preload="none" data-poster="/img_video/home/proyectosInicio-poster.webp">
                 <source data-cms="@src=process-section/video" src="../img_video/home/proyectosInicio.mp4?v=3" type="video/mp4">
             </video>
         </div>
-        <h2 data-cms="process-section/titulo" class="process-title">Proyectos Que Transforman Territorios</h2>
+        <h2 data-cms="process-section/titulo" id="proyectos-titulo" class="process-title">Proyectos Que Transforman Territorios</h2>
+        <div class="proyectos-filtros">
+            <div class="proyectos-filtros-tipo" role="group" aria-labelledby="proyectos-titulo">
+                <button data-cms="proyectos-filters-container/boton" type="button" class="proyectos-filtro" data-tipo="all" aria-pressed="true">Todos</button>
+                <button data-cms="proyectos-filters-container/boton-2" type="button" class="proyectos-filtro" data-tipo="ciudades" aria-pressed="false">Ciudades</button>
+                <button data-cms="proyectos-filters-container/boton-3" type="button" class="proyectos-filtro" data-tipo="industria" aria-pressed="false">Industria</button>
+            </div>
+            <div data-cms="aria-label=proyectos-filters-container/accesible-2" class="proyectos-filtros-servicio" data-cms-lista="filtro" role="group" aria-label="Filtrar proyectos por servicio">
+                <button type="button" class="proyectos-filtro" data-servicio="iot" data-cms-item="iot" data-cms="data-servicio=.id; .etiqueta" aria-pressed="false">IoT</button>
+                <button type="button" class="proyectos-filtro" data-servicio="mapas-ruido" data-cms-item="mapas-ruido" data-cms="data-servicio=.id; .etiqueta" aria-pressed="false">Mapas de ruido</button>
+                <button type="button" class="proyectos-filtro" data-servicio="webgis" data-cms-item="webgis" data-cms="data-servicio=.id; .etiqueta" aria-pressed="false">Ecosistemas WEBGIS</button>
+                <button type="button" class="proyectos-filtro" data-servicio="descontaminacion" data-cms-item="descontaminacion" data-cms="data-servicio=.id; .etiqueta" aria-pressed="false">Descontaminación acústica</button>
+                <button type="button" class="proyectos-filtro" data-servicio="geoespacial" data-cms-item="geoespacial" data-cms="data-servicio=.id; .etiqueta" aria-pressed="false">Analítica geoespacial</button>
+                <button type="button" class="proyectos-filtro" data-servicio="control-ruido" data-cms-item="control-ruido" data-cms="data-servicio=.id; .etiqueta" aria-pressed="false">Control de ruido</button>
+                <button type="button" class="proyectos-filtro" data-servicio="modelacion-ruido" data-cms-item="modelacion-ruido" data-cms="data-servicio=.id; .etiqueta" aria-pressed="false">Modelación de ruido</button>
+                <button type="button" class="proyectos-filtro" data-servicio="holografia-acustica" data-cms-item="holografia-acustica" data-cms="data-servicio=.id; .etiqueta" aria-pressed="false">Holografía acústica</button>
+                <button type="button" class="proyectos-filtro" data-servicio="modelacion-ruido-subacuatico" data-cms-item="modelacion-ruido-subacuatico" data-cms="data-servicio=.id; .etiqueta" aria-pressed="false">Modelación de ruido subacuático</button>
+                <button type="button" class="proyectos-filtro" data-servicio="medicion-ruido-subacuatico" data-cms-item="medicion-ruido-subacuatico" data-cms="data-servicio=.id; .etiqueta" aria-pressed="false">Medición de ruido subacuático</button>
+                <button type="button" class="proyectos-filtro" data-servicio="fotogrametria" data-cms-item="fotogrametria" data-cms="data-servicio=.id; .etiqueta" aria-pressed="false">Fotogrametría</button>
+            </div>
+        </div>
+        <p class="visually-hidden" id="proyectos-status" role="status"></p>
+        <p data-cms="proyectos-content/parrafo-2" class="proyectos-vacio" id="proyectos-vacio" hidden>No hay proyectos disponibles</p>
         <div class="home-projects-carousel-wrap">
             <button data-cms="aria-label=process-section/accesible" type="button" class="home-projects-carousel-prev carousel-btn" aria-label="Anterior">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
             </button>
             <div class="home-projects-carousel">
-                <div class="home-projects-track" id="home-projects-track" data-cms-lista="proyectoInicio">
-                    <a data-cms-item="refineria-cartagena" href="proyectos.html?proyecto=refineria-cartagena" class="home-project-card" aria-label="Ver proyecto Refinería Cartagena" data-cms="href=proyectos.html?proyecto={.id}; aria-label=Ver proyecto {.titulo}">
-                        <div class="home-project-card-img" data-cms="@fondo=.imagen" style="background-image: url('../img_video/industria/controlRuido/refineria/portada.webp');"></div>
-                        <div class="home-project-card-content">
-                            <h3 class="home-project-card-title" data-cms=".titulo">Refinería Cartagena</h3>
-                            <p class="home-project-card-desc" data-cms=".resumen">Diseño de composición de chaqueta acústica para reducir los niveles de ruido emitidos por equipo Turbo Expander Unidad 002.</p>
-                        </div>
-                    </a>
-                    <a data-cms-item="arclad" href="proyectos.html?proyecto=arclad" class="home-project-card" aria-label="Ver proyecto ARCLAD" data-cms="href=proyectos.html?proyecto={.id}; aria-label=Ver proyecto {.titulo}">
-                        <div class="home-project-card-img" data-cms="@fondo=.imagen" style="background-image: url('../img_video/industria/modelacionRuido/evaluacionImpacto/portada.webp');"></div>
-                        <div class="home-project-card-content">
-                            <h3 class="home-project-card-title" data-cms=".titulo">ARCLAD</h3>
-                            <p class="home-project-card-desc" data-cms=".resumen">Control de ruido, clasificación de fuentes, modelación acústica y fotogrametría para generación de gemelo digital.</p>
-                        </div>
-                    </a>
-                    <a data-cms-item="alma-magdalena" href="proyectos.html?proyecto=alma-magdalena" class="home-project-card" aria-label="Ver proyecto Alma Magdalena" data-cms="href=proyectos.html?proyecto={.id}; aria-label=Ver proyecto {.titulo}">
-                        <div class="home-project-card-img" data-cms="@fondo=.imagen" style="background-image: url('../img_video/industria/controlRuido/embarcacion/portada.webp');"></div>
-                        <div class="home-project-card-content">
-                            <h3 class="home-project-card-title" data-cms=".titulo">Alma Magdalena</h3>
-                            <p class="home-project-card-desc" data-cms=".resumen">Diseño de control de ruido para el crucero de lujo AMAMAGDALENA de la compañía AmaWaterways.</p>
-                        </div>
-                    </a>
-                    <a data-cms-item="cerrejon" href="proyectos.html?proyecto=cerrejon" class="home-project-card" aria-label="Ver proyecto Cerrejón" data-cms="href=proyectos.html?proyecto={.id}; aria-label=Ver proyecto {.titulo}">
-                        <div class="home-project-card-img" data-cms="@fondo=.imagen" style="background-image: url('../img_video/industria/holografia/zonaRegulacion/interna.webp');"></div>
-                        <div class="home-project-card-content">
-                            <h3 class="home-project-card-title" data-cms=".titulo">Cerrejón</h3>
-                            <p class="home-project-card-desc" data-cms=".resumen">Holografía acústica para identificación de emisión acústica en ductería y optimización de estrategias de control.</p>
-                        </div>
-                    </a>
-                    <a data-cms-item="cafe-verde" href="proyectos.html?proyecto=cafe-verde" class="home-project-card" aria-label="Ver proyecto Café Verde" data-cms="href=proyectos.html?proyecto={.id}; aria-label=Ver proyecto {.titulo}">
-                        <div class="home-project-card-img" data-cms="@fondo=.imagen" style="background-image: url('../img_video/industria/holografia/cafeVerde/portada.webp');"></div>
-                        <div class="home-project-card-content">
-                            <h3 class="home-project-card-title" data-cms=".titulo">Café Verde</h3>
-                            <p class="home-project-card-desc" data-cms=".resumen">Uso de holografía acústica para determinación de componentes de mayor emisión en tren de maquinaria.</p>
-                        </div>
-                    </a>
-                    <a data-cms-item="segovia" href="proyectos.html?proyecto=segovia" class="home-project-card" aria-label="Ver proyecto Segovia" data-cms="href=proyectos.html?proyecto={.id}; aria-label=Ver proyecto {.titulo}">
-                        <div class="home-project-card-img" data-cms="@fondo=.imagen" style="background-image: url('../img_video/industria/medicionVibraciones/portada.webp');"></div>
-                        <div class="home-project-card-content">
-                            <h3 class="home-project-card-title" data-cms=".titulo">Segovia</h3>
-                            <p class="home-project-card-desc" data-cms=".resumen">Caracterización del perfil vibratorio de compresores mediante acelerómetros triaxiales.</p>
-                        </div>
-                    </a>
-                    <a data-cms-item="ccr-palagua" href="proyectos.html?proyecto=ccr-palagua" class="home-project-card" aria-label="Ver proyecto CCR Palagua" data-cms="href=proyectos.html?proyecto={.id}; aria-label=Ver proyecto {.titulo}">
-                        <div class="home-project-card-img" data-cms="@fondo=.imagen" style="background-image: url('../img_video/industria/controlRuido/estaciones/portada.webp');"></div>
-                        <div class="home-project-card-content">
-                            <h3 class="home-project-card-title" data-cms=".titulo">CCR Palagua</h3>
-                            <p class="home-project-card-desc" data-cms=".resumen">Control de ruido para estaciones compresoras y levantamiento fotogramétrico para modelo digital de terreno Oil&Gas.</p>
-                        </div>
-                    </a>
-                    <a data-cms-item="spia" href="proyectos.html?proyecto=spia" class="home-project-card" aria-label="Ver proyecto SPIA" data-cms="href=proyectos.html?proyecto={.id}; aria-label=Ver proyecto {.titulo}">
-                        <div class="home-project-card-img" data-cms="@fondo=.imagen" style="background-image: url('../img_video/industria/modelacionRuidoSubacuatico/puertoIndustria/portada.webp');"></div>
-                        <div class="home-project-card-content">
-                            <h3 class="home-project-card-title" data-cms=".titulo">SPIA</h3>
-                            <p class="home-project-card-desc" data-cms=".resumen">Medición y modelación de ruido subacuático mediante hidrófonos y algoritmos de trazados de rayos para evaluación de impacto acústico.</p>
-                        </div>
-                    </a>
-                    <a data-cms-item="cornare" href="proyectos.html?proyecto=cornare" class="home-project-card" data-home-img-fit="contain" aria-label="Ver proyecto CORNARE - Municipio de Rionegro" data-cms="href=proyectos.html?proyecto={.id}; aria-label=Ver proyecto {.titulo}">
-                        <div class="home-project-card-img" data-cms="@fondo=.imagen" style="background-image: url('../img_video/ciudades/ecosistemasGIS/cornare/portada.webp');"></div>
-                        <div class="home-project-card-content">
-                            <h3 class="home-project-card-title" data-cms=".titulo">CORNARE - Municipio de Rionegro</h3>
-                            <p class="home-project-card-desc" data-cms=".resumen">Sistemas de monitoreo IoT, actualización del mapa de ruido, ecosistema WEBGIS y plan de descontaminación acústica para gestión ambiental territorial.</p>
-                        </div>
-                    </a>
-                    <a data-cms-item="modelo-gestion-medellin" href="proyectos.html?proyecto=modelo-gestion-medellin" class="home-project-card" aria-label="Ver proyecto Modelo de Gestión Medellín" data-cms="href=proyectos.html?proyecto={.id}; aria-label=Ver proyecto {.titulo}">
-                        <div class="home-project-card-img" data-cms="@fondo=.imagen" style="background-image: url('../img_video/ciudades/iot/modeloGestion/interna.webp');"></div>
-                        <div class="home-project-card-content">
-                            <h3 class="home-project-card-title" data-cms=".titulo">Modelo de Gestión Medellín</h3>
-                            <p class="home-project-card-desc" data-cms=".resumen">Sistemas IoT para gestión de zonas acústicamente saturadas y modelo de gestión de ruido adoptado mediante decreto municipal.</p>
-                        </div>
-                    </a>
-                    <a data-cms-item="amva-usb" href="proyectos.html?proyecto=amva-usb" class="home-project-card" data-home-img-fit="contain" aria-label="Ver proyecto AMVA-USB" data-cms="href=proyectos.html?proyecto={.id}; aria-label=Ver proyecto {.titulo}">
-                        <div class="home-project-card-img" data-cms="@fondo=.imagen" style="background-image: url('../img_video/ciudades/ecosistemasGIS/amva/portada.webp?v=3');"></div>
-                        <div class="home-project-card-content">
-                            <h3 class="home-project-card-title" data-cms=".titulo">AMVA-USB</h3>
-                            <p class="home-project-card-desc" data-cms=".resumen">Monitoreo urbano y soluciones geoespaciales para el Área Metropolitana del Valle de Aburrá mediante sistemas IoT y plataformas de información territorial.</p>
-                        </div>
-                    </a>
-                    <a data-cms-item="observatorio-envigado" href="proyectos.html?proyecto=observatorio-envigado" class="home-project-card" data-home-img-fit="contain" aria-label="Ver proyecto Observatorio Envigado" data-cms="href=proyectos.html?proyecto={.id}; aria-label=Ver proyecto {.titulo}">
-                        <div class="home-project-card-img" data-cms="@fondo=.imagen" style="background-image: url('../img_video/ciudades/ecosistemasGIS/observatorio/portada.webp?v=2');"></div>
-                        <div class="home-project-card-content">
-                            <h3 class="home-project-card-title" data-cms=".titulo">Observatorio Envigado</h3>
-                            <p class="home-project-card-desc" data-cms=".resumen">Ecosistema digital para gestión de información ambiental con módulos de ingesta, capas cartográficas y análisis de tendencias de sensores.</p>
-                        </div>
-                    </a>
+                <div class="home-projects-track" id="home-projects-track" data-cms-lista="proyecto">
+                    <article class="proyecto-card" data-cms-item="refineria-cartagena" data-proyecto="refineria-cartagena" data-proyecto-categoria="industria" data-servicios="control-ruido" data-etiquetas="Control de ruido"
+                        data-proyecto-titulo="Refinería"
+                        data-proyecto-ano="2025"
+                        data-proyecto-cliente="Aislaterm – Ecopetrol"
+                        data-proyecto-desc="Diseño de composición de chaqueta acústica para reducir los niveles de ruido emitidos por equipo Turbo Expander Unidad 002 en Refinería Cartagena."
+                        data-proyecto-desc-full="Diseño de composición de chaqueta acústica para reducir los niveles de ruido emitidos por equipo Turbo Expander Unidad 002 en Refinería Cartagena."
+                        data-proyecto-img="/img_video/industria/controlRuido/refineria/interna.webp"
+                        data-proyecto-portada="/img_video/industria/controlRuido/refineria/portada.webp">
+                        <a href="?proyecto=refineria-cartagena#proyectos" class="proyecto-card-link" aria-haspopup="dialog" aria-label="Ver detalle: Refinería Cartagena">
+                            <img class="proyecto-card-img" src="/img_video/industria/controlRuido/refineria/portada.webp" alt="" loading="lazy" decoding="async">
+                            <div class="proyecto-card-content">
+                                <h3 class="proyecto-card-title">Refinería Cartagena</h3>
+                                <p class="proyecto-card-desc">Diseño de composición de chaqueta acústica para reducir los niveles de ruido emitidos por equipo Turbo Expander Unidad 002.</p>
+                            </div>
+                        </a>
+                    </article>
+                    <article class="proyecto-card" data-cms-item="arclad" data-proyecto="arclad" data-proyecto-categoria="industria" data-servicios="control-ruido clasificacion-fuentes modelacion-ruido fotogrametria" data-etiquetas="Control de ruido|Clasificación de fuentes|Modelación de ruido|Fotogrametría" data-ampliable="modelacion-ruido"
+                        data-proyecto-titulo="Generador de energía"
+                        data-proyecto-ano="2025"
+                        data-proyecto-cliente="ARclad"
+                        data-proyecto-desc="Diseño de barrera acústica para el control de ruido en generador Cummins."
+                        data-proyecto-desc-full="Diseño de barrera acústica para el control de ruido en generador Cummins."
+                        data-proyecto-img="/img_video/industria/controlRuido/generadores/interna.webp"
+                        data-proyecto-portada="/img_video/industria/controlRuido/generadores/portada.mp4"
+                        data-proyecto-poster="/img_video/industria/controlRuido/generadores/portada-poster.webp"
+                        data-proyecto-titulo-clasificacion-fuentes="Medición de ruido de emisión y ambiental"
+                        data-proyecto-desc-clasificacion-fuentes="Remoción de fuentes exógenas mediante procesamiento de audio y etiquetado para estimar el impacto acústico real."
+                        data-proyecto-desc-full-clasificacion-fuentes="MEDICIÓN DE RUIDO DE EMISIÓN Y AMBIENTAL: Remoción de fuentes exógenas mediante procesamiento de audio y etiquetado para estimar el impacto acústico real generado por los procesos productivos de la planta. Este abordaje posibilita cuantificar de manera ingenieril la emisión de ruido sin penalizar el indicador por el aporte de fuentes de ruido externas."
+                        data-proyecto-img-clasificacion-fuentes="/img_video/industria/EtiquetadoAcustico/MedicionEmisionAmbiental/interna.webp"
+                        data-proyecto-portada-clasificacion-fuentes="/img_video/industria/EtiquetadoAcustico/MedicionEmisionAmbiental/portada.webp"
+                        data-proyecto-titulo-modelacion-ruido="Evaluación de impacto acústico"
+                        data-proyecto-desc-modelacion-ruido="Simulación acústica a detalle que posibilita la determinación de las fuentes individuales de ruido y su interacción."
+                        data-proyecto-desc-full-modelacion-ruido="Simulación acústica a detalle que posibilita la determinación de las fuentes individuales de ruido y su interacción en conjunto para evaluar el cumplimiento normativo. El proyecto incluye el levantamiento fotogramétrico para la generación del modelo digital de terreno y de la infraestructura 3D de la planta. En adición, la estimación de escenarios pre y post control como apoyo a procesos de ingeniería y mantenimiento."
+                        data-proyecto-img-modelacion-ruido="/img_video/industria/modelacionRuido/evaluacionImpacto/interna.webp"
+                        data-proyecto-portada-modelacion-ruido="/img_video/industria/modelacionRuido/evaluacionImpacto/portada.webp"
+                        data-proyecto-titulo-fotogrametria="Modelo 3D de infraestructura"
+                        data-proyecto-desc-fotogrametria="Levantamiento fotogramétrico mediante dron para generación de modelo tridimensional."
+                        data-proyecto-desc-full-fotogrametria="Levantamiento fotogramétrico mediante dron para la generación de modelo tridimensional usado en gemelo digital."
+                        data-proyecto-img-fotogrametria="/img_video/industria/fotogrametria/modelo3d/interna.webp"
+                        data-proyecto-portada-fotogrametria="/img_video/industria/fotogrametria/modelo3d/portada.webp">
+                        <a href="?proyecto=arclad#proyectos" class="proyecto-card-link" aria-haspopup="dialog" aria-label="Ver detalle: ARCLAD">
+                            <img class="proyecto-card-img" src="/img_video/industria/modelacionRuido/evaluacionImpacto/portada.webp" alt="" loading="lazy" decoding="async">
+                            <div class="proyecto-card-content">
+                                <h3 class="proyecto-card-title">ARCLAD</h3>
+                                <p class="proyecto-card-desc">Control de ruido, clasificación de fuentes, modelación acústica y fotogrametría para generación de gemelo digital.</p>
+                            </div>
+                        </a>
+                    </article>
+                    <article class="proyecto-card" data-cms-item="alma-magdalena" data-proyecto="alma-magdalena" data-proyecto-categoria="industria" data-servicios="control-ruido" data-etiquetas="Control de ruido"
+                        data-proyecto-titulo="Embarcación"
+                        data-proyecto-ano="2025"
+                        data-proyecto-cliente="Aislaterm – Ecopetrol"
+                        data-proyecto-desc="Diseño de control de ruido para el crucero de lujo AMAMAGDALENA de la compañía AmaWaterways."
+                        data-proyecto-desc-full="Diseño de control de ruido para el crucero de lujo AMAMAGDALENA de la compañía AmaWaterways. El alcance incluyó la zona de motores, unidades auxiliares y especificaciones de confort acústico para cuartos de huéspedes."
+                        data-proyecto-img="/img_video/industria/controlRuido/embarcacion/interna.webp"
+                        data-proyecto-portada="/img_video/industria/controlRuido/embarcacion/portada.webp">
+                        <a href="?proyecto=alma-magdalena#proyectos" class="proyecto-card-link" aria-haspopup="dialog" aria-label="Ver detalle: Alma Magdalena">
+                            <img class="proyecto-card-img" src="/img_video/industria/controlRuido/embarcacion/portada.webp" alt="" loading="lazy" decoding="async">
+                            <div class="proyecto-card-content">
+                                <h3 class="proyecto-card-title">Alma Magdalena</h3>
+                                <p class="proyecto-card-desc">Diseño de control de ruido para el crucero de lujo AMAMAGDALENA de la compañía AmaWaterways.</p>
+                            </div>
+                        </a>
+                    </article>
+                    <article class="proyecto-card" data-cms-item="cerrejon" data-proyecto="cerrejon" data-proyecto-categoria="industria" data-servicios="holografia-acustica" data-etiquetas="Holografía acústica"
+                        data-proyecto-titulo="Zona de regulación"
+                        data-proyecto-ano="2024"
+                        data-proyecto-cliente="HK3 Ingeniería – CCR Ingenieros Asociados"
+                        data-proyecto-desc="Holografía acústica para identificación de emisión acústica en ductería y optimización de estrategias de control."
+                        data-proyecto-desc-full="Uso de holografía acústica con sonda de intensidad tipo pu para la determinación de la emisión acústica en ductería. La necesidad se deriva de poder identificar la contribución individual de cada tramo de tubería y así optimizar la estrategia de control al tratar solo los elementos más relevantes. A su vez, la validación del nivel de atenuación obtenido posterior a la etapa post control."
+                        data-proyecto-img="/img_video/industria/holografia/zonaRegulacion/interna.webp"
+                        data-proyecto-portada="/img_video/industria/holografia/zonaRegulacion/portada.mp4"
+                        data-proyecto-poster="/img_video/industria/holografia/zonaRegulacion/portada-poster.webp">
+                        <a href="?proyecto=cerrejon#proyectos" class="proyecto-card-link" aria-haspopup="dialog" aria-label="Ver detalle: Cerrejón">
+                            <img class="proyecto-card-img" src="/img_video/industria/holografia/zonaRegulacion/interna.webp" alt="" loading="lazy" decoding="async">
+                            <div class="proyecto-card-content">
+                                <h3 class="proyecto-card-title">Cerrejón</h3>
+                                <p class="proyecto-card-desc">Holografía acústica para identificación de emisión acústica en ductería y optimización de estrategias de control.</p>
+                            </div>
+                        </a>
+                    </article>
+                    <article class="proyecto-card" data-cms-item="cafe-verde" data-proyecto="cafe-verde" data-proyecto-categoria="industria" data-servicios="holografia-acustica" data-etiquetas="Holografía acústica"
+                        data-proyecto-titulo="Café verde"
+                        data-proyecto-ano="2023"
+                        data-proyecto-cliente="VECAM – Colcafé"
+                        data-proyecto-desc="Uso de holografía acústica con sonda de intensidad tipo pu para determinación de componentes de mayor emisión en tren de maquinaria."
+                        data-proyecto-desc-full="Uso de holografía acústica con sonda de intensidad tipo pu para la determinación de los componentes de mayor emisión de ruido en tren de maquinaria."
+                        data-proyecto-img="/img_video/industria/holografia/cafeVerde/interna.webp"
+                        data-proyecto-portada="/img_video/industria/holografia/cafeVerde/portada.webp">
+                        <a href="?proyecto=cafe-verde#proyectos" class="proyecto-card-link" aria-haspopup="dialog" aria-label="Ver detalle: Café Verde">
+                            <img class="proyecto-card-img" src="/img_video/industria/holografia/cafeVerde/portada.webp" alt="" loading="lazy" decoding="async">
+                            <div class="proyecto-card-content">
+                                <h3 class="proyecto-card-title">Café Verde</h3>
+                                <p class="proyecto-card-desc">Uso de holografía acústica para determinación de componentes de mayor emisión en tren de maquinaria.</p>
+                            </div>
+                        </a>
+                    </article>
+                    <article class="proyecto-card" data-cms-item="segovia" data-proyecto="segovia" data-proyecto-categoria="industria" data-servicios="medicion-vibraciones" data-etiquetas="Medición de vibraciones"
+                        data-proyecto-titulo="Zona de compresores"
+                        data-proyecto-ano="2023"
+                        data-proyecto-cliente="VECAM – Colcafé"
+                        data-proyecto-desc="Caracterización del perfil vibratorio de compresores mediante acelerómetros triaxiales."
+                        data-proyecto-desc-full="Caracterización del perfil vibratorio de un compresor mediante el uso de acelerómetros triaxiales. El análisis involucró la determinación de la propagación estructural y la evaluación de impacto en estructuras aledañas."
+                        data-proyecto-img="/img_video/industria/medicionVibraciones/interna.webp"
+                        data-proyecto-portada="/img_video/industria/medicionVibraciones/portada.webp">
+                        <a href="?proyecto=segovia#proyectos" class="proyecto-card-link" aria-haspopup="dialog" aria-label="Ver detalle: Segovia">
+                            <img class="proyecto-card-img" src="/img_video/industria/medicionVibraciones/portada.webp" alt="" loading="lazy" decoding="async">
+                            <div class="proyecto-card-content">
+                                <h3 class="proyecto-card-title">Segovia</h3>
+                                <p class="proyecto-card-desc">Caracterización del perfil vibratorio de compresores mediante acelerómetros triaxiales.</p>
+                            </div>
+                        </a>
+                    </article>
+                    <article class="proyecto-card" data-cms-item="ccr-palagua" data-proyecto="ccr-palagua" data-proyecto-categoria="industria" data-servicios="control-ruido fotogrametria" data-etiquetas="Control de ruido|Fotogrametría"
+                        data-proyecto-titulo="Estaciones compresoras"
+                        data-proyecto-ano="2024"
+                        data-proyecto-cliente="HK3 Ingeniería – CCR Ingenieros Asociados"
+                        data-proyecto-desc="Diseño de control de ruido para las estaciones compresoras de Paiva, Filadelfia y Palomino."
+                        data-proyecto-desc-full="Diseño de control de ruido para las estaciones compresoras de Paiva, Filadelfia y Palomino. El alcance incluyó la compatibilización de la operación de múltiples turbocompresores, zona de generación y zona de regulación, entre otras."
+                        data-proyecto-img="/img_video/industria/controlRuido/estaciones/interna.webp"
+                        data-proyecto-portada="/img_video/industria/controlRuido/estaciones/portada.webp"
+                        data-proyecto-titulo-fotogrametria="Modelo digital de terreno"
+                        data-proyecto-ano-fotogrametria="2026"
+                        data-proyecto-cliente-fotogrametria="CCR Ingenieros Asociados"
+                        data-proyecto-desc-fotogrametria="Levantamiento fotogramétrico mediante dron para modelo digital de terreno y de superficie."
+                        data-proyecto-desc-full-fotogrametria="Levantamiento fotogramétrico mediante dron para la generación de modelo digital de terreno y de superficie de infraestructura oil&amp;gas."
+                        data-proyecto-img-fotogrametria="/img_video/industria/fotogrametria/modeloDigital/interna.webp"
+                        data-proyecto-portada-fotogrametria="/img_video/industria/fotogrametria/modeloDigital/portada.webp">
+                        <a href="?proyecto=ccr-palagua#proyectos" class="proyecto-card-link" aria-haspopup="dialog" aria-label="Ver detalle: CCR Palagua">
+                            <img class="proyecto-card-img" src="/img_video/industria/controlRuido/estaciones/portada.webp" alt="" loading="lazy" decoding="async">
+                            <div class="proyecto-card-content">
+                                <h3 class="proyecto-card-title">CCR Palagua</h3>
+                                <p class="proyecto-card-desc">Control de ruido para estaciones compresoras y levantamiento fotogramétrico para modelo digital de terreno Oil&amp;Gas.</p>
+                            </div>
+                        </a>
+                    </article>
+                    <article class="proyecto-card" data-cms-item="spia" data-proyecto="spia" data-proyecto-categoria="industria" data-servicios="modelacion-ruido-subacuatico medicion-ruido-subacuatico" data-etiquetas="Modelación de ruido subacuático|Medición de ruido subacuático" data-ampliable="modelacion-ruido-subacuatico"
+                        data-proyecto-titulo="Sociedad Puerto Industria Aguadulce"
+                        data-proyecto-ano="2025"
+                        data-proyecto-cliente="Aqua&amp;Terra"
+                        data-proyecto-desc="Medición y modelación de ruido subacuático para evaluación de impacto acústico."
+                        data-proyecto-desc-full="Medición de ruido subacuático mediante hidrófonos para la determinación del impacto acústico en medio acuático bajo criterios internacionales aceptados."
+                        data-proyecto-portada="/img_video/industria/modelacionRuidoSubacuatico/puertoIndustria/portada.webp"
+                        data-proyecto-desc-modelacion-ruido-subacuatico="Modelación de ruido subacuático a través de algoritmos de trazados de rayos."
+                        data-proyecto-desc-full-modelacion-ruido-subacuatico="Modelación de ruido subacuático a través de algoritmos de trazados de rayos para representar de manera adecuada la propagación del ruido acorde con las condiciones del medio acuático y el perfil batimétrico del área de estudio. El enfoque fue determinar el impacto generado por actividades de hincado en la ampliación del puerto."
+                        data-proyecto-img-modelacion-ruido-subacuatico="/img_video/industria/modelacionRuidoSubacuatico/puertoIndustria/interna.webp"
+                        data-proyecto-portada-modelacion-ruido-subacuatico="/img_video/industria/modelacionRuidoSubacuatico/puertoIndustria/portada.webp"
+                        data-proyecto-desc-medicion-ruido-subacuatico="Medición de ruido subacuático mediante hidrófonos para determinación de impacto acústico."
+                        data-proyecto-desc-full-medicion-ruido-subacuatico="Medición de ruido subacuático mediante hidrófonos para la determinación del impacto acústico en medio acuático bajo criterios internacionales aceptados (NOAH, entre otros)."
+                        data-proyecto-img-medicion-ruido-subacuatico="/img_video/industria/medicionRuidoSubacuatico/puertoIndustria/interna.webp"
+                        data-proyecto-portada-medicion-ruido-subacuatico="/img_video/industria/medicionRuidoSubacuatico/puertoIndustria/portada.webp">
+                        <a href="?proyecto=spia#proyectos" class="proyecto-card-link" aria-haspopup="dialog" aria-label="Ver detalle: SPIA">
+                            <img class="proyecto-card-img" src="/img_video/industria/modelacionRuidoSubacuatico/puertoIndustria/portada.webp" alt="" loading="lazy" decoding="async">
+                            <div class="proyecto-card-content">
+                                <h3 class="proyecto-card-title">SPIA</h3>
+                                <p class="proyecto-card-desc">Medición y modelación de ruido subacuático mediante hidrófonos y algoritmos de trazados de rayos para evaluación de impacto acústico.</p>
+                            </div>
+                        </a>
+                    </article>
+                    <article class="proyecto-card" data-cms-item="cornare" data-proyecto="cornare" data-proyecto-categoria="ciudades" data-servicios="iot mapas-ruido webgis descontaminacion" data-etiquetas="IoT|Mapas de ruido|Ecosistemas WEBGIS|Descontaminación acústica" data-ampliable="mapas-ruido webgis"
+                        data-proyecto-titulo="CORNARE - Municipio de Rionegro"
+                        data-proyecto-ano="2025"
+                        data-proyecto-cliente="Universidad de Antioquia - CORNARE"
+                        data-proyecto-desc="Soluciones integrales para gestión ambiental y territorial"
+                        data-proyecto-img="/img_video/ciudades/iot/cornare/interna.webp"
+                        data-proyecto-portada-iot="/img_video/ciudades/iot/cornare/portada.mp4"
+                        data-proyecto-poster-iot="/img_video/ciudades/iot/cornare/portada-poster.webp"
+                        data-proyecto-img-mapas-ruido="/img_video/ciudades/mapasRuido/cornare/interna.webp"
+                        data-proyecto-portada-mapas-ruido="/img_video/ciudades/mapasRuido/cornare/portada.webp"
+                        data-proyecto-img-webgis="/img_video/ciudades/ecosistemasGIS/cornare/interna.webp"
+                        data-proyecto-portada-webgis="/img_video/ciudades/ecosistemasGIS/cornare/portada.webp"
+                        data-proyecto-img-descontaminacion="/img_video/ciudades/descontaminacion/cornare/interna.webp"
+                        data-proyecto-portada-descontaminacion="/img_video/ciudades/descontaminacion/cornare/portada.mp4"
+                        data-proyecto-poster-descontaminacion="/img_video/ciudades/descontaminacion/cornare/portada-poster.webp">
+                        <a href="?proyecto=cornare#proyectos" class="proyecto-card-link" aria-haspopup="dialog" aria-label="Ver detalle: CORNARE - Municipio de Rionegro">
+                            <img class="proyecto-card-img" src="/img_video/ciudades/ecosistemasGIS/cornare/portada.webp" alt="" loading="lazy" decoding="async">
+                            <div class="proyecto-card-content">
+                                <h3 class="proyecto-card-title">CORNARE - Municipio de Rionegro</h3>
+                                <p class="proyecto-card-desc">Sistemas de monitoreo IoT, actualización del mapa de ruido, ecosistema WEBGIS y plan de descontaminación acústica para gestión ambiental territorial.</p>
+                            </div>
+                        </a>
+                    </article>
+                    <article class="proyecto-card" data-cms-item="modelo-gestion-medellin" data-proyecto="modelo-gestion-medellin" data-proyecto-categoria="ciudades" data-servicios="iot descontaminacion" data-etiquetas="IoT|Descontaminación acústica"
+                        data-proyecto-titulo="Modelo de Gestión para la Calidad Acústica en Medellín"
+                        data-proyecto-ano="2023"
+                        data-proyecto-cliente="Universidad de Antioquia - Secretaría de Medio Ambiente Distrito de Medellín"
+                        data-proyecto-desc="Modelo de gestión integral para la ciudad de Medellín"
+                        data-proyecto-img="/img_video/ciudades/iot/modeloGestion/interna.webp"
+                        data-proyecto-portada-iot="/img_video/ciudades/iot/modeloGestion/interna.webp"
+                        data-proyecto-img-descontaminacion="/img_video/ciudades/descontaminacion/modelo/interna.webp"
+                        data-proyecto-portada-descontaminacion="/img_video/ciudades/descontaminacion/modelo/interna.webp">
+                        <a href="?proyecto=modelo-gestion-medellin#proyectos" class="proyecto-card-link" aria-haspopup="dialog" aria-label="Ver detalle: Modelo de Gestión Medellín">
+                            <img class="proyecto-card-img" src="/img_video/ciudades/iot/modeloGestion/interna.webp" alt="" loading="lazy" decoding="async">
+                            <div class="proyecto-card-content">
+                                <h3 class="proyecto-card-title">Modelo de Gestión Medellín</h3>
+                                <p class="proyecto-card-desc">Sistemas IoT para gestión de zonas acústicamente saturadas y modelo de gestión de ruido adoptado mediante decreto municipal.</p>
+                            </div>
+                        </a>
+                    </article>
+                    <article class="proyecto-card" data-cms-item="amva-usb" data-proyecto="amva-usb" data-proyecto-categoria="ciudades" data-servicios="iot webgis" data-etiquetas="IoT|Ecosistemas WEBGIS" data-ampliable="webgis"
+                        data-proyecto-titulo="AMVA-USB"
+                        data-proyecto-ano="2024"
+                        data-proyecto-cliente="Universidad de San Buenaventura Medellín – Área Metropolitana del Valle del Aburrá"
+                        data-proyecto-desc="Monitoreo urbano y soluciones geoespaciales para el Área Metropolitana"
+                        data-proyecto-img="/img_video/ciudades/iot/amva/interna.webp"
+                        data-proyecto-portada-iot="/img_video/proyectos/amvausb/portada.mp4"
+                        data-proyecto-poster-iot="/img_video/proyectos/amvausb/portada-poster.webp"
+                        data-proyecto-img-webgis="/img_video/ciudades/ecosistemasGIS/amva/interna.webp"
+                        data-proyecto-portada-webgis="/img_video/ciudades/ecosistemasGIS/amva/portada.webp">
+                        <a href="?proyecto=amva-usb#proyectos" class="proyecto-card-link" aria-haspopup="dialog" aria-label="Ver detalle: AMVA-USB">
+                            <img class="proyecto-card-img" src="/img_video/ciudades/ecosistemasGIS/amva/portada.webp" alt="" loading="lazy" decoding="async">
+                            <div class="proyecto-card-content">
+                                <h3 class="proyecto-card-title">AMVA-USB</h3>
+                                <p class="proyecto-card-desc">Monitoreo urbano y soluciones geoespaciales para el Área Metropolitana del Valle de Aburrá mediante sistemas IoT y plataformas de información territorial.</p>
+                            </div>
+                        </a>
+                    </article>
+                    <article class="proyecto-card" data-cms-item="observatorio-envigado" data-proyecto="observatorio-envigado" data-proyecto-categoria="ciudades" data-servicios="webgis geoespacial" data-etiquetas="Ecosistemas WEBGIS|Analítica geoespacial" data-ampliable="webgis geoespacial"
+                        data-proyecto-titulo="Observatorio Ambiental de Envigado"
+                        data-proyecto-ano="2025"
+                        data-proyecto-cliente="Municipio de Envigado"
+                        data-proyecto-desc="Observatorio de datos territoriales y analítica geoespacial"
+                        data-proyecto-img="/img_video/ciudades/analiticaGeoespacial/interna.webp"
+                        data-proyecto-img-webgis="/img_video/ciudades/analiticaGeoespacial/interna.webp"
+                        data-proyecto-portada-webgis="/img_video/ciudades/analiticaGeoespacial/portada.webp"
+                        data-proyecto-img-geoespacial="/img_video/ciudades/analiticaGeoespacial/interna.webp"
+                        data-proyecto-portada-geoespacial="/img_video/ciudades/analiticaGeoespacial/portada.webp">
+                        <a href="?proyecto=observatorio-envigado#proyectos" class="proyecto-card-link" aria-haspopup="dialog" aria-label="Ver detalle: Observatorio Envigado">
+                            <img class="proyecto-card-img" src="/img_video/ciudades/ecosistemasGIS/observatorio/portada.webp" alt="" loading="lazy" decoding="async">
+                            <div class="proyecto-card-content">
+                                <h3 class="proyecto-card-title">Observatorio Envigado</h3>
+                                <p class="proyecto-card-desc">Ecosistema digital para gestión de información ambiental con módulos de ingesta, capas cartográficas y análisis de tendencias de sensores.</p>
+                            </div>
+                        </a>
+                    </article>
                 </div>
             </div>
             <button data-cms="aria-label=process-section/accesible-2" type="button" class="home-projects-carousel-next carousel-btn" aria-label="Siguiente">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
             </button>
         </div>
-        <div class="home-projects-cta-wrap">
-            <a data-cms="process-section/enlace" href="proyectos.html" class="hero-cta home-projects-cta">Ver más proyectos</a>
-        </div>
+        <dialog class="proyecto-modal" id="proyecto-modal" aria-labelledby="proyecto-modal-title">
+            <button data-cms="aria-label=proyecto-panel/accesible" type="button" class="proyecto-modal-close" data-cerrar aria-label="Cerrar panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+            <div class="proyecto-modal-media">
+                <img class="proyecto-modal-img" id="proyecto-modal-img" alt="">
+                <button type="button" class="proyecto-modal-ampliar" id="proyecto-modal-ampliar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+            </div>
+            <div class="proyecto-modal-content">
+                <h3 class="proyecto-modal-title" id="proyecto-modal-title"></h3>
+                <ul class="proyecto-badges" id="proyecto-modal-badges"></ul>
+                <div class="proyecto-modal-meta">
+                    <p data-cms="proyecto-panel/parrafo" data-dato="categoria">Categoría: <span></span></p>
+                    <p data-cms="proyecto-panel/parrafo-2" data-dato="ano">Año: <span></span></p>
+                    <p data-cms="proyecto-panel/parrafo-3" data-dato="cliente">Cliente: <span></span></p>
+                </div>
+                <h4 data-cms="proyecto-panel/parrafo-4" class="proyecto-modal-label">Descripción del proyecto</h4>
+                <p class="proyecto-modal-desc" id="proyecto-modal-desc"></p>
+            </div>
+        </dialog>
+        <dialog data-cms="aria-label=proyecto-imagen-modal/accesible" class="proyecto-ampliada" id="proyecto-ampliada" aria-label="Imagen ampliada del proyecto">
+            <button data-cms="aria-label=proyecto-imagen-modal/accesible-2" type="button" class="proyecto-modal-close" data-cerrar aria-label="Cerrar imagen ampliada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+            <img id="proyecto-ampliada-img" alt="">
+        </dialog>
     </section>
 
     <section data-cms="aria-label=faq-section/accesible" class="faq-section" id="faq-section" aria-label="Preguntas frecuentes">
@@ -641,7 +833,7 @@
                     <ul class="footer-links">
                         <li><a data-cms="global-pie/enlace" href="index.html">Inicio</a></li>
                         <li><a data-cms="global-pie/enlace-2" href="ciudades.html">Servicios</a></li>
-                        <li><a data-cms="global-pie/enlace-3" href="proyectos.html">Proyectos</a></li>
+                        <li><a data-cms="global-pie/enlace-3" href="#proyectos">Proyectos</a></li>
                         <li><a data-cms="global-pie/enlace-4" href="nosotros.html">Nosotros</a></li>
                         <li><a data-cms="global-pie/enlace-5" href="trabaja-con-nosotros.html">Trabaja con nosotros</a></li>
                         <li><a data-cms="global-pie/enlace-6" href="blog.html">Blog</a></li>
@@ -680,6 +872,7 @@
 
     <script src="../js/lazy-videos.js"></script>
     <script src="../js/inicio/inicio.js"></script>
+    <script src="../js/proyectos/proyectos.js"></script>
     <script src="/js/lang-nav.js"></script>
     <script src="../js/nav.js"></script>
     <script src="../js/scroll-top.js"></script>

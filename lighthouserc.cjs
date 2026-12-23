@@ -10,7 +10,7 @@ module.exports = {
     ci: {
         collect: {
             ...server,
-            url: ['/', '/nosotros', '/proyectos', '/contacto'].map((p) => BASE + p),
+            url: ['/', '/nosotros', '/ciudades', '/contacto'].map((p) => BASE + p),
             numberOfRuns: 2,
             settings: { preset: 'desktop', chromeFlags: '--no-sandbox --headless=new', locale: 'es' },
         },
