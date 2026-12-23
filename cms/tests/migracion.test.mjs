@@ -83,7 +83,7 @@ const reemplazar = (p, seccion, clave, valor) =>
 const lista = async (plural, idioma) =>
     (await pedir('GET', `/api/${plural}?locale=${idioma}&status=draft&pagination[pageSize]=100`)).data;
 
-/** El sitio tal como estaba antes de agregar WhatsApp: sin la tarjeta de contacto ni el texto del botón. */
+/** Un sitio anterior: sin la tarjeta de WhatsApp ni su botón, y con un solo logo (otra imagen) en la portada. */
 const crearSitioAntiguo = () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'sitio-'));
     for (const nombre of readdirSync(PUBLIC)) {
@@ -100,6 +100,15 @@ const crearSitioAntiguo = () => {
             antes,
             `${f} no tiene la tarjeta de WhatsApp: la prueba ya no representa un sitio antiguo`
         );
+        writeFileSync(a, despues);
+    }
+    for (const f of ['html/index.html', 'html/en/index.html']) {
+        const a = path.join(dir, f);
+        const antes = readFileSync(a, 'utf8');
+        const despues = antes
+            .replace(/ *<img [^>]*hero-logo-img--claro[^>]*>\n/, '')
+            .replace(/(@src=hero\/imagen" src="[^"]*)isotipo-blanco/, '$1isotipo-lime');
+        assert.ok(!despues.includes('hero/imagen-claro') && despues.includes('isotipo-lime.webp" alt="Geotrends -'));
         writeFileSync(a, despues);
     }
     for (const idioma of ['es', 'en']) {
@@ -199,6 +208,13 @@ test('--solo-nuevo agrega lo que falta y no toca lo editado', async () => {
     // Lo que ya existía no se pisa: el enlace de WhatsApp del pie sigue siendo el que tenía el CMS
     const pie = await pagina('global', 'es');
     assert.match(textoDe(pie, 'global-pie', 'global-pie/destino-3'), /wa\.link|wa\.me/);
+
+    // El logo del modo claro empieza con la imagen que tenía el logo de la portada en el CMS, no con la del repositorio
+    const portada = (await pagina('index', 'es')).secciones.find((s) => s.clave === 'hero');
+    const logo = (clave) => imagenesDe(portada).find((i) => i.clave === clave);
+    assert.equal(logo('hero/imagen-claro').etiqueta, 'Logo en modo claro');
+    assert.match(logo('hero/imagen').archivo.name, /isotipo-lime/);
+    assert.equal(logo('hero/imagen-claro').archivo.id, logo('hero/imagen').archivo.id);
 
     // Sin duplicados, aunque alguien haya cambiado el orden de un integrante
     assert.equal((await lista('servicios', 'es')).length, antes.servicios);

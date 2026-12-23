@@ -197,6 +197,8 @@ Cada contenido existe en español y en inglés. El idioma se cambia con el selec
 3. Confirmar con **Terminar**. Las imágenes se aceptan en formatos de imagen y los videos en formatos de video; también se aceptan PDF. No se aceptan SVG ni archivos HTML o de código.
 4. Escribir el texto alternativo (`alternativo`) cuando el contenido lo pide: describe la imagen para personas con baja visión y para buscadores.
 
+**Logo de la portada.** En la página **Inicio**, la sección «Ingeniería Acústica y» tiene dos imágenes: **Logo en modo oscuro** (o **Imagen**, si el CMS es anterior a este campo) y **Logo en modo claro**. El sitio muestra la que corresponde al modo que tenga activo cada visitante. Las dos van sobre el video y se recortan en círculo: conviene un archivo cuadrado con fondo transparente. El cambio se hace por separado en español y en inglés.
+
 La **Biblioteca de medios** (2) muestra todo lo subido y permite buscar y reemplazar archivos.
 
 ![Biblioteca de medios.](../img/09-biblioteca-medios.png){5.6}

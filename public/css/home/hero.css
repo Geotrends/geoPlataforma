@@ -186,6 +186,12 @@ body.page-home .navbar.scrolled .logo-img {
     filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.4));
 }
 
+/* Un logo por tema, cada uno editable en el CMS */
+html[data-theme="dark"] .hero-logo-img--claro,
+html:not([data-theme="dark"]) .hero-logo-img--oscuro {
+    display: none !important;
+}
+
 .hero-data-logo svg {
     filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.4));
 }
