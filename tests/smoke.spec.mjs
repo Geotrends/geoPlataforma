@@ -190,3 +190,41 @@ test('tema: oscuro por defecto, alterna a claro, persiste y no usa script inline
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
+
+test('si el navegador bloquea el autoplay, la portada sigue visible y el video arranca al tocar la página', async ({
+    page,
+}) => {
+    /* global window, HTMLMediaElement, MutationObserver */
+    // Como Safari en un iPhone en modo de bajo consumo: play() solo funciona dentro de un gesto
+    await page.addInitScript(() => {
+        const play = HTMLMediaElement.prototype.play;
+        let gesto = false;
+        for (const tipo of ['touchend', 'click'])
+            window.addEventListener(
+                tipo,
+                () => {
+                    gesto = true;
+                    setTimeout(() => (gesto = false));
+                },
+                true
+            );
+        HTMLMediaElement.prototype.play = function () {
+            return gesto ? play.call(this) : Promise.reject(new DOMException('bloqueado', 'NotAllowedError'));
+        };
+        // Sin esto el atributo autoplay arranca el video sin pasar por play()
+        new MutationObserver(() =>
+            document.querySelectorAll('video[autoplay]').forEach((v) => v.removeAttribute('autoplay'))
+        ).observe(document, { childList: true, subtree: true });
+    });
+    await page.goto('/');
+    const video = page.locator('.hero-video-bg');
+    const boton = page.locator('.motion-toggle');
+    await expect(boton).toHaveAttribute('aria-pressed', 'true'); // ofrece reproducir
+    await expect(video).toBeVisible();
+    await expect(video).toHaveAttribute('poster', /.+/);
+    expect(await video.evaluate((v) => v.paused)).toBe(true);
+
+    await page.locator('.hero-title').click();
+    await expect.poll(() => video.evaluate((v) => !v.paused)).toBe(true);
+    await expect(boton).toHaveAttribute('aria-pressed', 'false');
+});

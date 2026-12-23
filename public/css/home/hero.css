@@ -43,16 +43,10 @@ body.page-home .navbar.scrolled .logo-img {
 
 /* Sin transición en la parte inferior - corte directo */
 
-/* Fallback del hero para navegadores que bloquean autoplay o no soportan codec */
 .hero-bg-fallback {
     position: absolute;
     inset: 0;
     z-index: 0;
-}
-
-/* Si el video falla, forzamos fallback visual */
-.hero.hero-video-failed .hero-video-wrap {
-    display: none;
 }
 
 /* Contenedor del video de fondo */
