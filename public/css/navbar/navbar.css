@@ -29,11 +29,9 @@ body.page-blog .navbar {
     top: 1rem;
 }
 
-/* En proyectos y contacto, el navbar debe flotar sobre la animación/imagen */
-body:has(.proyectos-page) .navbar,
+/* En contacto, el navbar debe flotar sobre la animación/imagen */
 body:has(.contacto-hero) .navbar,
 body.page-contacto .navbar,
-.proyectos-page + .navbar,
 .contacto-hero + .navbar {
     position: absolute !important;
     top: 1rem;
@@ -65,8 +63,7 @@ body.page-contacto .navbar,
     top: 1rem;
 }
 
-/* En proyectos y contacto, mantener absolute incluso cuando scrolled */
-body:has(.proyectos-page) .navbar.scrolled,
+/* En contacto, mantener absolute incluso cuando scrolled */
 body:has(.contacto-hero) .navbar.scrolled,
 body.page-contacto .navbar.scrolled {
     position: absolute !important;
@@ -86,8 +83,7 @@ body.page-contacto .navbar.scrolled {
     top: 1rem;
 }
 
-/* En proyectos y contacto, mantener absolute incluso cuando scrolled */
-body:has(.proyectos-page) .navbar.scrolled.section-image,
+/* En contacto, mantener absolute incluso cuando scrolled */
 body:has(.contacto-hero) .navbar.scrolled.section-image,
 body.page-contacto .navbar.scrolled.section-image {
     position: absolute !important;
@@ -106,8 +102,7 @@ body.page-contacto .navbar.scrolled.section-image {
     top: 1rem;
 }
 
-/* En proyectos y contacto, mantener absolute incluso cuando scrolled */
-body:has(.proyectos-page) .navbar.scrolled.section-dark,
+/* En contacto, mantener absolute incluso cuando scrolled */
 body:has(.contacto-hero) .navbar.scrolled.section-dark,
 body.page-contacto .navbar.scrolled.section-dark {
     position: absolute !important;
@@ -888,8 +883,6 @@ body.page-home .navbar.scrolled .logo-img {
     body.page-blog .navbar .logo-img,
     body.page-blog .navbar.scrolled .logo-img,
     body.page-contacto .navbar .logo-img,
-    body.page-contacto .navbar.scrolled .logo-img,
-    body:has(.proyectos-page) .navbar .logo-img,
-    body:has(.proyectos-page) .navbar.scrolled .logo-img {
+    body.page-contacto .navbar.scrolled .logo-img {
     }
 }

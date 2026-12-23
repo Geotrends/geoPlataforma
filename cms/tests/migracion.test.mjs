@@ -132,7 +132,7 @@ after(() => sitioAntiguo && rmSync(sitioAntiguo, { recursive: true, force: true 
 
 test('carga completa del sitio antiguo y ediciones hechas en el CMS', async () => {
     const salida = await migrar([], sitioAntiguo);
-    assert.match(salida, /páginas es: 13/);
+    assert.match(salida, /páginas es: 12/);
     const base = await pagina('contacto', 'es');
     assert.ok(
         !claves(base).some((c) => c.startsWith('contacto-whatsapp/')),

@@ -24,11 +24,10 @@ const NOMBRES = {
     'about-bg': 'Fondo de la página',
     template: 'Propósito',
     'template-2': 'Valores corporativos',
-    'proyectos-filters-container': 'Filtros y búsqueda',
-    'proyectos-content': 'Encabezado',
-    'proyecto-panel': 'Panel de detalle',
-    'proyecto-imagen-modal': 'Imagen ampliada',
-    'proyectos-hero-bg': 'Fondo de la página',
+    'proyectos-filters-container': 'Proyectos: filtros',
+    'proyectos-content': 'Proyectos: aviso sin resultados',
+    'proyecto-panel': 'Proyectos: ventana de detalle',
+    'proyecto-imagen-modal': 'Proyectos: imagen ampliada',
 };
 
 /** Cómo se llama cada página en el editor. */
@@ -43,7 +42,6 @@ const PAGINAS = {
     mensajes: 'Mensajes y avisos del sitio',
     nosotros: 'Nosotros',
     'politicas-privacidad': 'Políticas de privacidad',
-    proyectos: 'Proyectos',
     'representaciones-distribucion': 'Representación y distribución',
     'trabaja-con-nosotros': 'Trabaja con nosotros',
 };
@@ -179,11 +177,7 @@ function unir(l) {
             };
         });
     });
-    const proyecto = l.proyecto.map((p) => {
-        const i = l.proyectoInicio.findIndex((x) => x.id === p.id);
-        const { titulo, resumen, imagen } = l.proyectoInicio[i] ?? {};
-        return { ...p, inicio: { mostrar: i >= 0, orden: (i + 1) * 10, titulo, resumen, imagen } };
-    });
+    const proyecto = l.proyecto.map((p, i) => ({ ...p, inicio: { mostrar: true, orden: (i + 1) * 10, ...p.inicio } }));
     return {
         servicio: enOrden(servicio),
         proyecto: enOrden(proyecto),
@@ -198,6 +192,8 @@ function unir(l) {
 
 const porOrden = (a, b) => (a.orden ?? 1e6) - (b.orden ?? 1e6) || String(a.id).localeCompare(String(b.id));
 
+const ordenEnInicio = (p) => (p.inicio?.mostrar ? (p.inicio.orden ?? 1e6) : 1e7);
+
 /** Listas que se ven en varias páginas, derivadas del contenido de cada tipo. */
 function derivar(listas, idioma) {
     const l = Object.fromEntries(Object.entries(listas).map(([k, v]) => [k, [...v].sort(porOrden)]));
@@ -210,7 +206,10 @@ function derivar(listas, idioma) {
         filtro: servicio
             .filter((s, i) => servicio.findIndex((x) => x.clave === s.clave) === i)
             .map((s) => ({ ...s, id: s.clave })),
-        proyecto: l.proyecto.map((p) => ({ ...p, etiquetas: p.servicios.map(etiquetaDe) })),
+        // El carrusel muestra todos los proyectos: primero los marcados «En la página de inicio», en su orden
+        proyecto: l.proyecto
+            .map((p) => ({ ...p, etiquetas: p.servicios.map(etiquetaDe) }))
+            .sort((a, b) => ordenEnInicio(a) - ordenEnInicio(b)),
         integrante: l.integrante.map((i) => ({
             ...i,
             funciones: i.funciones
@@ -218,15 +217,6 @@ function derivar(listas, idioma) {
                 .map((x) => x.trim())
                 .filter(Boolean),
         })),
-        proyectoInicio: l.proyecto
-            .filter((p) => p.inicio?.mostrar)
-            .sort((a, b) => (a.inicio.orden ?? 1e6) - (b.inicio.orden ?? 1e6))
-            .map((p) => ({
-                id: p.id,
-                titulo: p.inicio.titulo || p.titulo,
-                resumen: p.inicio.resumen || p.resumen,
-                imagen: p.inicio.imagen ?? p.imagen,
-            })),
         articulo: l.articulo
             .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || porOrden(a, b))
             .map((a) => ({
@@ -251,6 +241,14 @@ const aplanar = (paginas) => {
     }
     return { textos, imagenes };
 };
+
+/**
+ * El carrusel de proyectos vivía en la página «Proyectos» del CMS: sus textos se siguen leyendo de allí mientras no
+ * estén en «Inicio».
+ */
+export const seccionesDeProyectos = (pagina) => ({
+    secciones: (pagina?.secciones ?? []).filter((s) => /^proyectos?-/.test(s.clave)),
+});
 
 const cambiarJsonLd = (html, antes, despues) =>
     html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g, (_, a, json, b) => {
@@ -302,7 +300,8 @@ export function aplicar(raiz, contenido, opciones = {}) {
             if (!de(clave))
                 avisos.push(`la página «${clave}» no está publicada en ${idioma}: se usa la copia del repositorio`);
             const ruta = path.join(dir, f);
-            const datos = { ...aplanar([de('global'), de(clave)]), listas };
+            const heredadas = clave === 'index' ? seccionesDeProyectos(de('proyectos')) : null;
+            const datos = { ...aplanar([de('global'), heredadas, de(clave)]), listas };
             fs.writeFileSync(ruta, componer(fs.readFileSync(ruta, 'utf8'), datos));
         }
 

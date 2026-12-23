@@ -42,24 +42,6 @@ html:not([data-theme="dark"]) .home-projects-section .process-subtitle {
   color: var(--lt-texto);
   text-shadow: none;
 }
-html:not([data-theme="dark"]) .home-project-card {
-  background: var(--lt-tarjeta);
-  border: 1px solid var(--lt-borde);
-  box-shadow: 0 6px 20px rgba(60, 60, 59, 0.08);
-}
-html:not([data-theme="dark"]) .home-project-card :is(.home-project-card-title, .home-project-card-desc, .home-project-card-content, p, h3) {
-  color: var(--lt-texto);
-  text-shadow: none;
-}
-html:not([data-theme="dark"]) .home-projects-carousel-wrap .carousel-btn {
-  background: var(--gt-gris-profundo);
-  color: var(--gt-blanco);
-}
-html:not([data-theme="dark"]) .home-projects-section .hero-cta,
-html:not([data-theme="dark"]) .home-projects-section a.hero-cta {
-  color: var(--gt-gris-profundo);
-  border-color: var(--gt-gris-profundo);
-}
 
 /* ---- Blog ---- */
 html:not([data-theme="dark"]) .blog-card {
@@ -111,11 +93,6 @@ html:not([data-theme="dark"]) body.page-servicios {
 html:not([data-theme="dark"]) .home-projects-video-wrap::after {
   background: rgba(246, 246, 246, 0.7) !important;
 }
-html:not([data-theme="dark"]) .home-projects-section :is(.hero-cta, .wind-more-projects, a[class*="more"]) {
-  color: var(--gt-gris-profundo) !important;
-  border-color: var(--gt-gris-profundo) !important;
-  text-shadow: none;
-}
 
 /* Nosotros: el fondo fijo (video/foto) se cubre con Blanco Natural */
 html:not([data-theme="dark"]) body.page-about::before,
@@ -129,50 +106,6 @@ html body.page-about .navbar .nav-container,
 html body.page-about .navbar.scrolled .nav-container {
   background: rgba(60, 60, 59, 0.95) !important;
   border: 1px solid var(--gt-grid-gray) !important;
-}
-
-/* ---- Proyectos (ciudades/industria): velo claro sobre el video, textos oscuros, tarjetas blancas ---- */
-html:not([data-theme="dark"]) body:has(.proyectos-page) {
-  background: var(--gt-blanco) !important;
-}
-/* 0.70: el texto Gris Profundo sigue en 4.9:1 sobre el cuadro más oscuro del video (mínimo 4.5:1), y el video se ve */
-html:not([data-theme="dark"]) .proyectos-hero-overlay {
-  background: linear-gradient(135deg, rgba(246, 246, 246, 0.7) 0%, rgba(246, 246, 246, 0.7) 100%);
-}
-html:not([data-theme="dark"]) .proyectos-title,
-html:not([data-theme="dark"]) .proyectos-description {
-  color: var(--lt-texto);
-  text-shadow: none;
-}
-html:not([data-theme="dark"]) .proyecto-card {
-  background: var(--lt-tarjeta);
-  border: 1px solid var(--lt-borde);
-  box-shadow: 0 6px 20px rgba(60, 60, 59, 0.08);
-  backdrop-filter: none;
-}
-html:not([data-theme="dark"]) .proyecto-card :is(h2, h3, p, .proyecto-card-title, .proyecto-card-desc) {
-  color: var(--lt-texto);
-  text-shadow: none;
-}
-html:not([data-theme="dark"]) .proyectos-tag {
-  background: var(--gt-verde-bosque);
-  color: var(--gt-blanco);
-}
-html:not([data-theme="dark"]) .proyectos-page .proyectos-search-bar {
-  background: #fff;
-  border: 1px solid var(--gt-grid-gray);
-}
-html:not([data-theme="dark"]) .proyectos-page .search-input,
-html:not([data-theme="dark"]) .proyectos-page .search-icon {
-  color: var(--lt-texto);
-}
-html:not([data-theme="dark"]) .proyectos-page .search-input::placeholder {
-  color: rgba(60, 60, 59, 0.75);
-}
-html:not([data-theme="dark"]) .proyectos-page .carousel-btn {
-  background: var(--gt-gris-profundo);
-  color: var(--gt-blanco);
-  border-color: var(--gt-gris-profundo);
 }
 
 /* Hamburguesa blanca sobre la pastilla oscura también en Servicios (regla heredada la ponía oscura) */
