@@ -4,7 +4,6 @@ import { test, expect } from '@playwright/test';
 const PAGES = [
     '/',
     '/nosotros',
-    '/proyectos',
     '/contacto',
     '/blog',
     '/blog/tesoro-datos-monetizar',
@@ -46,7 +45,8 @@ test('navegación desde el menú principal', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await page.locator('#nav-links').getByRole('link', { name: 'Proyectos' }).click();
-    await expect(page).toHaveURL(/proyectos/);
+    await expect(page).toHaveURL(/\/#proyectos$/);
+    await expect(page.locator('#proyectos-titulo')).toBeInViewport();
     await page.locator('#nav-links').getByRole('link', { name: 'Contacto' }).click();
     await expect(page).toHaveURL(/contacto/);
 });
@@ -72,36 +72,50 @@ test('cambio de idioma ES → EN conserva la página', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 
-test('proyectos: filtro por chip, búsqueda y estado vacío', async ({ page }) => {
+test('proyectos: el carrusel muestra todos y los filtros lo controlan', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/proyectos', { waitUntil: 'networkidle' });
+    await page.goto('/', { waitUntil: 'load' });
     const visibles = () => page.locator('.proyecto-card:visible').count();
     const todos = await visibles();
     expect(todos).toBeGreaterThan(3);
+    await expect(page.locator('.proyecto-card-title').first()).toHaveCSS('text-transform', 'uppercase');
 
-    await page.locator('.proyectos-tags-top [data-servicio="webgis"]').click();
-    const filtrados = await visibles();
-    expect(filtrados).toBeGreaterThan(0);
-    expect(filtrados).toBeLessThan(todos);
-    await expect(page.locator('.proyectos-tags-top [data-servicio="webgis"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('.proyectos-filtro[data-tipo="ciudades"]').click();
+    const ciudades = await visibles();
+    expect(ciudades).toBeGreaterThan(0);
+    expect(ciudades).toBeLessThan(todos);
+    // Solo quedan los servicios que tienen proyectos de ese tipo
+    await expect(page.locator('.proyectos-filtro[data-servicio="holografia-acustica"]')).toBeHidden();
 
-    await page.locator('.proyectos-tags-top [data-servicio="all"]').click();
-    const input = page.locator('.proyectos-search-bar .search-input');
-    await input.fill('REFINERÍA');
-    await expect.poll(visibles).toBe(1);
-    await expect(page).toHaveURL(/q=/);
-    await input.fill('xyzabc');
-    await expect.poll(visibles).toBe(0);
-    await expect(page.locator('#proyectos-empty-message')).toContainText('xyzabc');
+    const webgis = page.locator('.proyectos-filtro[data-servicio="webgis"]');
+    await webgis.click();
+    await expect(webgis).toHaveAttribute('aria-pressed', 'true');
+    await expect(page).toHaveURL(/servicio=webgis/);
+    expect(await visibles()).toBeLessThan(ciudades);
+
+    await page.locator('.proyectos-filtro[data-tipo="all"]').click();
+    expect(await visibles()).toBe(todos);
 });
 
-test('proyectos: ?proyecto=slug abre el panel y Escape lo cierra', async ({ page }) => {
+test('proyectos: el detalle se abre sobre el inicio y al cerrar devuelve el foco', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/proyectos?proyecto=arclad', { waitUntil: 'networkidle' });
-    const panel = page.locator('#proyecto-panel');
-    await expect(panel).not.toHaveAttribute('inert', /.*/);
+    await page.goto('/#proyectos', { waitUntil: 'load' });
+    const modal = page.locator('#proyecto-modal');
+    const primera = page.locator('.proyecto-card-link').first();
+    await primera.click();
+    await expect(modal).toBeVisible();
+    await expect(page.locator('#proyecto-modal-title')).not.toBeEmpty();
+    expect(new URL(page.url()).pathname).toBe('/');
     await page.keyboard.press('Escape');
-    await expect(panel).toHaveAttribute('inert', /.*/);
+    await expect(modal).toBeHidden();
+    await expect(primera).toBeFocused();
+});
+
+test('proyectos: «Ver proyectos» de un servicio llega al carrusel filtrado', async ({ page }) => {
+    await page.goto('/ciudades', { waitUntil: 'load' });
+    await page.locator('.section-card-proyectos-link[href*="servicio=iot"]').click();
+    await expect(page.locator('.proyectos-filtro[data-servicio="iot"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#proyectos-titulo')).toBeInViewport();
 });
 
 test('formulario de contacto: validación y envío (Web3Forms simulado)', async ({ page }) => {
@@ -150,9 +164,15 @@ test('404 real en rutas inexistentes (ES y EN)', async ({ page }) => {
     }
 });
 
-test('proyecto-detalle redirige a proyectos conservando la query', async ({ page }) => {
-    await page.goto('/proyecto-detalle.html?proyecto=arclad', { waitUntil: 'networkidle' });
-    await expect(page).toHaveURL(/proyectos(\.html)?\?proyecto=arclad/);
+test('las páginas antiguas de proyectos llevan al carrusel conservando la query', async ({ page }) => {
+    for (const [vieja, nueva] of [
+        ['/proyecto-detalle.html?proyecto=arclad', '/?proyecto=arclad#proyectos'],
+        ['/en/proyectos?proyecto=arclad', '/en?proyecto=arclad#proyectos'],
+    ]) {
+        await page.goto(vieja, { waitUntil: 'load' });
+        expect(page.url().endsWith(nueva), page.url()).toBe(true);
+        await expect(page.locator('#proyecto-modal')).toBeVisible();
+    }
 });
 
 test('marca: logo oficial en navbar (≥177 px en escritorio), Inter y sin Kumbh Sans', async ({ page }) => {

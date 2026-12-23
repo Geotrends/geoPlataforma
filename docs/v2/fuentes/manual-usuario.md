@@ -173,7 +173,7 @@ Tabla: Tipos de contenido y dónde se ven en el sitio.
 |---|---|---|
 | Página | Los textos y las imágenes fijas de cada página, agrupados por secciones | Cada página del sitio, el menú y el pie de página |
 | Servicio | Servicios de Ciudades y de Industria, con imagen y descripción | Inicio, Ciudades e Industria |
-| Proyecto | Proyectos con cliente, año, imagen y variantes por servicio | Proyectos y fichas de proyecto |
+| Proyecto | Proyectos con cliente, año, imagen y variantes por servicio | Carrusel de proyectos del inicio y su ventana de detalle |
 | Artículo del blog | Artículos con portada y cuerpo en bloques | Blog |
 | Integrante del equipo | Nombre, cargo, foto y funciones | Nosotros |
 | Pregunta frecuente | Pregunta y respuesta por grupo | Inicio |
@@ -252,9 +252,8 @@ Tabla: Páginas del sitio.
 
 | Nombre de la página | Qué contiene |
 |---|---|
-| Inicio | Presentación, servicios, tecnologías, proyectos, contacto |
+| Inicio | Presentación, servicios, tecnologías, proyectos (títulos, filtros y ventana de detalle; los proyectos son un contenido aparte), contacto |
 | Servicios para ciudades, Servicios para industria | Encabezados de esas páginas (los servicios son un contenido aparte) |
-| Proyectos | Textos de filtros y panel de detalle (los proyectos son un contenido aparte) |
 | Nosotros | Quiénes somos, propósito, valores y encabezado del equipo |
 | Contacto | Datos de contacto y mapa |
 | Blog (listado), Trabaja con nosotros | Encabezados de esas páginas |

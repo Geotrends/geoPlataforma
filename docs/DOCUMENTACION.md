@@ -157,15 +157,11 @@ geoPlataforma/
 │   │   ├── industria.html
 │   │   ├── blog.html
 │   │   ├── blog-detalle.html
-│   │   ├── proyectos.html          # ciudades + industria en una sola lista
-│   │   ├── proyectos-ciudades.html, proyectos-industria.html  # redirigen a proyectos.html
-│   │   ├── proyecto-detalle.html   # redirige a proyectos.html (conserva la query)
 │   │   ├── trabaja-con-nosotros.html
 │   │   ├── representaciones-distribucion.html
 │   │   ├── politicas-privacidad.html
 │   │   ├── google5a5ea90ecf516a08.html   # Verificación Google Search Console
 │   │   ├── en/                  # Espejo inglés de las páginas anteriores
-│   │   └── proyectos/data/      # Datos JS de galerías por proyecto
 │   ├── css/                     # ESTILOS
 │   │   ├── index.css            # Entry point home (importa todo home/)
 │   │   ├── theme.css            # Variables y modo oscuro
@@ -176,7 +172,7 @@ geoPlataforma/
 │   │   ├── home/                # Secciones del index (hero, wind, faq…)
 │   │   ├── pages/               # Páginas internas (about, contacto, blog…)
 │   │   ├── servicios/           # ciudades.css, (industria usa ciudades.css)
-│   │   └── proyectos/           # Listados y detalle de proyectos
+│   │   └── proyectos/           # Carrusel de proyectos del inicio
 │   ├── js/                      # LÓGICA
 │   │   ├── nav.js               # Navbar, dropdowns, hamburguesa
 │   │   ├── theme.js             # Tema oscuro + favicon
@@ -227,7 +223,6 @@ Express actúa como **servidor de archivos estáticos selectivo** + **enrutador 
 | `/js/*` | `public/js/` |
 | `/img_video/*` | `public/img_video/` (MP4 sin caché agresiva) |
 | `/cookies/*` | `public/cookies/` |
-| `/proyectos/data/*` | `public/html/proyectos/data/` |
 | `/favicon.ico` | `public/img_video/brand/favicon-192.png` |
 | `/sitemap.xml`, `/robots.txt` | `public/` |
 
@@ -267,9 +262,7 @@ Express actúa como **servidor de archivos estáticos selectivo** + **enrutador 
 | `contacto.html` | `/contacto` | Formulario, mapa, datos de contacto |
 | `ciudades.html` | `/ciudades` | Servicios sector ciudades (paneles por hash) |
 | `industria.html` | `/industria` | Servicios sector industria |
-| `proyectos.html` | `/proyectos` | Portafolio de proyectos (ciudades e industria, con badges y filtros) |
-| `proyectos-ciudades.html`, `proyectos-industria.html` | — | Redirigen a `proyectos.html` |
-| `proyecto-detalle.html` | — | Redirige a `proyectos.html` (el detalle vive en el panel de esa página) |
+| — | `/proyectos` y variantes | Redirección 301 a `/#proyectos` (conserva la query): los proyectos viven en el inicio |
 | `blog.html` | `/blog` | Listado de artículos |
 | `blog-detalle.html` | `/blog-detalle` | Artículo individual |
 | `trabaja-con-nosotros.html` | `/trabaja-con-nosotros` | Vacantes y carrusel |
@@ -337,7 +330,7 @@ Aunque se llama `index.css`, se importa en **casi todas las páginas** como base
 | `css/home/` | Una hoja por sección del index (hero, wind, tech, faq…) |
 | `css/pages/` | `about.css`, `contacto.css`, `blog.css`, `trabaja-nosotros.css` |
 | `css/servicios/ciudades.css` | Layout de paneles laterales en ciudades e industria |
-| `css/proyectos/` | Grid de proyectos y página de detalle |
+| `css/home/projects.css` | Proyectos en el inicio: filtros, carrusel y ventana de detalle |
 | `css/navbar/navbar.css` | Dropdowns, hamburguesa, paneles de servicios |
 | `css/transitions.css` | Clases `.page-transitioning`, `.reveal-item`, entrada/salida |
 | `css/responsive.css` | Breakpoints globales (navbar colapsa ~1100px) |
@@ -379,7 +372,7 @@ Todos los scripts usan **IIFE** (`(function() { ... })();`) sin módulos ES6. Se
 | `contacto/contacto.js` | `contacto.html` | Envío formulario vía Web3Forms |
 | `servicios/ciudades.js` | `ciudades.html`, `industria.html` | Barra de pills, paneles por `#hash`, animaciones |
 | `servicios/industria.js` | `industria.html` | Lógica adicional específica industria |
-| `proyectos/proyectos.js` | `proyectos.html` | Badges, filtros por tipo y servicio, búsqueda por texto, carrusel y panel de detalle |
+| `proyectos/proyectos.js` | `index.html` | Filtros por tipo y servicio, carrusel y ventana de detalle de los proyectos |
 | `blog/blog.js` | `blog.html` | Búsqueda (placeholder) |
 | `trabaja/trabaja-carousel.js` | `trabaja-con-nosotros.html` | Carrusel de vacantes, modal móvil |
 
@@ -490,7 +483,6 @@ Y cargan textos alternativos inline (p. ej. `nosotros.js`, `contacto.js`).
 | Contacto | `pages/contacto.css` | `contacto/contacto.js` |
 | Ciudades | `servicios/ciudades.css` | `servicios/ciudades.js` |
 | Industria | `servicios/ciudades.css` | `servicios/ciudades.js`, `servicios/industria.js` |
-| Proyectos | `proyectos/ciudades-proyectos.css` | `proyectos/proyectos.js` |
 | Blog | `pages/blog.css` | `blog/blog.js` |
 | Trabaja con nosotros | `pages/trabaja-nosotros.css` | `trabaja/trabaja-carousel.js` |
 
@@ -500,46 +492,20 @@ Todas incluyen además los **módulos compartidos** listados en la sección 8.
 
 ## 12. Proyectos: datos y galerías
 
-### Listados
+### Carrusel del inicio
 
-- `proyectos.html`: todas las cards (ciudades e industria) en una sola lista. `proyectos-ciudades.html` y `proyectos-industria.html` solo redirigen a ella.
-- Filtro por servicio vía query `?servicio=iot`, `?servicio=control-ruido`, etc.
-- `proyectos.js` crea los badges (tipo + servicios) de cada card desde sus `data-*` y controla los chips de filtro (`?servicio=all|ciudades|industria|<servicio>`).
+- Los proyectos (ciudades e industria) están en la sección `#proyectos` de `index.html`; no tienen página propia. Se administran en el CMS y el build pinta una tarjeta por proyecto (`scripts/cms/proyectos.mjs`).
+- Orden: primero los marcados para el inicio, según su orden; después el resto.
+- Filtros en dos niveles: tipo (Todos, Ciudades, Industria) y servicio. Solo se ofrecen los servicios que tienen proyectos del tipo elegido.
+- `/?servicio=iot#proyectos` abre el inicio con el filtro puesto; así enlazan las páginas de servicios.
 
 ### Detalle de proyecto
 
-El detalle es el panel lateral de `proyectos.html`. Se abre desde una card o con `?proyecto=<slug>` (opcionalmente junto a `?servicio=`), p. ej. `/proyectos?proyecto=arclad&servicio=modelacion-ruido`. Las galerías salen de `public/html/proyectos/data/`. `proyecto-detalle.html` solo redirige a `proyectos.html` conservando la query.
+Se abre en una ventana (`<dialog>`) sobre el inicio, al hacer clic en una tarjeta o con `/?proyecto=<id>#proyectos` (opcionalmente con `servicio=`). Los datos salen de los atributos `data-proyecto-*` de la tarjeta.
 
-### Búsqueda
+### Direcciones antiguas
 
-La barra "Buscar proyectos…" filtra las cards por texto (título, descripción, cliente, año y etiquetas), sin distinguir mayúsculas ni acentos, junto con el chip de filtro activo. Se refleja en `?q=`.
-
-### Archivos de datos (`proyectos/data/`)
-
-Cada proyecto puede tener un archivo JS que exporta un array de nombres de imagen:
-
-```javascript
-// refineria-cartagena-images.js
-var REFINERIA_CARTAGENA_IMAGES = [
-  "1.webp", "2.webp", "3.webp", "4.webp", "5.webp", "6.webp"
-];
-```
-
-Proyectos con datos propios:
-
-- `alma-magdalena-images.js`
-- `amva-usb-images.js`
-- `arclad-images.js`
-- `campana-politica-images.js`
-- `ccr-palagua-images.js`
-- `cerrejon-images.js`
-- `colcafe-images.js`
-- `mineros-bic-images.js`
-- `p-and-g-images.js`
-- `pepsico-images.js`
-- `refineria-cartagena-images.js`
-- `segovia-images.js`
-- `spia-images.js`
+`/proyectos`, `/proyectos-ciudades`, `/proyectos-industria` y `/proyecto-detalle` (y sus versiones en inglés) redirigen con 301 al carrusel conservando la query. La regla está en `docker/nginx/default.conf` y, para desarrollo, en `server.js`.
 
 Las imágenes físicas viven bajo `public/img_video/proyectos/`.
 

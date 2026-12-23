@@ -14,11 +14,6 @@ export default [
         },
     },
     {
-        // Datos: declaran globales que consume proyectos.js
-        files: ['public/html/proyectos/data/*.js'],
-        rules: { 'no-unused-vars': 'off' },
-    },
-    {
         // Node: servidor local, build, scripts, pruebas
         files: ['server.js', 'scripts/**/*.{js,mjs}', 'tests/**/*.{js,mjs}', '*.config.{js,mjs}', '*.cjs'],
         languageOptions: { ecmaVersion: 2022, sourceType: 'commonjs', globals: { ...globals.node } },

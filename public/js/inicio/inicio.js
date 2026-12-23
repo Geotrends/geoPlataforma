@@ -211,41 +211,6 @@ setupScrollAnimations();
     sections.forEach(function(s) { io.observe(s); });
 })();
 
-// Carrusel de proyectos (Home): flechas anterior/siguiente
-(function() {
-    var wrap = document.querySelector('.home-projects-section .home-projects-carousel-wrap');
-    if (!wrap) return;
-    var track = wrap.querySelector('.home-projects-track');
-    var prevBtn = wrap.querySelector('.home-projects-carousel-prev');
-    var nextBtn = wrap.querySelector('.home-projects-carousel-next');
-    var cardWidth = 320;
-    var gap = 20;
-
-    function go(delta) {
-        if (!track) return;
-        var scrollAmount = (cardWidth + gap) * delta;
-        track.scrollBy({ left: scrollAmount, behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' });
-    }
-
-    if (prevBtn) prevBtn.addEventListener('click', function() { go(-1); });
-    if (nextBtn) nextBtn.addEventListener('click', function() { go(1); });
-
-    // Asegurar que los enlaces de las cards funcionen correctamente
-    // Las cards ya son enlaces <a>, así que los clics deberían funcionar automáticamente
-    // Solo nos aseguramos de que el scroll del carrusel no interfiera con los clics
-    if (track) {
-        // Prevenir que el scroll horizontal interfiera con los clics en las cards
-        track.addEventListener('click', function(e) {
-            // Si el clic es en una card, permitir que el enlace funcione normalmente
-            var card = e.target.closest('.home-project-card');
-            if (card && card.tagName === 'A') {
-                // El enlace funcionará normalmente, no hacemos nada
-                return;
-            }
-        }, true);
-    }
-})();
-
 // Tarjetas wind (Inicio): al hacer clic, expandir y ocultar las otras; al volver a hacer clic, restaurar las 3
 (function() {
     function initWindCards() {
