@@ -4,6 +4,7 @@
  *
  *   data-cms="clave|clave2; alt=clave; href=clave; @src=clave; @fondo=clave"
  *       texto del elemento (una clave por cada nodo de texto), atributos, e imágenes (@)
+ *       En una imagen, «@src=clave|clave2» usa la segunda mientras la primera no esté en el CMS
  *   data-cms-lista="servicio:ciudades"   contenedor de elementos que se pueden agregar, quitar y ordenar
  *   data-cms-item="id"                   un elemento de la lista; el más completo sirve de molde para los nuevos
  *   data-cms-hueco="integrante:2"        posición fija de una lista
@@ -62,7 +63,11 @@ export function pintar(html, contenido, { conservarMarcas = false } = {}) {
 
     const valor = (clave, item) =>
         clave.startsWith('.') ? (item ?? contenido?.articulo)?.[clave.slice(1)] : contenido?.textos?.[clave];
-    const imagen = (clave, item) => (clave.startsWith('.') ? item?.[clave.slice(1)] : contenido?.imagenes?.[clave]);
+    const imagen = (claves, item) =>
+        claves
+            .split('|')
+            .map((c) => (c.startsWith('.') ? item?.[c.slice(1)] : contenido?.imagenes?.[c]))
+            .find((x) => x?.ruta);
     const interpolar = (t, item) =>
         t.includes('{') ? t.replace(/\{(.+?)\}/g, (_, c) => valor(c, item) ?? '') : valor(t, item);
 
@@ -238,7 +243,9 @@ export function leer(html, lectores = {}) {
 
     const visitar = (n, item) => {
         if (n.attrs) {
-            for (const { destino, clave } of leerMarcas(atributo(n, 'data-cms'))) {
+            for (const { destino, clave: claves } of leerMarcas(atributo(n, 'data-cms'))) {
+                // De una imagen con respaldo («clave|clave2») solo es suya la primera clave
+                const clave = destino.startsWith('@') ? claves.split('|')[0] : claves;
                 const poner = (c, v) => {
                     if (c.startsWith('.')) item[c.slice(1)] ??= v;
                     else if (destino.startsWith('@')) imagenes[c] ??= v;
