@@ -83,7 +83,9 @@ const reemplazar = (p, seccion, clave, valor) =>
 const lista = async (plural, idioma) =>
     (await pedir('GET', `/api/${plural}?locale=${idioma}&status=draft&pagination[pageSize]=100`)).data;
 
-/** Un sitio anterior: sin la tarjeta de WhatsApp ni su botón, y con un solo logo (otra imagen) en la portada. */
+/**
+ * Un sitio anterior: sin la tarjeta de WhatsApp ni su botón, y con un solo logo (otra imagen) en la portada y los
+ * del menú y el pie sin campo en el CMS. */
 const crearSitioAntiguo = () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'sitio-'));
     for (const nombre of readdirSync(PUBLIC)) {
@@ -106,10 +108,19 @@ const crearSitioAntiguo = () => {
         const a = path.join(dir, f);
         const antes = readFileSync(a, 'utf8');
         const despues = antes
-            .replace(/ *<img [^>]*hero-logo-img--claro[^>]*>\n/, '')
+            .replace(/ *<img [^>]*hero-logo-img solo-claro[^>]*>\n/, '')
             .replace(/(@src=hero\/imagen" src="[^"]*)isotipo-blanco/, '$1isotipo-lime');
         assert.ok(!despues.includes('hero/imagen-claro') && despues.includes('isotipo-lime.webp" alt="Geotrends -'));
         writeFileSync(a, despues);
+    }
+    for (const f of readdirSync(path.join(dir, 'html'), { recursive: true }).filter((x) => x.endsWith('.html'))) {
+        const a = path.join(dir, 'html', f);
+        writeFileSync(
+            a,
+            readFileSync(a, 'utf8')
+                .replace(/ data-cms="@srcset=global-menu\/[^"]*"/g, '')
+                .replace(/; @src=global-(menu|pie)\/logo[\w-]*/g, '')
+        );
     }
     for (const idioma of ['es', 'en']) {
         const a = path.join(dir, 'js/textos', `${idioma}.js`);
@@ -215,6 +226,11 @@ test('--solo-nuevo agrega lo que falta y no toca lo editado', async () => {
     assert.equal(logo('hero/imagen-claro').etiqueta, 'Logo en modo claro');
     assert.match(logo('hero/imagen').archivo.name, /isotipo-lime/);
     assert.equal(logo('hero/imagen-claro').archivo.id, logo('hero/imagen').archivo.id);
+
+    // Los demás logos aparecen con los del sitio: seis en «Menú y pie»
+    const globales = pie.secciones.flatMap(imagenesDe).map((i) => [i.clave, i.etiqueta, i.archivo.name]);
+    assert.equal(globales.length, 6, JSON.stringify(globales));
+    assert.ok(globales.some(([c, , n]) => c === 'global-menu/logo-claro' && /logo-positivo/.test(n)));
 
     // Sin duplicados, aunque alguien haya cambiado el orden de un integrante
     assert.equal((await lista('servicios', 'es')).length, antes.servicios);

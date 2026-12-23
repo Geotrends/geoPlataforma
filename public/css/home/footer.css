@@ -122,6 +122,7 @@
     width: 200px; /* mínimo del manual: 177 px para logotipo + tagline */
     height: auto;
     max-width: 100%;
+    max-height: 100px;
     object-fit: contain;
     display: block;
 }

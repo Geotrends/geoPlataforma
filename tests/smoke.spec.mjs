@@ -215,7 +215,7 @@ test('las páginas antiguas de proyectos llevan al carrusel conservando la query
 test('marca: logo oficial en navbar (≥177 px en escritorio), Inter y sin Kumbh Sans', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    const logo = page.locator('.navbar .logo-img');
+    const logo = page.locator('.navbar .solo-oscuro .logo-img');
     await expect(logo).toBeVisible();
     expect(await logo.evaluate((img) => img.currentSrc)).toContain('logo-negativo');
     expect((await logo.boundingBox()).width).toBeGreaterThanOrEqual(177);
@@ -231,7 +231,7 @@ test('marca: logo oficial en navbar (≥177 px en escritorio), Inter y sin Kumbh
 test('marca: en móvil el navbar usa solo el isotipo', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    const logo = page.locator('.navbar .logo-img');
+    const logo = page.locator('.navbar .solo-oscuro .logo-img');
     expect(await logo.evaluate((img) => img.currentSrc)).toContain('isotipo-lime');
 });
 
@@ -251,7 +251,8 @@ test('tema: oscuro por defecto, alterna a claro, persiste y no usa script inline
         await page.goto(ruta);
         await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(253, 251, 247)');
         await expect(page.locator('.nav-container')).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.94)');
-        await expect(page.locator('.navbar .logo-img')).toHaveCSS('content', /logo-positivo/);
+        await expect(page.locator('.navbar .solo-claro .logo-img')).toBeVisible();
+        await expect(page.locator('.navbar .solo-oscuro .logo-img')).toBeHidden();
     }
 });
 
@@ -312,23 +313,54 @@ test('texto: los párrafos largos van justificados; títulos y tarjetas, no', as
     ]);
 });
 
-test('portada: un logo por tema, editable en el CMS', async ({ page }) => {
-    await page.goto('/');
-    const [oscuro, claro] = [page.locator('.hero-logo-img--oscuro'), page.locator('.hero-logo-img--claro')];
-    await expect(oscuro).toBeVisible();
-    await expect(claro).toBeHidden();
-    await page.evaluate(() => localStorage.setItem('gt-theme', 'light'));
-    await page.reload();
-    await expect(claro).toBeVisible();
-    await expect(oscuro).toBeHidden();
+test('logos: uno por tema en portada, navbar, pie y 404', async ({ page }) => {
+    const LOGOS = {
+        '/': ['.hero-logo-img', '.navbar picture', '.footer-logo-img'],
+        '/no-existe': ['.error-page-logo img'],
+    };
+    for (const [tema, visible, oculto] of [
+        ['dark', 'solo-oscuro', 'solo-claro'],
+        ['light', 'solo-claro', 'solo-oscuro'],
+    ]) {
+        await page.goto('/');
+        await page.evaluate((t) => localStorage.setItem('gt-theme', t), tema);
+        for (const [ruta, logos] of Object.entries(LOGOS)) {
+            await page.goto(ruta);
+            for (const logo of logos) {
+                await expect(page.locator(`${logo}.${visible}`)).toBeVisible();
+                await expect(page.locator(`${logo}.${oculto}`)).toBeHidden();
+            }
+        }
+    }
+});
 
-    const html = fs.readFileSync('public/html/index.html', 'utf8');
-    const logos = (imagenes) =>
-        [...pintar(html, { textos: {}, imagenes, listas: {} }).matchAll(/<img[^>]*hero-logo-img--[^>]*>/g)].map(
-            ([img]) => img.match(/src="([^"]*)"/)[1]
-        );
-    const [a, b] = [{ ruta: '/img_video/cms/a.webp' }, { ruta: '/img_video/cms/b.webp' }];
-    expect(logos({ 'hero/imagen': a, 'hero/imagen-claro': b })).toEqual([a.ruta, b.ruta]);
-    // Mientras el CMS no tenga el del modo claro, se usa el mismo en los dos
-    expect(logos({ 'hero/imagen': a })).toEqual([a.ruta, a.ruta]);
+test('logos: todos se cambian desde el CMS, uno por tema', () => {
+    const logosDe = (archivo, imagenes) =>
+        [
+            ...pintar(fs.readFileSync(archivo, 'utf8'), { textos: {}, imagenes, listas: {} }).matchAll(
+                /(?:src|srcset)="(\/img_video\/cms\/[^"]*)"/g
+            ),
+        ].map((m) => m[1]);
+    const CLAVES = {
+        inicio: ['hero/imagen', 'hero/imagen-claro'],
+        global: ['', '-claro', '-movil', '-movil-claro']
+            .map((x) => `global-menu/logo${x}`)
+            .concat('global-pie/logo', 'global-pie/logo-claro'),
+        error: ['error-page-logo/imagen', 'error-page-logo/imagen-claro'],
+    };
+    const imagenes = Object.fromEntries(
+        Object.values(CLAVES)
+            .flat()
+            .map((c) => [c, { ruta: `/img_video/cms/${c.replace('/', '_')}.webp`, ancho: 300, alto: 100 }])
+    );
+    const rutas = (claves) => claves.map((c) => imagenes[c].ruta).sort();
+    for (const dir of ['public/html', 'public/html/en']) {
+        expect(logosDe(`${dir}/index.html`, imagenes).sort()).toEqual(rutas([...CLAVES.inicio, ...CLAVES.global]));
+        expect(logosDe(`${dir}/404.html`, imagenes).sort()).toEqual(rutas(CLAVES.error));
+        for (const f of ['nosotros.html', 'blog.html', ...fs.readdirSync(`${dir}/blog`).map((x) => `blog/${x}`)])
+            expect(logosDe(`${dir}/${f}`, imagenes).sort(), f).toEqual(rutas(CLAVES.global));
+    }
+    // Mientras el CMS no tenga el del modo claro, la portada usa el mismo en los dos
+    const uno = imagenes['hero/imagen'];
+    expect(logosDe('public/html/index.html', { 'hero/imagen': uno })).toEqual([uno.ruta, uno.ruta]);
 });

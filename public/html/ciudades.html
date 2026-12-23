@@ -36,7 +36,8 @@
     <nav class="navbar scrolled" id="navbar">
         <div class="nav-container">
             <a href="index.html" class="logo">
-                <picture><source media="(min-width: 901px)" srcset="../img_video/brand/logo-negativo.webp" width="190" height="62"><img data-cms="alt=global-menu/imagen-descripcion" src="../img_video/brand/isotipo-lime.webp" alt="Geotrends" class="logo-img" width="40" height="42"></picture>
+                <picture class="solo-oscuro"><source data-cms="@srcset=global-menu/logo" media="(min-width: 901px)" srcset="../img_video/brand/logo-negativo.webp" width="190" height="62"><img data-cms="alt=global-menu/imagen-descripcion; @src=global-menu/logo-movil" src="../img_video/brand/isotipo-lime.webp" alt="Geotrends" class="logo-img" width="40" height="42"></picture>
+                <picture class="solo-claro"><source data-cms="@srcset=global-menu/logo-claro" media="(min-width: 901px)" srcset="../img_video/brand/logo-positivo.webp" width="190" height="62"><img data-cms="alt=global-menu/imagen-descripcion; @src=global-menu/logo-movil-claro" src="../img_video/brand/isotipo-verde.webp" alt="Geotrends" class="logo-img" width="40" height="42" loading="lazy"></picture>
             </a>
             <ul class="nav-links" id="nav-links">
                 <li><a data-cms="global-menu/enlace-2" href="index.html">Inicio</a></li>

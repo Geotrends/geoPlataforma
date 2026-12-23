@@ -35,7 +35,8 @@
     <nav class="navbar" id="navbar">
         <div class="nav-container">
             <a href="index.html" class="logo">
-                <picture><source media="(min-width: 901px)" srcset="../img_video/brand/logo-negativo.webp" width="190" height="62"><img data-cms="alt=global-menu/imagen-descripcion" src="../img_video/brand/isotipo-lime.webp" alt="Geotrends" class="logo-img" width="40" height="42"></picture>
+                <picture class="solo-oscuro"><source data-cms="@srcset=global-menu/logo" media="(min-width: 901px)" srcset="../img_video/brand/logo-negativo.webp" width="190" height="62"><img data-cms="alt=global-menu/imagen-descripcion; @src=global-menu/logo-movil" src="../img_video/brand/isotipo-lime.webp" alt="Geotrends" class="logo-img" width="40" height="42"></picture>
+                <picture class="solo-claro"><source data-cms="@srcset=global-menu/logo-claro" media="(min-width: 901px)" srcset="../img_video/brand/logo-positivo.webp" width="190" height="62"><img data-cms="alt=global-menu/imagen-descripcion; @src=global-menu/logo-movil-claro" src="../img_video/brand/isotipo-verde.webp" alt="Geotrends" class="logo-img" width="40" height="42" loading="lazy"></picture>
             </a>
             <ul class="nav-links" id="nav-links">
                 <li><a data-cms="global-menu/enlace-2" href="index.html">Inicio</a></li>
@@ -82,8 +83,8 @@
         <div class="hero-top-shade" aria-hidden="true"></div>
         <div class="hero-content">
             <div class="hero-data-logo" aria-hidden="true">
-                <img data-cms="alt=hero/imagen-descripcion; @src=hero/imagen" src="../img_video/brand/isotipo-blanco.webp" alt="Geotrends - Ingeniería acústica y analítica geoespacial" class="hero-logo-img hero-logo-img--oscuro" width="160" height="160" loading="eager">
-                <img data-cms="alt=hero/imagen-descripcion; @src=hero/imagen-claro|hero/imagen" src="../img_video/brand/isotipo-blanco.webp" alt="Geotrends - Ingeniería acústica y analítica geoespacial" class="hero-logo-img hero-logo-img--claro" width="160" height="160" loading="lazy">
+                <img data-cms="alt=hero/imagen-descripcion; @src=hero/imagen" src="../img_video/brand/isotipo-blanco.webp" alt="Geotrends - Ingeniería acústica y analítica geoespacial" class="hero-logo-img solo-oscuro" width="160" height="160" loading="eager">
+                <img data-cms="alt=hero/imagen-descripcion; @src=hero/imagen-claro|hero/imagen" src="../img_video/brand/isotipo-blanco.webp" alt="Geotrends - Ingeniería acústica y analítica geoespacial" class="hero-logo-img solo-claro" width="160" height="160" loading="lazy">
             </div>
             <h1 data-cms="hero/titulo|hero/titulo-2" class="hero-title">Ingeniería Acústica y <br/>
                 Analítica Geoespacial</h1>
@@ -820,7 +821,8 @@
             <div class="footer-columns">
                 <div class="footer-col footer-col-brand">
                     <a href="index.html" class="footer-logo">
-                        <img data-cms="alt=global-pie/imagen-descripcion" src="../img_video/brand/logo-negativo.webp" alt="Geotrends" class="footer-logo-img" width="240" height="79">
+                        <img data-cms="alt=global-pie/imagen-descripcion; @src=global-pie/logo" src="../img_video/brand/logo-negativo.webp" alt="Geotrends" class="footer-logo-img solo-oscuro" width="240" height="79">
+                        <img data-cms="alt=global-pie/imagen-descripcion; @src=global-pie/logo-claro" src="../img_video/brand/logo-negativo.webp" alt="Geotrends" class="footer-logo-img solo-claro" width="240" height="79" loading="lazy">
                     </a>
                     <p data-cms="global-pie/parrafo" class="footer-desc">Soluciones geoespaciales para análisis territorial, mapas interactivos y datos abiertos.</p>
                     <div class="footer-social">

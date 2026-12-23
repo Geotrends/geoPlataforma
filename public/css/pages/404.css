@@ -15,11 +15,8 @@
 .error-page-logo img {
     height: 36px;
     width: auto;
-}
-
-/* El HTML trae el logo en negativo, para el tema oscuro */
-html:not([data-theme="dark"]) .error-page-logo img {
-    content: url('../../img_video/brand/logo-positivo.webp');
+    max-width: 100%;
+    object-fit: contain;
 }
 
 .error-page-code {

@@ -150,6 +150,12 @@ html:not([data-theme="dark"]) {
   border-color: var(--gt-blanco);
 }
 
+/* Cada logo va dos veces en el HTML, uno por tema; los dos se cambian en el CMS */
+html[data-theme="dark"] .solo-claro,
+html:not([data-theme="dark"]) .solo-oscuro {
+  display: none !important;
+}
+
 /* Logo del navbar (mobile-first). Móvil: solo isotipo (reducción máxima, versión sin tagline no disponible).
    Escritorio: logotipo + tagline a 180 px (mínimo del manual: 177 px). Los !important sustituyen una cascada
    heredada de ~15 reglas por página que fijaban altura y ancho del logo. */
@@ -157,7 +163,8 @@ html body .navbar .logo .logo-img {
   width: 40px !important;
   height: auto !important;
   max-width: none !important;
-  max-height: none !important;
+  max-height: 44px !important; /* un logo más alto del CMS se encoge en vez de agrandar la barra */
+  object-fit: contain;
 }
 .navbar .logo {
   padding: 0.15rem 0.5rem; /* área de seguridad: aire alrededor del logo */
@@ -165,5 +172,6 @@ html body .navbar .logo .logo-img {
 @media (min-width: 901px) {
   html body .navbar .logo .logo-img {
     width: 180px !important;
+    max-height: 62px !important;
   }
 }

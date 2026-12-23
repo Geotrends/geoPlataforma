@@ -197,7 +197,16 @@ Cada contenido existe en español y en inglés. El idioma se cambia con el selec
 3. Confirmar con **Terminar**. Las imágenes se aceptan en formatos de imagen y los videos en formatos de video; también se aceptan PDF. No se aceptan SVG ni archivos HTML o de código.
 4. Escribir el texto alternativo (`alternativo`) cuando el contenido lo pide: describe la imagen para personas con baja visión y para buscadores.
 
-**Logo de la portada.** En la página **Inicio**, la sección «Ingeniería Acústica y» tiene dos imágenes: **Logo en modo oscuro** (o **Imagen**, si el CMS es anterior a este campo) y **Logo en modo claro**. El sitio muestra la que corresponde al modo que tenga activo cada visitante. Las dos van sobre el video y se recortan en círculo: conviene un archivo cuadrado con fondo transparente. El cambio se hace por separado en español y en inglés.
+**Logos.** Cada logo del sitio tiene una imagen para el **modo oscuro** y otra para el **modo claro**; el sitio muestra la del modo que tenga activo cada visitante.
+
+| Logo | Dónde se cambia | Recomendación |
+|------|-----------------|---------------|
+| Portada | Página **Inicio**, sección «Ingeniería Acústica y» | Cuadrado: se recorta en círculo sobre el video |
+| Barra de navegación | Página **Menú y pie de página**, sección «Menú». Son cuatro: computador y celular, en cada modo | Horizontal para computador, cuadrado para celular. La barra es oscura en modo oscuro y blanca en modo claro |
+| Pie de página | Página **Menú y pie de página**, sección «Pie de página» | Horizontal y claro en los dos modos: el pie siempre es oscuro |
+| Página no encontrada | Página **Página no encontrada (404)**, sección «Logo» | Horizontal |
+
+Conviene usar archivos con fondo transparente. Los cambios se hacen por separado en español y en inglés. En un CMS anterior a estos campos, los logos de la portada y de la página 404 para el modo oscuro pueden aparecer con el nombre **Imagen**.
 
 La **Biblioteca de medios** (2) muestra todo lo subido y permite buscar y reemplazar archivos.
 
