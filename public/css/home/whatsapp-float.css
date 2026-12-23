@@ -7,8 +7,8 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: var(--gt-gris-profundo);
-  color: var(--gt-blanco);
+  background: var(--gt-oscuro);
+  color: var(--gt-claro);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -19,8 +19,8 @@
 .whatsapp-float:hover {
   transform: scale(1.08);
   box-shadow: 0 6px 24px rgba(57, 81, 59, 0.6);
-  background: var(--gt-gris-profundo);
-  color: var(--gt-blanco);
+  background: var(--gt-oscuro);
+  color: var(--gt-claro);
 }
 
 .whatsapp-float svg {

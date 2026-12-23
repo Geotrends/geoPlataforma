@@ -17,7 +17,7 @@
   background: var(--gt-verde-bosque);
   border: 1px solid color-mix(in srgb, var(--gt-lime) 30%, transparent);
   border-radius: 24px;
-  color: var(--gt-blanco);
+  color: var(--gt-claro);
   text-align: left;
 }
 .home-join-inner::before {
@@ -49,7 +49,7 @@
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.02em;
-  color: var(--gt-blanco);
+  color: var(--gt-claro);
 }
 
 .home-join-lead {
@@ -57,7 +57,7 @@
   margin: 0 0 1.25rem;
   font-size: 1rem;
   line-height: 1.5;
-  color: rgba(246, 246, 246, 0.9);
+  color: rgb(var(--gt-claro-rgb) / max(0.9, var(--gt-opaco)));
 }
 
 .home-join-cta {
@@ -80,8 +80,8 @@
 }
 .home-join-cta:hover,
 .home-join-cta:focus-visible {
-  background: var(--gt-blanco);
-  border-color: var(--gt-blanco);
+  background: var(--gt-claro);
+  border-color: var(--gt-claro);
   color: var(--gt-gris-profundo);
 }
 .home-join-cta:hover::after {
@@ -112,9 +112,9 @@
   padding: 0.5rem 1rem;
   font-size: 0.9rem;
   font-weight: 500;
-  color: var(--gt-blanco);
-  background: rgba(246, 246, 246, 0.08);
-  border: 1px solid rgba(246, 246, 246, 0.28);
+  color: var(--gt-claro);
+  background: rgb(var(--gt-claro-rgb) / 0.08);
+  border: 1px solid rgb(var(--gt-claro-rgb) / 0.28);
   border-radius: var(--gt-r-pill);
   backdrop-filter: blur(6px);
   transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
@@ -127,7 +127,7 @@
   background: var(--gt-lime);
 }
 .home-join-tag:hover {
-  background: rgba(246, 246, 246, 0.16);
+  background: rgb(var(--gt-claro-rgb) / 0.16);
   border-color: var(--gt-lime);
   transform: translateY(-2px);
 }

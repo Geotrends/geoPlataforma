@@ -2,7 +2,7 @@
 .footer {
     position: relative;
     width: 100%;
-    color: rgba(255, 255, 255, 0.9);
+    color: rgb(var(--gt-velo-rgb) / max(0.9, var(--gt-opaco)));
     overflow: hidden;
     border-top: none;
     box-shadow: none;
@@ -100,7 +100,7 @@
 .footer-col-title {
     font-size: 0.8rem;
     font-weight: 700;
-    color: rgba(255, 255, 255, 0.95);
+    color: rgb(var(--gt-velo-rgb) / max(0.95, var(--gt-opaco)));
     margin-top: 0.75rem;
     margin-bottom: 0.25rem;
     text-transform: uppercase;
@@ -128,7 +128,7 @@
 
 .footer-desc {
     font-size: 0.75rem;
-    color: rgba(255, 255, 255, 0.85);
+    color: rgb(var(--gt-velo-rgb) / max(0.85, var(--gt-opaco)));
     line-height: 1.35;
     margin-bottom: 0.375rem;
 }
@@ -143,8 +143,8 @@
     height: 40px;
     border-radius: 50%;
     background: transparent;
-    border: 2px solid rgba(255, 255, 255, 0.4);
-    color: rgba(255, 255, 255, 0.95);
+    border: 2px solid rgb(var(--gt-velo-rgb) / 0.4);
+    color: rgb(var(--gt-velo-rgb) / max(0.95, var(--gt-opaco)));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -152,9 +152,9 @@
 }
 
 .footer-social-link:hover {
-    background: rgba(255, 255, 255, 0.2);
-    color: var(--gt-blanco);
-    border-color: rgba(255, 255, 255, 0.6);
+    background: rgb(var(--gt-velo-rgb) / 0.2);
+    color: var(--gt-claro);
+    border-color: rgb(var(--gt-velo-rgb) / 0.6);
 }
 
 .footer-links {
@@ -168,33 +168,33 @@
 }
 
 .footer-links a {
-    color: rgba(255, 255, 255, 0.85);
+    color: rgb(var(--gt-velo-rgb) / max(0.85, var(--gt-opaco)));
     text-decoration: none;
     font-size: 0.75rem;
     transition: color 0.2s ease;
 }
 
 .footer-links a:hover {
-    color: rgba(255, 255, 255, 0.95);
+    color: rgb(var(--gt-velo-rgb) / max(0.95, var(--gt-opaco)));
 }
 
 .footer-hours {
     font-size: 0.85rem;
-    color: rgba(255, 255, 255, 0.9);
+    color: rgb(var(--gt-velo-rgb) / max(0.9, var(--gt-opaco)));
     margin-bottom: 0.25rem;
     line-height: 1.35;
 }
 
 .footer-hours-text {
     font-size: 0.75rem;
-    color: rgba(246, 246, 246, 0.82);
+    color: rgb(var(--gt-claro-rgb) / max(0.82, var(--gt-opaco)));
     margin-bottom: 0.75rem;
     line-height: 1.35;
 }
 
 .footer-address {
     font-size: 0.85rem;
-    color: rgba(255, 255, 255, 0.9);
+    color: rgb(var(--gt-velo-rgb) / max(0.9, var(--gt-opaco)));
     line-height: 1.4;
     margin: 0 0 0.5rem 0;
 }
@@ -203,14 +203,14 @@
     display: inline-block;
     font-size: 0.75rem;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.9);
+    color: rgb(var(--gt-velo-rgb) / max(0.9, var(--gt-opaco)));
     text-decoration: none;
     margin-bottom: 0.75rem;
     transition: color 0.2s ease, transform 0.2s ease;
 }
 
 .footer-map-link:hover {
-    color: rgba(255, 255, 255, 0.98);
+    color: rgb(var(--gt-velo-rgb) / max(0.98, var(--gt-opaco)));
     text-decoration: underline;
 }
 
@@ -220,28 +220,28 @@
     gap: 0.4rem;
     padding: 0.5rem 1rem;
     background: transparent;
-    color: rgba(255, 255, 255, 0.95);
+    color: rgb(var(--gt-velo-rgb) / max(0.95, var(--gt-opaco)));
     font-size: 0.8rem;
     font-weight: 600;
     text-decoration: none;
     border-radius: 9999px;
-    border: 1.5px solid rgba(255, 255, 255, 0.5);
+    border: 1.5px solid rgb(var(--gt-velo-rgb) / 0.5);
     transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
 }
 
 .footer-call:hover {
-    background: rgba(255, 255, 255, 0.15);
-    border-color: rgba(255, 255, 255, 0.6);
+    background: rgb(var(--gt-velo-rgb) / 0.15);
+    border-color: rgb(var(--gt-velo-rgb) / 0.6);
     transform: scale(1.03);
 }
 
 .footer-copy {
     font-size: 0.7rem;
-    color: rgba(246, 246, 246, 0.82);
+    color: rgb(var(--gt-claro-rgb) / max(0.82, var(--gt-opaco)));
     margin: 0;
     padding-top: 0.375rem;
     text-align: center;
-    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    border-top: 1px solid rgb(var(--gt-velo-rgb) / 0.15);
 }
 
 @media (max-width: 900px) {
@@ -272,11 +272,11 @@
 
 /* Footer gris oscuro para páginas de proyectos */
 .footer-proyectos .footer-overlay {
-    background: rgba(60, 60, 59, 0.95);
+    background: rgb(var(--gt-oscuro-rgb) / 0.95);
 }
 
 .footer-proyectos .footer-bg-fallback {
-    background: rgba(60, 60, 59, 0.95);
+    background: rgb(var(--gt-oscuro-rgb) / max(0.95, var(--gt-opaco)));
 }
 
 /* Ocultar animación Luma en páginas de proyectos */

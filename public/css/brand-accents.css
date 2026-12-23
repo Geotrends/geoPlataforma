@@ -14,45 +14,54 @@
   color: var(--gt-lime);
 }
 
+/* Banner de cookies: siempre sobre fondo oscuro */
+.cookie-banner a {
+  color: var(--gt-lime);
+  text-decoration: underline;
+}
+
 /* Enlaces de texto sobre oscuro: Tech Lime subrayado (Spatial Blue no alcanza 4,5:1) */
-.cookie-banner a,
 .contacto-page a:not([class]),
+.contacto-email-link,
 .about-page p a {
   color: var(--gt-enlace);
   text-decoration: underline;
 }
 
-/* Footer: siempre sobre Verde Bosque, enlaces en Blanco Natural en ambos temas */
+/* Footer: siempre sobre fondo oscuro (Verde Bosque; Topographic Earth en el tema claro) */
+html:not([data-theme="dark"]) .footer :is(.footer-overlay, .footer-bg-fallback) {
+  background: var(--gt-tierra);
+}
 html .footer a {
-  color: var(--gt-blanco);
+  color: var(--gt-claro);
 }
 html .footer a:hover,
 html .footer a:focus-visible {
   color: var(--gt-lime);
 }
 
-/* Navbar: cristal Gris Profundo en ambos temas (más opaco para sostener el contraste del texto).
+/* Navbar: cristal Gris Profundo (Topographic Earth en el tema claro) (más opaco para sostener el contraste del texto).
    Dentro de la barra, los tokens de texto/acento son los del tema oscuro; los menús desplegables
    y el panel móvil del tema claro recuperan los tokens claros. */
 .navbar .nav-container {
-  --gt-texto: var(--gt-blanco);
+  --gt-texto: var(--gt-claro);
   --gt-acento: var(--gt-lime);
 }
 html:not([data-theme="dark"]) .navbar .nav-container,
 html:not([data-theme="dark"]) .navbar.scrolled .nav-container,
 html:not([data-theme="dark"]) .navbar.scrolled.section-image .nav-container,
 html:not([data-theme="dark"]) .navbar.scrolled.section-dark .nav-container {
-  background: rgba(60, 60, 59, 0.95) !important;
+  background: rgb(var(--gt-oscuro-rgb) / max(0.95, var(--gt-opaco))) !important;
 }
 html:not([data-theme="dark"]) .navbar .nav-dropdown-menu,
 html:not([data-theme="dark"]) .navbar .nav-services-panel,
 html:not([data-theme="dark"]) .navbar.nav-mobile-open .nav-links {
   --gt-texto: var(--gt-gris-profundo);
-  --gt-acento: var(--gt-verde-bosque);
+  --gt-acento: var(--gt-oscuro);
 }
 html:not([data-theme="dark"]) .navbar .nav-links > li > a,
 html:not([data-theme="dark"]) .navbar .nav-links > li > .nav-dropdown-toggle {
-  color: var(--gt-blanco);
+  color: var(--gt-claro);
 }
 html:not([data-theme="dark"]) .navbar.nav-mobile-open .nav-links > li > a,
 html:not([data-theme="dark"]) .navbar.nav-mobile-open .nav-links > li > .nav-dropdown-toggle {
@@ -61,7 +70,7 @@ html:not([data-theme="dark"]) .navbar.nav-mobile-open .nav-links > li > .nav-dro
 
 /* ---- Navbar unificado (todas las páginas, ambos temas) ----
    Las páginas de Contacto, Nosotros, Blog, Servicios, etc. traían reglas del tema claro que asumían una barra
-   clara (franja blanca, texto oscuro). La marca usa siempre la píldora Gris Profundo con texto Blanco Natural. */
+   clara (franja blanca, texto oscuro). La marca usa siempre la píldora oscura con texto claro. */
 html body .navbar,
 html body .navbar.scrolled,
 html body .navbar.scrolled.section-image,
@@ -74,31 +83,31 @@ html body .navbar.scrolled.section-dark {
 }
 html body .navbar .nav-container,
 html body .navbar.scrolled .nav-container {
-  background: rgba(60, 60, 59, 0.95) !important;
+  background: rgb(var(--gt-oscuro-rgb) / max(0.95, var(--gt-opaco))) !important;
   border: 1px solid rgba(152, 160, 157, 0.35) !important;
   border-radius: 50px !important;
   box-shadow: none !important;
 }
 html body .navbar .nav-hamburger-bar,
 html body .navbar.scrolled .nav-hamburger-bar {
-  background: var(--gt-blanco) !important;
+  background: var(--gt-claro) !important;
 }
 html body .navbar .nav-theme-btn,
 html body .navbar.scrolled .nav-theme-btn {
-  color: var(--gt-blanco) !important;
+  color: var(--gt-claro) !important;
   background: transparent !important;
   border: 1px solid var(--gt-grid-gray) !important;
 }
 html body .navbar .nav-theme-btn:hover,
 html body .navbar.scrolled .nav-theme-btn:hover {
-  background: rgba(246, 246, 246, 0.14) !important;
+  background: rgb(var(--gt-claro-rgb) / 0.14) !important;
 }
 @media (min-width: 901px) {
   html body .navbar .nav-links > li > a,
   html body .navbar.scrolled .nav-links > li > a,
   html body .navbar .nav-links > li > .nav-dropdown-toggle,
   html body .navbar.scrolled .nav-links > li > .nav-dropdown-toggle {
-    color: var(--gt-blanco) !important;
+    color: var(--gt-claro) !important;
   }
   html body .navbar .nav-links > li > a.active,
   html body .navbar .nav-links > li > a[aria-current="page"] {

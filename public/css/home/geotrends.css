@@ -492,7 +492,7 @@ html body .geotrends-section {
 .geotrends-cta:focus-visible {
   background: var(--gt-verde-bosque);
   border-color: var(--gt-verde-bosque);
-  color: var(--gt-blanco);
+  color: var(--gt-claro);
 }
 .geotrends-image-wrapper {
   border-radius: 24px;
@@ -508,9 +508,9 @@ html body .geotrends-section {
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: var(--gt-blanco);
-  background: rgba(60, 60, 59, 0.75);
-  border: 1px solid rgba(246, 246, 246, 0.35);
+  color: var(--gt-claro);
+  background: rgb(var(--gt-oscuro-rgb) / max(0.75, var(--gt-opaco)));
+  border: 1px solid rgb(var(--gt-claro-rgb) / 0.35);
   border-radius: var(--gt-r-pill);
   backdrop-filter: blur(8px);
 }
@@ -539,7 +539,7 @@ html body .geotrends-cta {
 }
 html body .geotrends-cta:hover,
 html body .geotrends-cta:focus-visible {
-  color: var(--gt-blanco) !important;
+  color: var(--gt-claro) !important;
 }
 html body .geotrends-title {
   text-shadow: none !important;

@@ -1,10 +1,10 @@
 /* Contacto: hero + formulario + tarjeta lateral + 3 cards + mapa (estilo limpio, bordes redondeados) */
 :root {
-  --contacto-ink: var(--gt-gris-profundo);
-  --contacto-muted: rgba(60, 60, 59, 0.72);
+  --contacto-ink: var(--gt-oscuro);
+  --contacto-muted: var(--gt-gris-profundo);
   --contacto-border: var(--gt-borde);
   --contacto-hero-bg: var(--gt-beige);
-  --contacto-card-bg: var(--gt-gris-profundo);
+  --contacto-card-bg: var(--gt-oscuro);
 }
 
 /* Asegurar que el body sea transparente en páginas de contacto */
@@ -30,7 +30,7 @@ html:not([data-theme="dark"]) body.page-contacto .navbar {
 }
 
 html:not([data-theme="dark"]) body.page-contacto .navbar.scrolled {
-  background: var(--gt-blanco);
+  background: var(--gt-claro);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   border-bottom: 1px solid var(--gt-borde);
@@ -48,7 +48,7 @@ html:not([data-theme="dark"]) body.page-contacto .navbar.scrolled .logo-img {
 
 html:not([data-theme="dark"]) body.page-contacto .navbar .nav-links a,
 html:not([data-theme="dark"]) body.page-contacto .navbar .nav-dropdown-toggle {
-  color: var(--gt-blanco);
+  color: var(--gt-claro);
 }
 
 html:not([data-theme="dark"]) body.page-contacto .navbar.scrolled .nav-links a,
@@ -57,7 +57,7 @@ html:not([data-theme="dark"]) body.page-contacto .navbar.scrolled .nav-dropdown-
 }
 
 html:not([data-theme="dark"]) body.page-contacto .navbar.scrolled .nav-dropdown-menu {
-  background: var(--gt-blanco);
+  background: var(--gt-claro);
   border: 1px solid var(--gt-borde);
 }
 
@@ -66,12 +66,12 @@ html:not([data-theme="dark"]) body.page-contacto .navbar.scrolled .nav-dropdown-
 }
 
 html:not([data-theme="dark"]) body.page-contacto .navbar.scrolled .nav-dropdown-menu a:hover {
-  background: rgba(0, 0, 0, 0.06);
+  background: rgb(var(--gt-oscuro-rgb) / 0.12);
 }
 
 html:not([data-theme="dark"]) body.page-contacto .navbar .nav-theme-btn {
-  color: var(--gt-blanco);
-  background: rgba(255, 255, 255, 0.1);
+  color: var(--gt-claro);
+  background: rgb(var(--gt-velo-rgb) / 0.1);
 }
 
 html:not([data-theme="dark"]) body.page-contacto .navbar.scrolled .nav-theme-btn {
@@ -80,21 +80,21 @@ html:not([data-theme="dark"]) body.page-contacto .navbar.scrolled .nav-theme-btn
 }
 
 html:not([data-theme="dark"]) body.page-contacto .navbar.scrolled .nav-theme-btn:hover {
-  background: rgba(0, 0, 0, 0.12);
+  background: rgb(var(--gt-oscuro-rgb) / 0.12);
 }
 
 /* Icono de hamburguesa blanco en página Contacto */
 body.page-contacto .navbar .nav-hamburger-bar,
 body.page-contacto .navbar.scrolled .nav-hamburger-bar {
-  background: var(--gt-blanco) !important;
+  background: var(--gt-claro) !important;
 }
 
 html:not([data-theme="dark"]) body.page-contacto .contacto-page {
-  background: var(--gt-blanco);
+  background: var(--gt-claro);
 }
 
 html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
-  background: var(--gt-gris-profundo);
+  background: var(--gt-oscuro);
 }
 
 /* Modo oscuro: header y lo que está arriba del header, misma tonalidad */
@@ -243,7 +243,7 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
 .contacto-hero-title {
   font-size: clamp(1.75rem, 3.2vw, 2.5rem);
   font-weight: 700;
-  color: var(--gt-blanco);
+  color: var(--gt-claro);
   margin: 0 0 0.75rem 0;
   letter-spacing: -0.02em;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
@@ -292,7 +292,7 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
 .contacto-hero-desc {
   font-size: 1.1rem;
   line-height: 1.7;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgb(var(--gt-velo-rgb) / max(0.9, var(--gt-opaco)));
   margin: 0;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 4px 15px rgba(0, 0, 0, 0.3);
   opacity: 0;
@@ -317,7 +317,7 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
 }
 
 .contacto-form-col {
-  background: var(--gt-blanco);
+  background: var(--gt-claro);
   border-radius: 16px;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
   padding: 2rem 2.25rem;
@@ -353,7 +353,7 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
   padding: 0.85rem 1rem;
   border: 1px solid var(--contacto-border);
   border-radius: 12px;
-  background: var(--gt-blanco);
+  background: var(--gt-claro);
   font-size: 1rem;
   color: var(--contacto-ink);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -384,7 +384,7 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
   margin-top: 1rem;
   background: var(--gt-acento);
   color: var(--gt-sobre-acento);
-  border: 1px solid var(--gt-blanco);
+  border: 1px solid var(--gt-claro);
   border-radius: 9999px;
   font-size: 1rem;
   font-weight: 600;
@@ -398,9 +398,9 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
 }
 
 .contacto-submit:hover {
-  background: var(--gt-blanco);
+  background: var(--gt-claro);
   color: var(--gt-gris-profundo);
-  border-color: var(--gt-blanco);
+  border-color: var(--gt-claro);
   transform: translateY(-1px);
 }
 
@@ -521,7 +521,7 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
   background: var(--contacto-card-bg);
   border-radius: 16px;
   padding: 2rem 1.75rem;
-  color: var(--gt-blanco);
+  color: var(--gt-claro);
   box-shadow: 0 8px 32px rgba(30, 58, 50, 0.25);
 }
 
@@ -529,14 +529,14 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
   font-size: 1.25rem;
   font-weight: 700;
   margin: 0 0 1rem 0;
-  color: var(--gt-blanco);
+  color: var(--gt-claro);
   letter-spacing: -0.01em;
 }
 
 .contacto-card-text {
   font-size: 0.95rem;
   line-height: 1.6;
-  color: rgba(255, 255, 255, 0.88);
+  color: rgb(var(--gt-velo-rgb) / max(0.88, var(--gt-opaco)));
   margin: 0 0 0.75rem 0;
 }
 
@@ -548,17 +548,17 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
   display: inline-block;
   font-size: 0.95rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.95);
+  color: rgb(var(--gt-velo-rgb) / max(0.95, var(--gt-opaco)));
   text-decoration: none;
-  border: 2px solid rgba(255, 255, 255, 0.35);
+  border: 2px solid rgb(var(--gt-velo-rgb) / 0.35);
   border-radius: 9999px;
   padding: 0.6rem 1.25rem;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 
 .contacto-card-cta:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.5);
+  background: rgb(var(--gt-velo-rgb) / 0.12);
+  border-color: rgb(var(--gt-velo-rgb) / 0.5);
 }
 
 /* Redes sociales: «Síguenos en» + iconos, en una fila propia debajo del formulario y las tarjetas */
@@ -651,11 +651,11 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
 }
 
 .contacto-info-card {
-  background: var(--gt-blanco);
+  background: var(--gt-claro);
   border-radius: 16px;
   padding: 1.75rem 1.5rem;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--gt-borde);
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -668,7 +668,7 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
   width: 48px;
   height: 48px;
   border-radius: 12px;
-  background: rgba(0, 0, 0, 0.06);
+  background: var(--gt-claro);
   color: var(--contacto-ink);
   flex-shrink: 0;
 }
@@ -710,7 +710,7 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
 .contacto-map-container {
   width: 100%;
   height: 420px;
-  background: var(--gt-borde);
+  background: var(--gt-grid-gray);
 }
 
 .contacto-map-iframe {
@@ -848,9 +848,9 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
 .contacto-whatsapp {
   padding: 1.5rem 1.75rem;
   border-radius: 16px;
-  background: #fff;
+  background: rgb(var(--gt-velo-rgb));
   border: 1px solid var(--gt-borde);
-  box-shadow: 0 4px 20px rgba(60, 60, 59, 0.08);
+  box-shadow: 0 4px 20px rgb(var(--gt-oscuro-rgb) / 0.08);
 }
 
 .contacto-whatsapp-title {
@@ -876,7 +876,7 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
   padding: 0.65rem 1.4rem;
   border-radius: 9999px;
   background: var(--gt-verde-bosque);
-  color: var(--gt-blanco);
+  color: var(--gt-claro);
   font-size: 0.95rem;
   font-weight: 600;
   text-decoration: none;
@@ -890,7 +890,7 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
 }
 
 .contacto-whatsapp-btn:hover {
-  background: var(--gt-gris-profundo);
+  background: var(--gt-oscuro);
   transform: translateY(-1px);
 }
 

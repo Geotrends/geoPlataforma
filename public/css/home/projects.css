@@ -33,7 +33,7 @@
   flex: none;
   min-height: 44px;
   padding: 0.5rem 1.25rem;
-  border: 1px solid var(--gt-grid-gray);
+  border: 1px solid var(--gt-borde);
   border-radius: var(--gt-r-pill);
   background: var(--gt-superficie);
   color: var(--gt-texto);
@@ -91,10 +91,10 @@
   width: 48px;
   height: 48px;
   padding: 0;
-  border: 1px solid var(--gt-grid-gray);
+  border: 1px solid var(--gt-borde);
   border-radius: 50%;
-  background: var(--gt-gris-profundo);
-  color: var(--gt-blanco);
+  background: var(--gt-oscuro);
+  color: var(--gt-claro);
   cursor: pointer;
   transition: opacity 0.2s ease, border-color 0.2s ease;
 }
@@ -138,7 +138,7 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  border: 1px solid var(--gt-grid-gray);
+  border: 1px solid var(--gt-borde);
   border-radius: var(--gt-r-card);
   background: var(--gt-superficie);
   color: var(--gt-texto);
@@ -193,14 +193,14 @@ html:has(.proyecto-modal[open]) {
 .proyecto-ampliada {
   margin: auto;
   padding: 0;
-  border: 1px solid var(--gt-grid-gray);
+  border: 1px solid var(--gt-borde);
   border-radius: var(--gt-r-card);
   background: var(--gt-superficie);
   color: var(--gt-texto);
 }
 .proyecto-modal::backdrop,
 .proyecto-ampliada::backdrop {
-  background: rgba(60, 60, 59, 0.8);
+  background: rgb(var(--gt-oscuro-rgb) / 0.8);
 }
 .proyecto-modal {
   width: min(64rem, calc(100vw - 2rem));
@@ -217,10 +217,10 @@ html:has(.proyecto-modal[open]) {
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 1px solid var(--gt-grid-gray);
+  border: 1px solid var(--gt-borde);
   border-radius: 50%;
-  background: var(--gt-gris-profundo);
-  color: var(--gt-blanco);
+  background: var(--gt-oscuro);
+  color: var(--gt-claro);
   cursor: pointer;
 }
 .proyecto-modal-ampliar[hidden] {

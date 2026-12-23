@@ -14,8 +14,15 @@
   --gt-grid-gray: #98A09D;   /* bordes y estados inactivos. NO como texto (2,5:1) */
   --gt-tierra: #624534;
 
-  /* Borde suave sobre claro: Grid Gray mezclado con Blanco Natural */
-  --gt-borde: color-mix(in srgb, var(--gt-grid-gray) 40%, var(--gt-blanco));
+  /* Neutros que cambian con el tema: el claro va de lienzo o de texto sobre oscuro; el oscuro, de superficie.
+     Las versiones -rgb son para velos y sombras: rgb(var(--gt-oscuro-rgb) / 0.6) */
+  --gt-claro: var(--gt-blanco);
+  --gt-claro-rgb: 246 246 246;
+  --gt-velo-rgb: 255 255 255;
+  --gt-oscuro: var(--gt-gris-profundo);
+  --gt-oscuro-rgb: 60 60 59;
+  --gt-opaco: 0; /* 1 vuelve sólidos los textos y paneles translúcidos: max(0.85, var(--gt-opaco)) */
+  --gt-borde: var(--gt-grid-gray);
 
   /* Semánticos: tema oscuro (predeterminado) */
   --gt-superficie: var(--gt-gris-profundo);
@@ -37,17 +44,26 @@
   --gt-r-pill: 9999px;
 }
 
-/* Tema claro (opcional): Blanco Natural como lienzo, Gris Profundo para texto, Verde Bosque como acento y enlaces */
+/* Tema claro (opcional), en tonos tierra: Beige Neutro de lienzo, Gris Profundo para el texto, Topographic Earth en
+   acentos y superficies oscuras (Beige sobre Tierra: 7,8:1) y Terracota Acústico en bordes y detalles, nunca en texto.
+   Solo colores puros de la paleta: sin tonos intermedios ni mezclas. */
 html:not([data-theme="dark"]) {
-  --gt-superficie: var(--gt-blanco);
-  --gt-superficie-alt: var(--gt-beige);
+  --gt-claro: var(--gt-beige);
+  --gt-claro-rgb: 250 243 223;
+  --gt-velo-rgb: 250 243 223;
+  --gt-oscuro: var(--gt-tierra);
+  --gt-oscuro-rgb: 98 69 52;
+  --gt-opaco: 1;
+  --gt-borde: var(--gt-terracota);
+  --gt-superficie: var(--gt-beige);
+  --gt-superficie-alt: var(--gt-tierra);
   --gt-texto: var(--gt-gris-profundo);
-  --gt-acento: var(--gt-verde-bosque);
-  --gt-acento-hover-bg: rgba(58, 81, 59, 0.12);
-  --gt-sobre-acento: var(--gt-blanco); /* texto sobre Verde Bosque: 9,1:1 */
-  --gt-enlace: var(--gt-verde-bosque);
+  --gt-acento: var(--gt-tierra);
+  --gt-acento-hover-bg: transparent;
+  --gt-sobre-acento: var(--gt-beige);
+  --gt-enlace: var(--gt-tierra);
   --gt-ok: var(--gt-verde-bosque);
-  --gt-foco: var(--gt-verde-bosque);
+  --gt-foco: var(--gt-tierra);
 }
 
 /* Foco visible con contraste suficiente en ambos temas */

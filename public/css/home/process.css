@@ -106,7 +106,7 @@
 .process-title {
     font-size: clamp(1.75rem, 3.2vw, 2.5rem);
     font-weight: 700;
-    color: var(--gt-blanco);
+    color: var(--gt-claro);
     text-align: center;
     margin-bottom: 0.5rem;
     line-height: 1.25;
@@ -122,7 +122,7 @@
 
 .process-subtitle {
     font-size: 1rem;
-    color: rgba(255, 255, 255, 0.9);
+    color: rgb(var(--gt-velo-rgb) / max(0.9, var(--gt-opaco)));
     text-align: center;
     margin-bottom: 3rem;
 }
@@ -155,7 +155,7 @@
     right: 0;
     top: 50%;
     height: 3px;
-    background: rgba(255, 255, 255, 0.35);
+    background: rgb(var(--gt-velo-rgb) / 0.35);
     transform: translateY(-50%);
     z-index: 0;
     box-shadow: none;
@@ -240,9 +240,9 @@
 .process-box {
     width: 100%;
     padding: 1rem 0.75rem;
-    background: rgba(60, 60, 59, 0.85);
+    background: rgb(var(--gt-oscuro-rgb) / max(0.85, var(--gt-opaco)));
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid rgb(var(--gt-velo-rgb) / 0.12);
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
     margin-bottom: 0;
 }
@@ -250,7 +250,7 @@
 .process-box-title {
     font-size: 0.8rem;
     font-weight: 700;
-    color: rgba(255, 255, 255, 0.95);
+    color: rgb(var(--gt-velo-rgb) / max(0.95, var(--gt-opaco)));
     margin-bottom: 0.35rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -259,7 +259,7 @@
 .process-box-text {
     font-size: 0.78rem;
     line-height: 1.45;
-    color: rgba(255, 255, 255, 0.8);
+    color: rgb(var(--gt-velo-rgb) / max(0.8, var(--gt-opaco)));
     margin: 0;
 }
 
@@ -268,7 +268,7 @@
     width: 2px;
     height: 24px;
     margin: 4px 0;
-    background: rgba(255, 255, 255, 0.5);
+    background: rgb(var(--gt-velo-rgb) / 0.5);
     box-shadow: none;
 }
 
@@ -278,8 +278,8 @@
     width: 56px;
     height: 56px;
     border-radius: 50%;
-    background: rgba(60, 60, 59, 0.85);
-    border: 3px solid rgba(255, 255, 255, 0.2);
+    background: rgb(var(--gt-oscuro-rgb) / max(0.85, var(--gt-opaco)));
+    border: 3px solid rgb(var(--gt-velo-rgb) / 0.2);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -342,7 +342,7 @@
         width: 24px;
         height: 2px;
         margin: 0 4px;
-        background: rgba(255, 255, 255, 0.5);
+        background: rgb(var(--gt-velo-rgb) / 0.5);
     }
 
     .process-step-odd .process-box { order: 1; }
