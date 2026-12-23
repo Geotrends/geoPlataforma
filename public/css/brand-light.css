@@ -1,11 +1,11 @@
-/* Geotrends — tema CLARO real (Blanco Natural + Gris Profundo, Beige y Verde Bosque como apoyo).
-   Se carga al final; todo va bajo html:not([data-theme="dark"]). Las secciones con video/foto de fondo
-   se aclaran con un velo Blanco Natural para que el texto oscuro mantenga 4.5:1. */
+/* Geotrends — tema CLARO en tonos tierra. Los colores base están en brand.css; aquí van los ajustes por página.
+   Se carga al final y todo va bajo html:not([data-theme="dark"]). Las secciones con video de fondo se aclaran
+   con un velo Beige Neutro para que el texto oscuro mantenga 4.5:1. */
 
 html:not([data-theme="dark"]) body {
   --lt-texto: var(--gt-gris-profundo);
-  --lt-texto-suave: rgba(60, 60, 59, 0.82);
-  --lt-tarjeta: #fff;
+  --lt-texto-suave: var(--gt-gris-profundo);
+  --lt-tarjeta: var(--gt-beige);
   --lt-borde: var(--gt-borde);
 }
 
@@ -14,13 +14,13 @@ html:not([data-theme="dark"]) body.page-about,
 html:not([data-theme="dark"]) body.page-servicios,
 html:not([data-theme="dark"]) body.page-blog,
 html:not([data-theme="dark"]) body:not(:has(.hero)):not(:has(.hero-section)) {
-  background: var(--gt-blanco) !important;
+  background: var(--gt-claro) !important;
   color: var(--gt-gris-profundo);
 }
 
 /* ---- Home: Portafolio de servicios y Proyectos (sobre video) ---- */
 html:not([data-theme="dark"]) .wind-section-bg {
-  background: rgba(246, 246, 246, 0.93);
+  background: rgb(var(--gt-claro-rgb) / 0.93);
 }
 html:not([data-theme="dark"]) .wind-title,
 html:not([data-theme="dark"]) .wind-text,
@@ -32,10 +32,10 @@ html:not([data-theme="dark"]) .wind-intro :is(h2, h3, p) {
 html:not([data-theme="dark"]) .wind-intro {
   background: var(--lt-tarjeta);
   border: 1px solid var(--lt-borde);
-  box-shadow: 0 8px 24px rgba(60, 60, 59, 0.08);
+  box-shadow: 0 8px 24px rgb(var(--gt-oscuro-rgb) / 0.08);
 }
 html:not([data-theme="dark"]) .home-projects-section .process-section-bg {
-  background: rgba(246, 246, 246, 0.93);
+  background: rgb(var(--gt-claro-rgb) / 0.93);
 }
 html:not([data-theme="dark"]) .home-projects-section .process-title,
 html:not([data-theme="dark"]) .home-projects-section .process-subtitle {
@@ -47,7 +47,7 @@ html:not([data-theme="dark"]) .home-projects-section .process-subtitle {
 html:not([data-theme="dark"]) .blog-card {
   background: var(--lt-tarjeta);
   border: 1px solid var(--lt-borde);
-  box-shadow: 0 6px 20px rgba(60, 60, 59, 0.08);
+  box-shadow: 0 6px 20px rgb(var(--gt-oscuro-rgb) / 0.08);
 }
 html:not([data-theme="dark"]) .blog-card :is(h2, h3, p, span, a, .blog-card-title, .blog-card-excerpt) {
   color: var(--lt-texto);
@@ -56,9 +56,9 @@ html:not([data-theme="dark"]) .blog-card :is(h2, h3, p, span, a, .blog-card-titl
 
 /* ---- Nosotros / políticas / representación (about) ---- */
 html:not([data-theme="dark"]) .about-card {
-  background: rgba(255, 255, 255, 0.94);
+  background: rgb(var(--gt-velo-rgb) / max(0.94, var(--gt-opaco)));
   border: 1px solid var(--lt-borde);
-  box-shadow: 0 8px 28px rgba(60, 60, 59, 0.1);
+  box-shadow: 0 8px 28px rgb(var(--gt-oscuro-rgb) / 0.1);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
@@ -67,7 +67,7 @@ html:not([data-theme="dark"]) .about-card :is(h1, h2, h3, h4, h5, p, li, span, s
   text-shadow: none;
 }
 html:not([data-theme="dark"]) .about-card a:not(.about-tab):not([class*="btn"]) {
-  color: var(--gt-verde-bosque);
+  color: var(--gt-acento);
   text-decoration: underline;
 }
 html:not([data-theme="dark"]) .about-tab {
@@ -78,20 +78,19 @@ html:not([data-theme="dark"]) .about-tab {
   text-shadow: none;
 }
 html:not([data-theme="dark"]) .about-tab:is(.active, [aria-selected="true"], [aria-current]) {
-  background: var(--gt-verde-bosque);
-  border-color: var(--gt-verde-bosque);
-  color: var(--gt-blanco);
+  background: var(--gt-acento);
+  border-color: var(--gt-acento);
+  color: var(--gt-claro);
 }
 
 /* ---- Servicios (ciudades/industria) ---- */
 html:not([data-theme="dark"]) body.page-servicios {
-  background: var(--gt-blanco) !important;
+  background: var(--gt-claro) !important;
 }
 
-/* Proyectos (home): velo Blanco Natural sobre el video con blur. Con 0.70, aun sobre un cuadro negro, el texto
-   Gris Profundo queda en 4.9:1 (mínimo 4.5:1); más opaco el video deja de verse */
+/* Proyectos (home): velo Beige Neutro sobre el video; con menos opacidad el beige se ensucia */
 html:not([data-theme="dark"]) .home-projects-video-wrap::after {
-  background: rgba(246, 246, 246, 0.7) !important;
+  background: rgb(var(--gt-claro-rgb) / 0.93) !important;
 }
 
 /* Nosotros: el fondo fijo (video/foto) se cubre con Blanco Natural */
@@ -104,39 +103,54 @@ html:not([data-theme="dark"]) body.page-about .about-video-bg {
 /* Navbar en Nosotros: opaca como en el resto de páginas (supera body.page-about .navbar .nav-container) */
 html body.page-about .navbar .nav-container,
 html body.page-about .navbar.scrolled .nav-container {
-  background: rgba(60, 60, 59, 0.95) !important;
+  background: rgb(var(--gt-oscuro-rgb) / max(0.95, var(--gt-opaco))) !important;
   border: 1px solid var(--gt-grid-gray) !important;
 }
 
 /* Hamburguesa blanca sobre la pastilla oscura también en Servicios (regla heredada la ponía oscura) */
 html body.page-servicios .navbar.scrolled .nav-hamburger-bar,
 html body.page-servicios .navbar .nav-hamburger-bar {
-  background: var(--gt-blanco) !important;
+  background: var(--gt-claro) !important;
 }
 
 /* ---- Nosotros: bandas, tabs y tarjetas en tema claro ---- */
 html:not([data-theme="dark"]) body.page-about .about-panel,
 html:not([data-theme="dark"]) body.page-about .about-equipo-grid-wrap,
 html:not([data-theme="dark"]) body.page-about .about-equipo-detalle-wrap {
-  background: #fff;
-  border-color: rgba(60, 60, 59, 0.12);
-  box-shadow: 0 12px 36px rgba(60, 60, 59, 0.1);
+  background: rgb(var(--gt-velo-rgb));
+  border-color: var(--gt-borde);
+  box-shadow: 0 12px 36px rgb(var(--gt-oscuro-rgb) / 0.1);
 }
 html:not([data-theme="dark"]) body.page-about .about-panel::before,
 html:not([data-theme="dark"]) body.page-about .about-equipo-grid-wrap::before,
 html:not([data-theme="dark"]) body.page-about .about-equipo-detalle-wrap::before { opacity: 0.06; filter: invert(1); }
-html:not([data-theme="dark"]) body.page-about .about-tabs { background: rgba(255, 255, 255, 0.92); border-color: rgba(60, 60, 59, 0.14); box-shadow: 0 10px 30px rgba(60, 60, 59, 0.14); }
+html:not([data-theme="dark"]) body.page-about .about-tabs { background: rgb(var(--gt-velo-rgb) / max(0.92, var(--gt-opaco))); border-color: var(--gt-borde); box-shadow: 0 10px 30px rgb(var(--gt-oscuro-rgb) / 0.14); }
 html:not([data-theme="dark"]) body.page-about .about-tab { color: var(--gt-gris-profundo); }
 html:not([data-theme="dark"]) body.page-about .about-tab:hover { background: rgba(58, 81, 59, 0.08); }
-html:not([data-theme="dark"]) body.page-about .about-tab.active { background: var(--gt-verde-bosque); color: #fff; box-shadow: 0 4px 14px rgba(58, 81, 59, 0.3); }
-html:not([data-theme="dark"]) body.page-about a.about-tab--link { color: var(--gt-verde-bosque); }
+html:not([data-theme="dark"]) body.page-about .about-tab.active { background: var(--gt-acento); color: rgb(var(--gt-velo-rgb)); box-shadow: 0 4px 14px rgba(58, 81, 59, 0.3); }
+html:not([data-theme="dark"]) body.page-about a.about-tab--link { color: var(--gt-acento); }
 html:not([data-theme="dark"]) body.page-about :is(.about-panel-title, .about-equipo-meet-title, .about-equipo-detalle-title) { color: var(--gt-gris-profundo); }
-html:not([data-theme="dark"]) body.page-about :is(.about-panel-title, .about-equipo-meet-title, .about-equipo-detalle-title)::after { background: var(--gt-verde-bosque); }
-html:not([data-theme="dark"]) body.page-about .about-equipo-detalle-card { background: var(--gt-blanco); border-color: rgba(60, 60, 59, 0.12); }
-html:not([data-theme="dark"]) body.page-about .about-equipo-detalle-card:hover { background: #fff; border-color: var(--gt-verde-bosque); box-shadow: 8px 8px 0 rgba(185, 211, 108, 0.9); }
-html:not([data-theme="dark"]) body.page-about .about-equipo-detalle-photo { border-color: var(--gt-verde-bosque); }
-html:not([data-theme="dark"]) body.page-about .about-equipo-detalle-cargo { color: var(--gt-verde-bosque); }
-html:not([data-theme="dark"]) body.page-about .about-equipo-detalle-linkedin:hover { background: var(--gt-verde-bosque); color: #fff; }
+html:not([data-theme="dark"]) body.page-about :is(.about-panel-title, .about-equipo-meet-title, .about-equipo-detalle-title)::after { background: var(--gt-terracota); }
+html:not([data-theme="dark"]) body.page-about .about-equipo-detalle-card { background: var(--gt-claro); border-color: var(--gt-borde); }
+html:not([data-theme="dark"]) body.page-about .about-equipo-detalle-card:hover { background: rgb(var(--gt-velo-rgb)); border-color: var(--gt-acento); box-shadow: 8px 8px 0 rgba(185, 211, 108, 0.9); }
+html:not([data-theme="dark"]) body.page-about .about-equipo-detalle-photo { border-color: var(--gt-acento); }
+html:not([data-theme="dark"]) body.page-about .about-equipo-detalle-cargo { color: var(--gt-acento); }
+html:not([data-theme="dark"]) body.page-about .about-equipo-detalle-linkedin:hover { background: var(--gt-acento); color: rgb(var(--gt-velo-rgb)); }
 html:not([data-theme="dark"]) body.page-about .about-equipo-meet-subtitle,
 html:not([data-theme="dark"]) body.page-about .about-equipo-detalle-subtitle { color: var(--gt-gris-profundo); }
-html:not([data-theme="dark"]) body.page-about .about-equipo-detalle-funciones li::before { color: var(--gt-verde-bosque); }
+html:not([data-theme="dark"]) body.page-about .about-equipo-detalle-funciones li::before { color: var(--gt-acento); }
+
+/* ---- Acentos Terracota (solo bordes y detalles) ---- */
+html:not([data-theme="dark"]) .tech-icon-wrap,
+html:not([data-theme="dark"]) .contacto-info-card,
+html:not([data-theme="dark"]) .contacto-form-col,
+html:not([data-theme="dark"]) .contacto-info-icon,
+html:not([data-theme="dark"]) .faq-icon,
+html:not([data-theme="dark"]) .microflown-card {
+  background: var(--gt-beige);
+  border: 1px solid var(--gt-terracota);
+}
+html:not([data-theme="dark"]) .faq-nav-item.active {
+  background: var(--gt-tierra);
+  color: var(--gt-beige);
+}

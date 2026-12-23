@@ -30,7 +30,7 @@ body.page-servicios {
     align-items: center;
     min-height: 44px;
     padding: 0.5rem 1.25rem;
-    border: 1px solid var(--gt-grid-gray);
+    border: 1px solid var(--gt-borde);
     border-radius: var(--gt-r-pill);
     color: var(--gt-texto);
     font-size: 0.875rem;
@@ -93,7 +93,7 @@ body.page-servicios {
 }
 .section-card {
     padding: 2rem 0;
-    border-bottom: 1px solid var(--gt-grid-gray);
+    border-bottom: 1px solid var(--gt-borde);
     scroll-margin-top: 6.5rem; /* alto del navbar fijo */
 }
 .section-card:first-child {
@@ -165,7 +165,7 @@ body.page-servicios {
     .section-label {
         position: static;
         margin-bottom: 1.5rem;
-        border: 1px solid var(--gt-grid-gray);
+        border: 1px solid var(--gt-borde);
         border-radius: var(--gt-r-ctrl);
     }
     .section-label-header {

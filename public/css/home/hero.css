@@ -165,7 +165,7 @@ body.page-home .navbar.scrolled .logo-img {
     width: clamp(88px, 18vw, 160px);
     height: clamp(88px, 18vw, 160px);
     margin: 1rem auto 0.75rem;
-    color: var(--gt-blanco);
+    color: var(--gt-claro);
     opacity: 0;
     overflow: hidden;
     border-radius: 50%;
@@ -212,8 +212,8 @@ body.page-home .navbar.scrolled .logo-img {
     line-height: 1.25;
     margin: 0;
     letter-spacing: -0.02em;
-    color: var(--gt-blanco);
-    -webkit-text-fill-color: var(--gt-blanco);
+    color: var(--gt-claro);
+    -webkit-text-fill-color: var(--gt-claro);
     text-shadow: 
         0 0 4px rgba(0, 0, 0, 0.8),
         0 0 8px rgba(0, 0, 0, 0.6),
@@ -241,8 +241,8 @@ body.page-home .navbar.scrolled .logo-img {
 .hero-tagline {
     font-size: clamp(0.95rem, 1.5vw, 1.1rem);
     font-weight: 400;
-    color: var(--gt-blanco);
-    -webkit-text-fill-color: var(--gt-blanco);
+    color: var(--gt-claro);
+    -webkit-text-fill-color: var(--gt-claro);
     margin-bottom: 2rem;
     letter-spacing: 0.01em;
     line-height: 1.5;
@@ -270,7 +270,7 @@ body.page-home .navbar.scrolled .logo-img {
     gap: 0.5rem;
     padding: 0.875rem 1.75rem;
     background: transparent;
-    color: var(--gt-blanco);
+    color: var(--gt-claro);
     font-weight: 600;
     font-size: 1rem;
     text-decoration: none;
@@ -308,10 +308,10 @@ body.page-home .navbar.scrolled .logo-img {
     background: linear-gradient(
         to bottom,
         transparent 0%,
-        rgba(60, 60, 59, 0.15) 20%,
-        rgba(60, 60, 59, 0.4) 45%,
-        rgba(60, 60, 59, 0.75) 75%,
-        var(--gt-gris-profundo) 100%
+        rgb(var(--gt-oscuro-rgb) / 0.15) 20%,
+        rgb(var(--gt-oscuro-rgb) / 0.4) 45%,
+        rgb(var(--gt-oscuro-rgb) / 0.75) 75%,
+        var(--gt-oscuro) 100%
     );
 }
 
@@ -320,8 +320,8 @@ body.page-home .navbar.scrolled .logo-img {
 [data-theme="dark"] .hero .hero-tagline,
 body.page-home .hero .hero-title,
 body.page-home .hero .hero-tagline {
-    color: var(--gt-blanco);
-    -webkit-text-fill-color: var(--gt-blanco);
+    color: var(--gt-claro);
+    -webkit-text-fill-color: var(--gt-claro);
 }
 
 /* Hero responsive: tablet */
@@ -333,13 +333,13 @@ body.page-home .hero .hero-tagline {
     .hero-content {
         max-width: 100%;
         margin-top: 1rem;
-        color: var(--gt-blanco);
+        color: var(--gt-claro);
     }
     /* Blanco puro en viewport estrechos (evita aspecto gris por herencia, sombras o subpixel) */
     .hero-title,
     .hero-tagline {
-        color: var(--gt-blanco) !important;
-        -webkit-text-fill-color: var(--gt-blanco) !important;
+        color: var(--gt-claro) !important;
+        -webkit-text-fill-color: var(--gt-claro) !important;
         text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
     }
     .hero-data-logo .hero-logo-img,

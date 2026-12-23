@@ -45,7 +45,7 @@
 .recon-title {
     font-size: clamp(1.75rem, 3vw, 2.25rem);
     font-weight: 700;
-    color: var(--gt-blanco);
+    color: var(--gt-claro);
     margin-bottom: 0.5rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -54,7 +54,7 @@
 
 .recon-subtitle {
     font-size: 1rem;
-    color: rgba(255, 255, 255, 0.9);
+    color: rgb(var(--gt-velo-rgb) / max(0.9, var(--gt-opaco)));
     margin: 0;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
@@ -130,7 +130,7 @@
 .recon-label {
     font-size: 0.9rem;
     font-weight: 700;
-    color: var(--gt-blanco);
+    color: var(--gt-claro);
     text-align: center;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -147,9 +147,9 @@
     border-radius: 20px;
     background-size: cover;
     background-position: center;
-    background-color: var(--gt-gris-profundo);
+    background-color: var(--gt-oscuro);
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
-    border: 3px solid var(--gt-gris-profundo);
+    border: 3px solid var(--gt-oscuro);
     position: relative;
     overflow: hidden;
     transition: transform 0.18s ease, box-shadow 0.18s ease;
@@ -159,7 +159,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(0, 0, 0, 0.25) 100%);
+    background: linear-gradient(180deg, rgb(var(--gt-velo-rgb) / 0.05) 0%, rgba(0, 0, 0, 0.25) 100%);
     border-radius: 20px;
     pointer-events: none;
 }
@@ -172,17 +172,17 @@
 /* Contenedor de la tarjeta: transparencia + borde verde */
 .recon-item {
     padding: 1rem;
-    background: rgba(255, 255, 255, 0.25);
+    background: rgb(var(--gt-velo-rgb) / 0.25);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     border-radius: 24px;
-    border: 2px solid var(--gt-gris-profundo);
+    border: 2px solid var(--gt-oscuro);
     transition: background 0.18s ease, border-color 0.18s ease;
 }
 
 .recon-item:hover {
-    background: rgba(255, 255, 255, 0.4);
-    border-color: var(--gt-gris-profundo);
+    background: rgb(var(--gt-velo-rgb) / 0.4);
+    border-color: var(--gt-oscuro);
 }
 
 @media (max-width: 768px) {
