@@ -19,7 +19,7 @@ body:has(.hero-section) {
 
 /* Fallback: si no hay hero, mantener fondo gris */
 body:not(:has(.hero)):not(:has(.hero-section)) {
-  background: var(--gt-gris-profundo);
+  background: var(--gt-oscuro);
 }
 
 /* Navbar en modo oscuro: mismo efecto glassmorphism oscuro que las cards de proyectos */
@@ -112,10 +112,10 @@ body:not(:has(.hero)):not(:has(.hero-section)) {
 
 /* Modo claro: navbar con bordes redondeados y transparencia más oscura */
 html:not([data-theme="dark"]) .navbar .nav-container {
-  background: rgba(60, 60, 59, 0.65);
+  background: rgb(var(--gt-oscuro-rgb) / max(0.65, var(--gt-opaco)));
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgb(var(--gt-velo-rgb) / 0.12);
   border-radius: 50px;
   box-shadow: none;
 }
@@ -132,10 +132,10 @@ html:not([data-theme="dark"]) body.page-home .navbar.scrolled .logo-img {
 html:not([data-theme="dark"]) .navbar.scrolled .nav-container,
 html:not([data-theme="dark"]) .navbar.scrolled.section-image .nav-container,
 html:not([data-theme="dark"]) .navbar.scrolled.section-dark .nav-container {
-  background: rgba(60, 60, 59, 0.65);
+  background: rgb(var(--gt-oscuro-rgb) / max(0.65, var(--gt-opaco)));
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgb(var(--gt-velo-rgb) / 0.12);
   border-radius: 50px;
   box-shadow: none;
 }
@@ -146,7 +146,7 @@ html:not([data-theme="dark"]) .navbar:not(.scrolled) .nav-dropdown-menu,
 html:not([data-theme="dark"]) .navbar.scrolled .nav-dropdown-menu,
 html:not([data-theme="dark"]) .navbar.scrolled.section-image .nav-dropdown-menu,
 html:not([data-theme="dark"]) .navbar.scrolled.section-dark .nav-dropdown-menu {
-  background: var(--gt-blanco);
+  background: var(--gt-claro);
   border: 1px solid var(--gt-borde);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
@@ -156,13 +156,13 @@ html:not([data-theme="dark"]) .navbar .nav-dropdown-menu a {
 }
 
 html:not([data-theme="dark"]) .navbar .nav-dropdown-menu a:hover {
-  background: rgba(0, 0, 0, 0.06);
+  background: rgb(var(--gt-oscuro-rgb) / 0.12);
 }
 
 html:not([data-theme="dark"]) .navbar .nav-services-panel,
 html:not([data-theme="dark"]) .navbar.scrolled.section-image .nav-services-panel,
 html:not([data-theme="dark"]) .navbar.scrolled.section-dark .nav-services-panel {
-  background: var(--gt-blanco);
+  background: var(--gt-claro);
   border: 1px solid var(--gt-borde);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
@@ -177,12 +177,12 @@ html:not([data-theme="dark"]) .navbar .nav-services-panel a {
 }
 
 html:not([data-theme="dark"]) .navbar .nav-services-panel a:hover {
-  background: rgba(0, 0, 0, 0.06);
+  background: rgb(var(--gt-oscuro-rgb) / 0.12);
 }
 
 /* Menú móvil (hamburguesa): fondo y texto en modo claro para que se lea */
 html:not([data-theme="dark"]) .navbar.nav-mobile-open .nav-links {
-  background: var(--gt-blanco);
+  background: var(--gt-claro);
   border: 1px solid var(--gt-borde);
   border-radius: 16px;
 }
@@ -198,7 +198,7 @@ html:not([data-theme="dark"]) .navbar.nav-mobile-open .nav-dropdown-toggle {
 
 /* Menú móvil: subdesplegables igual que navbar principal (misma tonalidad y efecto) */
 html:not([data-theme="dark"]) .navbar.nav-mobile-open .nav-dropdown-menu {
-  background: var(--gt-blanco);
+  background: var(--gt-claro);
   border: 1px solid var(--gt-borde);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
@@ -208,7 +208,7 @@ html:not([data-theme="dark"]) .navbar.nav-mobile-open .nav-dropdown-menu a {
 }
 
 html:not([data-theme="dark"]) .navbar.nav-mobile-open .nav-dropdown-menu a:hover {
-  background: rgba(0, 0, 0, 0.06);
+  background: rgb(var(--gt-oscuro-rgb) / 0.12);
   color: var(--gt-acento);
 }
 
@@ -229,7 +229,7 @@ html:not([data-theme="dark"]) .navbar.nav-mobile-open .nav-services-panel a {
 }
 
 html:not([data-theme="dark"]) .navbar.nav-mobile-open .nav-services-panel a:hover {
-  background: rgba(0, 0, 0, 0.06);
+  background: rgb(var(--gt-oscuro-rgb) / 0.12);
   color: var(--gt-acento);
 }
 

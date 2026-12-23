@@ -1,10 +1,10 @@
 /* Blog - título, subrayado, descripción, búsqueda, tarjetas */
 :root {
-  --blog-ink: var(--gt-gris-profundo);
-  --blog-muted: rgba(60, 60, 59, 0.72);
+  --blog-ink: var(--gt-oscuro);
+  --blog-muted: var(--gt-gris-profundo);
   --blog-border: var(--gt-borde);
-  --blog-accent: var(--gt-gris-profundo);
-  --blog-accent-light: var(--gt-gris-profundo);
+  --blog-accent: var(--gt-oscuro);
+  --blog-accent-light: var(--gt-oscuro);
 }
 
 /* Modo claro: fondo y cards blancos; navbar blanco (como en Servicios) */
@@ -13,7 +13,7 @@
   min-height: 100vh;
   overflow: hidden;
   padding: 5rem 2rem 4rem;
-  background: var(--gt-blanco);
+  background: var(--gt-claro);
   color: var(--blog-ink);
 }
 
@@ -22,13 +22,13 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: var(--gt-blanco);
+  background: var(--gt-claro);
 }
 
 /* Navbar blanco en modo claro solo en Blog */
 html:not([data-theme="dark"]) body.page-blog .navbar,
 html:not([data-theme="dark"]) body.page-blog .navbar.scrolled {
-  background: var(--gt-blanco);
+  background: var(--gt-claro);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   border-bottom: 1px solid var(--gt-borde);
@@ -47,7 +47,7 @@ html:not([data-theme="dark"]) body.page-blog .navbar.scrolled .nav-dropdown-togg
 }
 
 html:not([data-theme="dark"]) body.page-blog .navbar.scrolled .nav-dropdown-menu {
-  background: var(--gt-blanco);
+  background: var(--gt-claro);
   border: 1px solid var(--gt-borde);
 }
 
@@ -56,7 +56,7 @@ html:not([data-theme="dark"]) body.page-blog .navbar.scrolled .nav-dropdown-menu
 }
 
 html:not([data-theme="dark"]) body.page-blog .navbar.scrolled .nav-dropdown-menu a:hover {
-  background: rgba(0, 0, 0, 0.06);
+  background: rgb(var(--gt-oscuro-rgb) / 0.12);
 }
 
 html:not([data-theme="dark"]) body.page-blog .navbar.scrolled .nav-theme-btn {
@@ -65,7 +65,7 @@ html:not([data-theme="dark"]) body.page-blog .navbar.scrolled .nav-theme-btn {
 }
 
 html:not([data-theme="dark"]) body.page-blog .navbar.scrolled .nav-theme-btn:hover {
-  background: rgba(0, 0, 0, 0.12);
+  background: rgb(var(--gt-oscuro-rgb) / 0.12);
 }
 
 .blog-section {
@@ -191,8 +191,8 @@ html:not([data-theme="dark"]) body.page-blog .navbar.scrolled .nav-theme-btn:hov
 }
 
 .blog-card {
-  background: rgba(60, 60, 59, 0.95); /* Fondo más opaco sin transparencia */
-  border: 1px solid rgba(255, 255, 255, 0.2); /* Mismo borde que cards de proyectos */
+  background: rgb(var(--gt-oscuro-rgb) / max(0.95, var(--gt-opaco))); /* Fondo más opaco sin transparencia */
+  border: 1px solid rgb(var(--gt-velo-rgb) / 0.2); /* Mismo borde que cards de proyectos */
   border-radius: 16px; /* Mismo border-radius que cards de proyectos */
   overflow: hidden;
   display: flex;
@@ -222,7 +222,7 @@ html:not([data-theme="dark"]) body.page-blog .navbar.scrolled .nav-theme-btn:hov
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: lowercase;
-  color: var(--gt-blanco); /* Texto blanco para cards transparentes oscuras */
+  color: var(--gt-claro); /* Texto blanco para cards transparentes oscuras */
   margin: 0 0 0.5rem;
   line-height: 1.3;
 }
@@ -233,7 +233,7 @@ html:not([data-theme="dark"]) body.page-blog .navbar.scrolled .nav-theme-btn:hov
 
 .blog-card-intro {
   font-size: 0.875rem;
-  color: rgba(255, 255, 255, 0.85); /* Texto blanco con opacidad para cards transparentes oscuras */
+  color: rgb(var(--gt-velo-rgb) / max(0.85, var(--gt-opaco))); /* Texto blanco con opacidad para cards transparentes oscuras */
   line-height: 1.5;
   margin: 0 0 1rem;
   flex: 1;
@@ -253,7 +253,7 @@ html:not([data-theme="dark"]) body.page-blog .navbar.scrolled .nav-theme-btn:hov
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--gt-blanco) !important; /* Texto blanco forzado */
+  color: var(--gt-texto) !important;
   text-decoration: none;
   margin-left: auto;
 }
@@ -264,15 +264,15 @@ html:not([data-theme="dark"]) body.page-blog .navbar.scrolled .nav-theme-btn:hov
   justify-content: center;
   width: 32px;
   height: 32px;
-  border: 1px solid rgba(255, 255, 255, 0.4); /* Borde blanco */
+  border: 1px solid var(--gt-borde);
   border-radius: 50%;
-  color: var(--gt-blanco); /* Flecha blanca */
+  color: var(--gt-texto);
 }
 
 .blog-card-link-icon svg {
   width: 14px;
   height: 14px;
-  color: var(--gt-blanco) !important; /* Asegurar que la flecha sea blanca */
+  color: var(--gt-texto) !important;
   fill: currentColor;
   stroke: currentColor;
 }

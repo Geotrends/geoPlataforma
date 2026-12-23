@@ -145,8 +145,8 @@ body {
   .hero-title {
     font-size: 1rem;
     line-height: 1.35;
-    color: var(--gt-blanco) !important;
-    -webkit-text-fill-color: var(--gt-blanco) !important;
+    color: var(--gt-claro) !important;
+    -webkit-text-fill-color: var(--gt-claro) !important;
   }
 
   .hero-data-logo .hero-logo-img,
@@ -203,8 +203,8 @@ body {
   .hero-title {
     font-size: 0.9rem;
     line-height: 1.35;
-    color: var(--gt-blanco) !important;
-    -webkit-text-fill-color: var(--gt-blanco) !important;
+    color: var(--gt-claro) !important;
+    -webkit-text-fill-color: var(--gt-claro) !important;
   }
 
   .hero-data-logo {
@@ -278,8 +278,8 @@ body {
   .hero-title {
     font-size: clamp(1rem, 3.5vw, 1.35rem);
     line-height: 1.3;
-    color: var(--gt-blanco) !important;
-    -webkit-text-fill-color: var(--gt-blanco) !important;
+    color: var(--gt-claro) !important;
+    -webkit-text-fill-color: var(--gt-claro) !important;
   }
 
   .hero-data-logo .hero-logo-img,
@@ -294,8 +294,8 @@ body {
 @media (max-height: 500px) {
   .hero-title {
     font-size: clamp(0.95rem, 3vw, 1.2rem);
-    color: var(--gt-blanco) !important;
-    -webkit-text-fill-color: var(--gt-blanco) !important;
+    color: var(--gt-claro) !important;
+    -webkit-text-fill-color: var(--gt-claro) !important;
   }
 
   .hero-data-logo {

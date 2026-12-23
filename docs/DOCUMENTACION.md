@@ -314,6 +314,9 @@ Aunque se llama `index.css`, se importa en **casi todas las páginas** como base
 @import url('responsive.css');
 ```
 
+
+**Temas.** Los colores salen de `css/brand.css`, siempre puros de la paleta del brandbook. El oscuro es el predeterminado. El claro va en tonos tierra: Beige Neutro (`#FAF3DF`) de lienzo, Gris Profundo para el texto, Topographic Earth (`#624534`) en acentos, navbar y footer, y Terracota Acústico (`#E6733C`) solo en bordes y detalles, porque como texto no llega a 4,5:1. `--gt-claro` y `--gt-oscuro` cambian con el tema: hay que usarlos en lugar de blancos o grises fijos. Los ajustes por página del tema claro están en `css/brand-light.css`.
+
 ### `theme.css`
 
 - Tokens de marca en `css/brand.css` (`--gt-verde-bosque`, `--gt-gris-profundo`, `--gt-blanco`, `--gt-lime`, etc.), según el Brandbook GT. Acentos finales en `css/brand-accents.css`.
