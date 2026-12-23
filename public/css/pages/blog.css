@@ -110,6 +110,7 @@ html:not([data-theme="dark"]) body.page-blog .navbar.scrolled .nav-theme-btn:hov
 }
 
 .blog-desc {
+  hyphens: manual;
   font-size: 1.1rem; /* Mismo tamaño que los párrafos */
   font-weight: 400;
   letter-spacing: 0.01em;
