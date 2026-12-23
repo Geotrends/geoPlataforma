@@ -453,9 +453,6 @@ html body .geotrends-section {
   border-radius: var(--gt-r-pill);
   opacity: 1;
 }
-.geotrends-text {
-  text-align: left;
-}
 .geotrends-pills {
   list-style: none;
   margin: 0 0 1.5rem;

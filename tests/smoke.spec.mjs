@@ -289,3 +289,22 @@ test('si el navegador bloquea el autoplay, la portada sigue visible y el video a
     await expect.poll(() => video.evaluate((v) => !v.paused)).toBe(true);
     await expect(boton).toHaveAttribute('aria-pressed', 'false');
 });
+
+test('texto: los párrafos largos van justificados; títulos y tarjetas, no', async ({ page }) => {
+    const alineado = async (ruta, casos) => {
+        await page.goto(ruta);
+        for (const [selector, valor] of casos)
+            await expect(page.locator(selector).first(), selector).toHaveCSS('text-align', valor);
+    };
+    await alineado('/', [
+        ['.geotrends-text', 'justify'],
+        ['.wind-text', 'justify'],
+        ['.proyecto-card-desc', 'left'],
+        ['.wind-project-card-desc', 'left'],
+    ]);
+    await alineado('/nosotros', [['.about-panel-body p', 'justify']]);
+    await alineado('/ciudades', [
+        ['.section-card-desc p', 'justify'],
+        ['.section-card-desc-title', 'start'],
+    ]);
+});

@@ -26,17 +26,30 @@ body:has(.hero) {
     padding: 0;
 }
 
-/* Justificación de párrafos en toda la plataforma (estilo tipo Word) */
-/* hyphens: auto evita huecos grandes entre palabras al partir palabras en sílabas */
+/* Texto corrido justificado en toda la plataforma. Partir en sílabas evita los huecos grandes
+   entre palabras; el idioma de la partición sale de <html lang>. */
 p {
     text-align: justify;
     text-justify: inter-word;
     hyphens: auto;
-    hyphenate-limit-chars: 6 4 2;
+    hyphenate-limit-chars: 6 3 2;
     hyphenate-limit-lines: 2;
 }
 
-
+/* Datos cortos y tarjetas angostas: a la izquierda, justificados se abren huecos */
+.wind-card-desc,
+.contacto-info-card-value,
+.contacto-info-card-desc,
+.contacto-whatsapp-text,
+.blog-card-intro,
+.about-equipo-card-title,
+.about-equipo-detalle-cargo,
+.trabaja-hero-contact-text,
+.trabaja-vacancy-back-role,
+.trabaja-vacancy-conv-sub {
+    text-align: left;
+    hyphens: manual;
+}
 
 /* ---------- Accesibilidad: skip link y foco visible (auditoría H10) ---------- */
 .skip-link {
