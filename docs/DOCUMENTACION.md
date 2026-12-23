@@ -329,7 +329,7 @@ Aunque se llama `index.css`, se importa en **casi todas las páginas** como base
 |-------------------|-----------------|
 | `css/home/` | Una hoja por sección del index (hero, wind, tech, faq…) |
 | `css/pages/` | `about.css`, `contacto.css`, `blog.css`, `trabaja-nosotros.css` |
-| `css/servicios/ciudades.css` | Layout de paneles laterales en ciudades e industria |
+| `css/servicios/servicios.css` | Fichas de Ciudades e Industria: barra de servicios, título lateral e imagen con texto |
 | `css/home/projects.css` | Proyectos en el inicio: filtros, carrusel y ventana de detalle |
 | `css/navbar/navbar.css` | Dropdowns, hamburguesa, paneles de servicios |
 | `css/transitions.css` | Clases `.page-transitioning`, `.reveal-item`, entrada/salida |
@@ -370,8 +370,7 @@ Todos los scripts usan **IIFE** (`(function() { ... })();`) sin módulos ES6. Se
 | `inicio/inicio.js` | `index.html` | Hero vídeo fallback, navbar por sección, carruseles wind/tech/faq |
 | `nosotros/nosotros.js` | `nosotros.html` | Paneles Quiénes somos / Propósito / Valores; equipo; reconocimientos |
 | `contacto/contacto.js` | `contacto.html` | Envío formulario vía Web3Forms |
-| `servicios/ciudades.js` | `ciudades.html`, `industria.html` | Barra de pills, paneles por `#hash`, animaciones |
-| `servicios/industria.js` | `industria.html` | Lógica adicional específica industria |
+| `servicios/servicios.js` | `ciudades.html`, `industria.html` | Barra de servicios (sale de las fichas) y lista desplegable en móvil |
 | `proyectos/proyectos.js` | `index.html` | Filtros por tipo y servicio, carrusel y ventana de detalle de los proyectos |
 | `blog/blog.js` | `blog.html` | Búsqueda (placeholder) |
 | `trabaja/trabaja-carousel.js` | `trabaja-con-nosotros.html` | Carrusel de vacantes, modal móvil |
@@ -481,8 +480,8 @@ Y cargan textos alternativos inline (p. ej. `nosotros.js`, `contacto.js`).
 | Home | — (solo `index.css`) | `inicio/inicio.js` |
 | Nosotros | `pages/about.css` | `nosotros/nosotros.js` |
 | Contacto | `pages/contacto.css` | `contacto/contacto.js` |
-| Ciudades | `servicios/ciudades.css` | `servicios/ciudades.js` |
-| Industria | `servicios/ciudades.css` | `servicios/ciudades.js`, `servicios/industria.js` |
+| Ciudades | `servicios/servicios.css` | `servicios/servicios.js` |
+| Industria | `servicios/servicios.css` | `servicios/servicios.js` |
 | Blog | `pages/blog.css` | `blog/blog.js` |
 | Trabaja con nosotros | `pages/trabaja-nosotros.css` | `trabaja/trabaja-carousel.js` |
 

@@ -118,6 +118,41 @@ test('proyectos: «Ver proyectos» de un servicio llega al carrusel filtrado', a
     await expect(page.locator('#proyectos-titulo')).toBeInViewport();
 });
 
+test('portafolio de servicios: la franja abre su panel visible, y se cierra con la X', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/#servicios', { waitUntil: 'load' });
+    const titulo = page.locator('.wind-card-overlay').first();
+    await titulo.focus();
+    await page.keyboard.press('Enter');
+    const cerrar = page.locator('.wind-card.expanded .wind-card-close');
+    await expect(cerrar).toBeFocused();
+    // Debajo del navbar fijo, no detrás
+    const navbar = await page.locator('.navbar').boundingBox();
+    await expect.poll(async () => (await cerrar.boundingBox()).y).toBeGreaterThan(navbar.y + navbar.height);
+    const altos = await page
+        .locator('.wind-card.expanded .wind-project-card')
+        .evaluateAll((t) => t.map((e) => Math.round(e.getBoundingClientRect().height)));
+    expect(altos).toHaveLength(3);
+    expect(new Set(altos).size, altos.join()).toBe(1);
+    await cerrar.click();
+    await expect(page.locator('.wind-card.expanded')).toHaveCount(0);
+    await expect(titulo).toBeFocused();
+});
+
+for (const tema of ['dark', 'light'])
+    test(`servicios: el enlace a una ficha llega a ella sin que la tape el navbar (${tema})`, async ({ page }) => {
+        await page.addInitScript((t) => localStorage.setItem('gt-theme', t), tema);
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto('/ciudades', { waitUntil: 'load' });
+        const navbar = await page.locator('.navbar').boundingBox();
+        const barra = await page.locator('#section-services-bar').boundingBox();
+        expect(barra.y).toBeGreaterThanOrEqual(navbar.y + navbar.height);
+        await page.locator('#section-services-bar a[href="#servicio-webgis"]').click();
+        const ficha = page.locator('#servicio-webgis');
+        await expect.poll(async () => Math.round((await ficha.boundingBox()).y)).toBeLessThan(200);
+        expect((await ficha.boundingBox()).y).toBeGreaterThanOrEqual(navbar.y + navbar.height);
+    });
+
 test('formulario de contacto: validación y envío (Web3Forms simulado)', async ({ page }) => {
     let enviado = null;
     await page.route('https://api.web3forms.com/submit', async (route) => {
