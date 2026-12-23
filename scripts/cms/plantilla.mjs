@@ -123,7 +123,7 @@ export function pintar(html, contenido, { conservarMarcas = false } = {}) {
         }
         if (rutaLocal(atributo(n, destino) ?? '') === img.ruta) return;
         ponerAtributo(n, destino, img.ruta, cambios);
-        if (n.tagName !== 'img') return;
+        if (n.tagName !== 'img' && n.tagName !== 'source') return;
         if (img.ancho && atributo(n, 'width')) ponerAtributo(n, 'width', img.ancho, cambios);
         if (img.alto && atributo(n, 'height')) ponerAtributo(n, 'height', img.alto, cambios);
     }

@@ -60,15 +60,6 @@ html:not([data-theme="dark"]) .navbar .nav-links > li > a,
 html:not([data-theme="dark"]) .navbar .nav-links > li > .nav-dropdown-toggle {
   color: var(--gt-navbar-texto);
 }
-/* El HTML trae el logo en negativo, para el tema oscuro */
-html:not([data-theme="dark"]) .navbar .logo-img {
-  content: url('../img_video/brand/isotipo-verde.webp');
-}
-@media (min-width: 901px) {
-  html:not([data-theme="dark"]) .navbar .logo-img {
-    content: url('../img_video/brand/logo-positivo.webp');
-  }
-}
 
 /* ---- Navbar unificado (todas las páginas, ambos temas) ----
    Las páginas de Contacto, Nosotros, Blog, Servicios, etc. traían reglas propias (franja blanca, bordes, sombras).
