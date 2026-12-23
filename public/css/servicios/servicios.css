@@ -1,0 +1,216 @@
+/* Páginas de servicios (Ciudades e Industria): barra de servicios, título lateral y una ficha por servicio.
+   Los colores salen de los tokens de brand.css, así que sirven para los dos temas. */
+
+/* base.css oculta el desborde horizontal con hidden y eso anula position: sticky; clip no crea contenedor de scroll */
+html:has(> body.page-servicios),
+body.page-servicios {
+    overflow-x: clip;
+}
+body.page-servicios {
+    background: var(--gt-superficie);
+}
+
+.section-view {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 7.5rem 2rem 2.5rem; /* arriba, el alto del navbar fijo */
+    color: var(--gt-texto);
+}
+
+/* ---------- Barra de servicios (escritorio) ---------- */
+.section-services-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+.section-service-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 1.25rem;
+    border: 1px solid var(--gt-grid-gray);
+    border-radius: var(--gt-r-pill);
+    color: var(--gt-texto);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.section-service-pill:hover {
+    border-color: var(--gt-acento);
+}
+.section-service-pill.active {
+    border-color: var(--gt-acento);
+    background: var(--gt-acento);
+    color: var(--gt-sobre-acento);
+}
+
+/* ---------- Título lateral ---------- */
+.section-view-body {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    align-items: start;
+}
+.section-label {
+    position: sticky;
+    top: 8rem;
+}
+.section-label-header {
+    display: flex;
+    justify-content: center;
+}
+.section-label-text {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+}
+.section-label-toggle,
+.section-label-dropdown {
+    display: none;
+}
+
+/* Intro SEO: solo para buscadores y lectores de pantalla */
+.section-seo-intro {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ---------- Fichas ---------- */
+.section-content {
+    grid-column: 2;
+}
+.section-card {
+    padding: 2rem 0;
+    border-bottom: 1px solid var(--gt-grid-gray);
+    scroll-margin-top: 6.5rem; /* alto del navbar fijo */
+}
+.section-card:first-child {
+    padding-top: 0;
+}
+.section-card:last-child {
+    border-bottom: 0;
+}
+.section-card-expanded {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    gap: 2.5rem;
+}
+.section-card-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--gt-r-card);
+}
+/* Analítica geoespacial: es una captura, se ve completa */
+.section-card[data-servicio="geoespacial"] .section-card-image {
+    object-fit: contain;
+}
+.section-card-desc-title {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.25rem, 2vw, 1.625rem);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    overflow-wrap: break-word;
+}
+.section-card-desc p {
+    margin: 0 0 1.25rem;
+    line-height: 1.7;
+}
+.section-card-proyectos-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 1.5rem;
+    border: 1px solid var(--gt-acento);
+    border-radius: var(--gt-r-pill);
+    color: var(--gt-texto);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+.section-card-proyectos-link:hover {
+    background: var(--gt-acento);
+    color: var(--gt-sobre-acento);
+}
+
+/* ---------- Tableta y móvil: título arriba con la lista de servicios desplegable, fichas en una columna ---------- */
+@media (max-width: 900px) {
+    .section-view {
+        padding: 6.5rem 1rem 1.5rem;
+    }
+    .section-services-top {
+        display: none;
+    }
+    .section-view-body {
+        display: block;
+    }
+    .section-label {
+        position: static;
+        margin-bottom: 1.5rem;
+        border: 1px solid var(--gt-grid-gray);
+        border-radius: var(--gt-r-ctrl);
+    }
+    .section-label-header {
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.375rem 0.375rem 0.375rem 1rem;
+    }
+    .section-label-text {
+        font-size: 1.25rem;
+        writing-mode: initial;
+        rotate: none;
+    }
+    .section-label-toggle {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        cursor: pointer;
+    }
+    .section-label-toggle-icon {
+        transition: transform 0.2s ease;
+    }
+    .section-label-toggle[aria-expanded="true"] .section-label-toggle-icon {
+        transform: rotate(180deg);
+    }
+    .section-label-dropdown[aria-hidden="false"] {
+        display: block;
+        padding: 0 0.75rem 0.75rem;
+    }
+    .section-services-top-mobile {
+        display: grid;
+        gap: 0.5rem;
+    }
+    .section-service-pill {
+        border-radius: var(--gt-r-ctrl);
+    }
+    .section-card {
+        padding: 1.75rem 0;
+    }
+    .section-card-expanded {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+    }
+}

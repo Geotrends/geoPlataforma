@@ -70,7 +70,6 @@
     transition: none;
 }
 
-/* Blur al desplegar: solo en responsive (ver @media max-width: 900px) */
 
 /* Texto a la izquierda, franjas más anchas a la derecha (42% dejaba las 4 cards muy “apeñuscadas”) */
 .wind-wrap {
@@ -238,18 +237,6 @@
     max-width: 100%;
 }
 
-/* Cuando una card está expandida, evitamos que el carrusel recorte/oculte el contenido */
-.wind-cards.is-expanded {
-    overflow-x: hidden;
-    overflow-y: visible;
-    scroll-snap-type: none;
-    width: 100%;
-    max-width: 100%;
-    /* Sin altura mínima de “franja completa”: evita hueco vacío bajo las mini-cards */
-    min-height: auto;
-    align-items: flex-start;
-}
-
 .wind-cards::-webkit-scrollbar {
     display: none;
 }
@@ -309,120 +296,12 @@
     box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
 }
 
-.wind-card.expanded {
-    flex: 1 1 85%;
-    width: auto;
-    min-width: 75%;
-    max-width: 92%;
-    border-right: 1px solid rgba(255, 255, 255, 0.2);
-    opacity: 1;
-    visibility: visible;
-    /* Cortar solo desborde horizontal; el vertical debe poder crecer (mini-cards en columna) */
-    overflow-x: hidden;
-    overflow-y: visible;
-    box-sizing: border-box;
-}
-
-.wind-card.hidden {
-    opacity: 0;
-    visibility: hidden;
-    flex: 0 0 0;
-    min-width: 0;
-    width: 0;
-    overflow: hidden;
-    transition: opacity 0.1s ease, visibility 0.1s ease, flex 0.15s cubic-bezier(0.4, 0, 0.2, 1), width 0.15s ease;
-}
-
 /*
  * No forzar opacity: 1 aquí: en Safari pisa el estado inicial de wind-card-fall y rompe la animación.
  * La opacidad la controlan los keyframes (forwards) o .wind-card.hidden.
  */
 .wind-card:not(.hidden) {
     visibility: visible;
-}
-
-/* Botón cerrar (X) - visible solo cuando la card está expandida */
-.wind-card-close {
-    position: absolute;
-    top: 0.5rem;
-    right: 1rem;
-    z-index: 10;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    border: none;
-    border-radius: 50%;
-    background: rgba(0, 0, 0, 0.5);
-    color: var(--gt-blanco);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.25s ease, background 0.2s ease, transform 0.2s ease;
-}
-
-.wind-card.expanded .wind-card-close {
-    opacity: 1;
-    pointer-events: auto;
-}
-
-.wind-card-close:hover {
-    background: rgba(0, 0, 0, 0.75);
-    transform: scale(1.05);
-}
-
-.wind-card-close:focus {
-    outline: 2px solid rgba(255, 255, 255, 0.6);
-    outline-offset: 2px;
-}
-
-.wind-more-projects {
-    position: absolute;
-    left: 50%;
-    bottom: 0.5rem;
-    transform: translateX(-50%);
-    z-index: 3;
-    /* Oculto por defecto (aunque tenga clase .hero-cta con animación) */
-    opacity: 0 !important;
-    pointer-events: none;
-    animation: none !important;
-    transition: opacity 0.18s ease, transform 0.18s ease;
-    /* Botón más pequeño que .hero-cta genérico */
-    padding: 0.5rem 1rem !important;
-    font-size: 0.8rem !important;
-    /* Fondo verde (pantalla completa y responsive) */
-    background: var(--gt-acento) !important;
-    border-color: var(--gt-acento) !important;
-    color: var(--gt-sobre-acento) !important;
-    box-shadow: none;
-}
-
-.wind-more-projects:hover,
-.wind-more-projects:focus {
-    background: var(--gt-acento) !important;
-    border-color: var(--gt-acento) !important;
-    color: var(--gt-sobre-acento) !important;
-    box-shadow: none;
-    transform: translateX(-50%) translateY(-4px);
-}
-
-.wind-more-projects svg {
-    width: 14px !important;
-    height: 14px !important;
-    color: currentColor !important;
-}
-
-.wind-card.expanded .wind-more-projects {
-    opacity: 1 !important;
-    pointer-events: auto;
-    transform: translateX(-50%) translateY(0);
-}
-
-.wind-card.expanded .wind-more-projects:hover,
-.wind-card.expanded .wind-more-projects:focus {
-    transform: translateY(-4px);
 }
 
 .wind-card-img {
@@ -470,12 +349,6 @@
     -webkit-transform: scale(1.08);
 }
 
-/* Cuando la card está expandida: aplicar blur a la imagen de fondo */
-.wind-card.expanded .wind-card-img {
-    filter: blur(8px);
-    -webkit-filter: blur(8px);
-}
-
 /* Modo claro: degradado suave abajo para que el texto blanco con sombra se lea bien (estilo Proyectos) */
 .wind-card::after {
     content: '';
@@ -489,11 +362,6 @@
 
 .wind-card:hover::after {
     background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.12) 50%, rgba(0, 0, 0, 0.6) 100%);
-}
-
-/* Expandida: sin gradiente, fondo completamente transparente */
-.wind-card.expanded::after {
-    background: transparent;
 }
 
 .wind-card-overlay {
@@ -515,16 +383,6 @@
     background: linear-gradient(to top, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.18) 60%, transparent 100%);
 }
 
-/* Expandida: sin barra blanca, solo el blur de abajo de la imagen */
-.wind-card.expanded .wind-card-overlay {
-    display: none !important;
-}
-
-.wind-card.expanded .wind-card-title {
-    color: rgba(255, 255, 255, 0.98);
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6), 0 2px 10px rgba(0, 0, 0, 0.4);
-}
-
 /* Mismo estilo que títulos Portafolio/StartUp (letter-spacing, line-height); tamaño se mantiene */
 .wind-card-title {
     font-size: 1.45rem;
@@ -537,7 +395,6 @@
     word-wrap: break-word;
     overflow-wrap: break-word;
 }
-
 
 .wind-card-desc {
     font-size: 0.95rem;
@@ -559,14 +416,6 @@
     max-height: 100px;
     padding: 0.5rem 0 0;
     margin-top: 0.25rem;
-}
-
-.wind-card.expanded .wind-card-desc {
-    opacity: 0;
-    visibility: hidden;
-    max-height: 0;
-    padding: 0;
-    margin: 0;
 }
 
 /* Texto "Próximamente" para la card de ID + I */
@@ -604,369 +453,6 @@
 .wind-card[data-idi="true"]:hover {
     transform: translateY(-8px);
     box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
-}
-
-.wind-card-idi .wind-card-close,
-.wind-card[data-idi="true"] .wind-card-close {
-    display: none;
-}
-
-.wind-card-idi .wind-inner-carousel-wrap,
-.wind-card[data-idi="true"] .wind-inner-carousel-wrap {
-    display: none;
-}
-
-.wind-card-idi .wind-more-projects,
-.wind-card[data-idi="true"] .wind-more-projects {
-    display: none !important;
-}
-
-/* Wrapper del carrusel interno (flechas solo en responsive) */
-.wind-inner-carousel-wrap {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: stretch;
-    justify-content: flex-start;
-    box-sizing: border-box;
-}
-
-/* Panel expandido: el ancho real decide 3 en fila o 3 en columna (nunca 2+1 por auto-fit) */
-.wind-card.expanded .wind-inner-carousel-wrap {
-    container-type: inline-size;
-    container-name: wind-mini;
-    height: auto;
-    min-height: 0;
-}
-
-.wind-inner-carousel-prev,
-.wind-inner-carousel-next {
-    display: none;
-}
-
-/* Tarjetas de proyectos grandes - visibles al expandir (imagen grande + título + descripción + Ver proyecto) */
-.wind-project-cards {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%) translateY(12px);
-    width: calc(100% - 2rem);
-    max-width: 960px;
-    top: 1rem;
-    bottom: auto;
-    max-height: calc(100% - 6rem);
-    height: auto;
-    /* Grid: una sola fila con N columnas → misma altura de fila para alinear CTAs */
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(255px, 280px);
-    justify-content: center;
-    justify-items: stretch;
-    align-items: stretch;
-    gap: 1.25rem;
-    z-index: 2;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.1s ease, visibility 0.1s ease, transform 0.1s ease;
-    padding: 0 0.5rem;
-    box-sizing: border-box;
-    isolation: isolate;
-}
-
-.wind-card.expanded .wind-project-cards {
-    opacity: 1;
-    visibility: visible;
-    transform: translateX(-50%) translateY(0);
-    /* bottom: 0 estiraba el bloque absoluto a toda la altura del contenedor (~viewport) */
-    bottom: auto;
-    max-height: none;
-    padding-bottom: clamp(3rem, 7vh, 4.25rem);
-    margin-top: clamp(1rem, 3vh, 2.25rem);
-    /* start: en fila de 3 las mini-cards no se estiran a la altura de la más alta */
-    align-items: start;
-}
-
-/* Mini-cards: solo 3 en una fila o 3 en columna (nunca 2+1), según ancho real del panel expandido */
-@container wind-mini (max-width: 719px) {
-    .wind-card.expanded .wind-project-cards,
-    .wind-section.wind-card-expanded .wind-card.expanded .wind-project-cards {
-        display: grid;
-        grid-auto-flow: row;
-        grid-auto-columns: unset;
-        grid-template-columns: 1fr;
-        align-items: start;
-        padding-bottom: clamp(4rem, 12vh, 6rem);
-    }
-
-    /* Columna: la tarjeta crece con el contenido (sin “mocha” por flex + line-clamp) */
-    .wind-card.expanded .wind-project-card,
-    .wind-section.wind-card-expanded .wind-card.expanded .wind-project-card {
-        min-height: 0;
-        height: auto;
-        max-height: none;
-        overflow: visible;
-    }
-
-    .wind-card.expanded .wind-project-card-img,
-    .wind-section.wind-card-expanded .wind-card.expanded .wind-project-card-img {
-        height: clamp(9.5rem, 26vmin, 12rem);
-        min-height: clamp(8.5rem, 22vmin, 10rem);
-        max-height: clamp(10rem, 28vmin, 13rem);
-        flex-shrink: 0;
-    }
-
-    .wind-card.expanded .wind-project-card-body,
-    .wind-section.wind-card-expanded .wind-card.expanded .wind-project-card-body {
-        flex: 0 1 auto;
-        min-height: auto;
-        overflow: visible;
-    }
-
-    .wind-card.expanded .wind-project-card-title,
-    .wind-section.wind-card-expanded .wind-card.expanded .wind-project-card-title {
-        min-height: 0;
-    }
-
-    .wind-card.expanded .wind-project-card-desc,
-    .wind-section.wind-card-expanded .wind-card.expanded .wind-project-card-desc {
-        display: block;
-        -webkit-line-clamp: unset;
-        line-clamp: unset;
-        overflow: visible;
-        min-height: 0;
-        flex: 0 1 auto;
-        text-overflow: clip;
-    }
-
-    .wind-card.expanded .wind-project-card-cta,
-    .wind-section.wind-card-expanded .wind-card.expanded .wind-project-card-cta {
-        margin-top: 0.75rem;
-    }
-}
-
-@container wind-mini (min-width: 720px) {
-    .wind-card.expanded .wind-project-cards,
-    .wind-section.wind-card-expanded .wind-card.expanded .wind-project-cards {
-        display: grid;
-        grid-auto-flow: row;
-        grid-auto-columns: unset;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        align-items: start;
-    }
-
-    .wind-card.expanded .wind-project-card,
-    .wind-section.wind-card-expanded .wind-card.expanded .wind-project-card {
-        align-self: start;
-        min-height: 0;
-        height: auto;
-    }
-
-    .wind-card.expanded .wind-project-card-body,
-    .wind-section.wind-card-expanded .wind-card.expanded .wind-project-card-body {
-        flex: 0 1 auto;
-        min-height: auto;
-    }
-
-    .wind-card.expanded .wind-project-card-desc,
-    .wind-section.wind-card-expanded .wind-card.expanded .wind-project-card-desc {
-        flex: 0 1 auto;
-        min-height: 0;
-    }
-
-    .wind-card.expanded .wind-project-card-cta,
-    .wind-section.wind-card-expanded .wind-card.expanded .wind-project-card-cta {
-        margin-top: 0.65rem;
-    }
-}
-
-/* Fondo muy blur cuando se despliegan las 3 cards: se extiende hasta abajo; título y botón van encima */
-.wind-card.expanded .wind-project-cards::before {
-    content: '';
-    position: absolute;
-    inset: -1.5rem;
-    bottom: -1.5rem;
-    z-index: -1;
-    background: transparent;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    border-radius: 0;
-    pointer-events: none;
-}
-
-.wind-card.expanded .wind-card-overlay {
-    z-index: 4;
-}
-
-.wind-card.expanded .wind-more-projects {
-    z-index: 5;
-}
-
-/* Tarjetas de servicio (pantalla completa): mismo borde redondeado que las cards principales */
-.wind-project-card {
-    flex: 0 0 auto;
-    align-self: stretch;
-    min-width: 0;
-    width: 100%;
-    max-width: none;
-    min-height: clamp(15rem, 42vmin, 23.875rem);
-    max-height: none;
-    display: flex;
-    flex-direction: column;
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    border-radius: 14px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2), 0 12px 28px rgba(255, 255, 255, 0.06);
-    overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    text-decoration: none;
-    color: inherit;
-    transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
-    box-sizing: border-box;
-}
-
-/* Cuando la card está expandida: blur muy fuerte en cada una de las 3 cards */
-.wind-card.expanded .wind-project-card {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: rgba(255, 255, 255, 0.12);
-    /* No heredar el min-height alto de .wind-project-card: en fila de 3 no estirar */
-    min-height: 0;
-    height: auto;
-    align-self: start;
-}
-
-.wind-project-card:hover {
-    background: rgba(255, 255, 255, 0.15);
-    border-color: rgba(255, 255, 255, 0.3);
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4), 0 18px 36px rgba(255, 255, 255, 0.08);
-    transform: translateY(-4px);
-}
-
-.wind-project-card-img {
-    width: 100%;
-    height: 210px;
-    min-height: 210px;
-    max-height: 210px;
-    flex-shrink: 0;
-    background-size: cover;
-    background-position: center;
-    background-color: rgba(58, 81, 59, 0.4);
-    transition: transform 0.2s ease;
-    position: relative;
-    border-radius: 14px 14px 0 0;
-    overflow: hidden;
-    box-sizing: border-box;
-}
-
-.wind-project-card-img video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 14px 14px 0 0;
-}
-
-.wind-project-card-img::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to bottom, transparent 40%, rgba(0, 0, 0, 0.15) 100%);
-    pointer-events: none;
-    z-index: 1;
-}
-
-.wind-project-card:hover .wind-project-card-img {
-    transform: scale(1.05);
-}
-
-/* Cuerpo de la card: título, descripción y botón compactos; esquinas inferiores redondeadas como la card principal */
-.wind-project-card-body {
-    flex: 1 1 0;
-    min-height: 0;
-    padding: 1.15rem 1.1rem 1.35rem 1.1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    overflow: hidden;
-    border-radius: 0 0 14px 14px;
-    box-sizing: border-box;
-}
-
-/* Blur muy fuerte en el cuerpo de la card cuando está desplegada */
-.wind-card.expanded .wind-project-card-body {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: rgba(255, 255, 255, 0.08);
-    flex: 0 1 auto;
-    min-height: auto;
-}
-
-.wind-card.expanded .wind-project-card-desc {
-    flex: 0 1 auto;
-    min-height: 0;
-}
-
-.wind-project-card-title {
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.98);
-    margin: 0;
-    letter-spacing: -0.02em;
-    line-height: 1.25;
-    /* Reservar altura de 2 líneas: evita que un título largo baje solo el botón de esa card */
-    min-height: calc(2 * 1.25em);
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-    flex-shrink: 0;
-}
-
-.wind-project-card-desc {
-    font-size: 1.05rem;
-    line-height: 1.5;
-    color: rgba(255, 255, 255, 0.85);
-    margin: 0;
-    flex: 1 1 auto;
-    min-height: 4.2em;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-}
-
-.wind-project-card-cta {
-    display: inline-flex;
-    align-items: center;
-    flex-shrink: 0;
-    margin-top: auto;
-    margin-bottom: 0.4rem;
-    padding: 0.65rem 1.2rem;
-    font-size: 0.95rem;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.95);
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.4);
-    background: transparent;
-    border: 2px solid rgba(255, 255, 255, 0.9);
-    border-radius: 9999px;
-    align-self: flex-start;
-    transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
-    text-decoration: none;
-}
-a.wind-project-card-cta:hover {
-    background: rgba(255, 255, 255, 0.15);
-    border-color: rgba(255, 255, 255, 1);
-    color: rgba(255, 255, 255, 1);
-    transform: translateX(2px);
-}
-
-.wind-project-card:hover .wind-project-card-cta {
-    background: rgba(255, 255, 255, 0.15);
-    border-color: rgba(255, 255, 255, 1);
-    transform: translateX(2px);
 }
 
 /* ========== Modo oscuro: fondo plano sin degradados ========== */
@@ -1024,66 +510,6 @@ a.wind-project-card-cta:hover {
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
-[data-theme="dark"] .wind-card.expanded .wind-card-overlay {
-    display: none !important;
-}
-
-[data-theme="dark"] .wind-card.expanded::after {
-    background: transparent;
-}
-
-[data-theme="dark"] .wind-card.expanded .wind-card-title {
-    color: var(--gt-blanco);
-    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
-}
-
-[data-theme="dark"] .wind-card.expanded {
-    border-right-color: rgba(255, 255, 255, 0.1);
-}
-
-[data-theme="dark"] .wind-card.expanded .wind-project-cards::before {
-    background: transparent;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-}
-
-/* Tonalidad oscura pero bien transparente para que se vea el fondo (no fondo entero) */
-[data-theme="dark"] .wind-project-card {
-    background: rgba(60, 60, 59, 0.28);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    border-color: rgba(255, 255, 255, 0.12);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-}
-
-[data-theme="dark"] .wind-card.expanded .wind-project-card {
-    background: rgba(60, 60, 59, 0.35);
-}
-
-[data-theme="dark"] .wind-project-card:hover {
-    background: rgba(60, 60, 59, 0.4);
-    border-color: rgba(255, 255, 255, 0.18);
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
-}
-
-[data-theme="dark"] .wind-project-card-body {
-    background: rgba(60, 60, 59, 0.15);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-}
-
-[data-theme="dark"] .wind-card.expanded .wind-project-card-body {
-    background: rgba(60, 60, 59, 0.22);
-}
-
-[data-theme="dark"] .wind-project-card-title {
-    color: rgba(255, 255, 255, 0.98);
-}
-
-[data-theme="dark"] .wind-project-card-desc {
-    color: rgba(255, 255, 255, 0.85);
-}
-
 /* ========== PANTALLA COMPLETA (Desktop) - Ampliar contenedor y cards ========== */
 /* Solo para pantallas grandes (más de 1200px) */
 @media (min-width: 1201px) {
@@ -1121,190 +547,29 @@ a.wind-project-card-cta:hover {
         min-height: min(110vh, max(92vh, 50rem));
     }
 
-    /* Card expandida: más ancho a la derecha; mini cards proporcionadas (ligero tope para no verse gigantes) */
-    .wind-section.wind-card-expanded .wind-wrap {
-        grid-template-columns: minmax(0, 28%) minmax(0, 1fr);
-        max-width: min(100vw - 1.5rem, 1780px);
-        min-height: auto;
-    }
+    
 
-    .wind-section.wind-card-expanded .wind-intro-col {
-        padding-right: 1rem;
-        min-height: auto;
-    }
+    
 
-    .wind-section.wind-card-expanded .wind-carousel-col {
-        padding-left: 0.35rem;
-        padding-right: 0.35rem;
-        min-height: auto;
-        align-items: flex-start;
-    }
+    
 
-    .wind-section.wind-card-expanded .wind-intro {
-        min-height: auto;
-    }
+    
 
-    .wind-section.wind-card-expanded .wind-cards-wrap {
-        align-items: flex-start;
-    }
+    
 
-    .wind-section.wind-card-expanded .wind-cards {
-        min-height: auto;
-        align-items: flex-start;
-    }
+    
 
-    .wind-section.wind-card-expanded .wind-card.expanded {
-        flex: 1 1 100%;
-        min-width: 0;
-        max-width: 100%;
-        align-self: flex-start;
-        min-height: auto;
-    }
+    
 
-    .wind-section.wind-card-expanded .wind-card.expanded .wind-project-cards {
-        width: calc(100% - 1rem);
-        max-width: 100%;
-        justify-content: center;
-        grid-auto-columns: minmax(200px, 292px);
-        gap: 1.1rem;
-        padding-left: 0.35rem;
-        padding-right: 0.35rem;
-        align-items: start;
-    }
+    
 
-    .wind-section.wind-card-expanded .wind-card.expanded .wind-project-card {
-        align-self: start;
-        min-width: 0;
-        width: 100%;
-        max-width: none;
-        min-height: 0;
-        height: auto;
-    }
+    
 
-    .wind-section.wind-card-expanded .wind-card.expanded .wind-project-card-body {
-        flex: 0 1 auto;
-        min-height: auto;
-        padding: 1.15rem 1.1rem 1.45rem 1.1rem;
-        gap: 0.5rem;
-    }
+    
 
-    .wind-section.wind-card-expanded .wind-card.expanded .wind-project-card-cta {
-        margin-top: 0.65rem;
-    }
+    
 
-    .wind-section.wind-card-expanded .wind-card.expanded .wind-project-card-img {
-        height: 228px;
-        min-height: 228px;
-        max-height: 228px;
-    }
-}
-
-/* >1320px: las mini-cards en flujo normal para que la card tenga altura real (evita panel vacío bajo la fila de 3) */
-@media (min-width: 1321px) {
-    .wind-card.expanded .wind-project-cards {
-        position: relative;
-        left: auto;
-        right: auto;
-        top: auto;
-        bottom: auto;
-        transform: none;
-        width: 100%;
-        max-width: min(960px, calc(100% - 2rem));
-        margin-left: auto;
-        margin-right: auto;
-        margin-top: clamp(1rem, 3vh, 2.25rem);
-        padding-bottom: clamp(3rem, 7vh, 4.25rem);
-        justify-content: center;
-    }
-
-    .wind-section.wind-card-expanded .wind-card.expanded .wind-project-cards {
-        max-width: 100%;
-    }
-}
-
-/* Zoom / ancho lógico medio: posicionamiento relativo; columnas del grid las define @container wind-mini (1 o 3, nunca 2+1). */
-@media (max-width: 1320px) {
-    .wind-card.expanded .wind-project-cards {
-        position: relative;
-        left: auto;
-        right: auto;
-        top: auto;
-        transform: none;
-        width: 100%;
-        max-width: 100%;
-        grid-auto-flow: row;
-        grid-auto-columns: unset;
-        justify-content: stretch;
-        margin-top: 1rem;
-        padding-bottom: 2.5rem;
-    }
-
-    .wind-section.wind-card-expanded .wind-card.expanded .wind-project-cards {
-        width: 100%;
-        max-width: 100%;
-        grid-auto-flow: row;
-        grid-auto-columns: unset;
-        transform: none;
-        left: auto;
-    }
-
-    .wind-section.wind-card-expanded .wind-card.expanded .wind-project-card {
-        min-height: 0;
-        height: auto;
-        align-self: start;
-    }
-
-    .wind-section.wind-card-expanded .wind-card.expanded .wind-project-card-img {
-        height: clamp(9.5rem, 26vmin, 14.25rem);
-        min-height: clamp(9.5rem, 26vmin, 14.25rem);
-        max-height: clamp(9.5rem, 26vmin, 14.25rem);
-    }
-
-    .wind-section.wind-card-expanded .wind-card.expanded .wind-project-card-body {
-        flex: 0 1 auto;
-        min-height: auto;
-    }
-
-    .wind-section.wind-card-expanded .wind-card.expanded .wind-project-card-cta {
-        margin-top: 0.65rem;
-    }
-}
-
-/* Navegadores sin @container: una sola fila de 3 con scroll horizontal si falta sitio (evita rejilla 2+1) */
-@supports not (container-type: inline-size) {
-    @media (max-width: 1320px) {
-        .wind-card.expanded .wind-project-cards,
-        .wind-section.wind-card-expanded .wind-card.expanded .wind-project-cards {
-            display: grid;
-            grid-auto-flow: row;
-            grid-auto-columns: unset;
-            grid-template-columns: repeat(3, minmax(200px, 1fr));
-            align-items: start;
-            overflow-x: auto;
-            overflow-y: visible;
-            -webkit-overflow-scrolling: touch;
-            scroll-snap-type: x proximity;
-            padding-bottom: 2.5rem;
-        }
-
-        .wind-card.expanded .wind-project-card,
-        .wind-section.wind-card-expanded .wind-card.expanded .wind-project-card {
-            align-self: start;
-            min-height: 0;
-            height: auto;
-        }
-
-        .wind-card.expanded .wind-project-card-body,
-        .wind-section.wind-card-expanded .wind-card.expanded .wind-project-card-body {
-            flex: 0 1 auto;
-            min-height: auto;
-        }
-
-        .wind-card.expanded .wind-project-card-cta,
-        .wind-section.wind-card-expanded .wind-card.expanded .wind-project-card-cta {
-            margin-top: 0.65rem;
-        }
-    }
+    
 }
 
 /* Pantalla muy ancha: antes max-width 82% aplastaba las 4 franjas; usamos todo el ancho útil */
@@ -1315,10 +580,7 @@ a.wind-project-card-cta:hover {
     .wind-cards-wrap {
         justify-content: stretch;
     }
-    .wind-cards:not(.is-expanded) {
-        max-width: 100%;
-        margin: 0;
-    }
+    
 }
 
 /* ========== RESPONSIVE ========== */
@@ -1389,82 +651,20 @@ a.wind-project-card-cta:hover {
     .wind-cards-wrap {
         padding: 0;
     }
-    /* Minicards apiladas hacia abajo */
-    .wind-card.expanded .wind-inner-carousel-wrap .wind-project-cards {
-        grid-auto-flow: row;
-        grid-auto-columns: unset;
-        grid-template-columns: 1fr;
-        position: relative;
-        top: auto;
-        bottom: auto;
-        left: auto;
-        right: auto;
-        width: 100%;
-        max-width: none;
-        gap: 0.75rem;
-    }
-    .wind-card.expanded .wind-project-card {
-        width: 100%;
-        min-width: 100%;
-        max-width: 100%;
-        flex: 0 0 auto;
-        min-height: auto;
-        height: auto;
-        overflow: visible;
-    }
+    
+    
 
-    .wind-card.expanded .wind-project-card-body {
-        flex: 0 1 auto;
-        min-height: auto;
-        overflow: visible;
-    }
+    
 
-    .wind-card.expanded .wind-project-card-desc {
-        display: block;
-        -webkit-line-clamp: unset;
-        line-clamp: unset;
-        overflow: visible;
-        min-height: 0;
-        text-overflow: clip;
-    }
+    
 
-    .wind-card.expanded .wind-project-card-img {
-        height: clamp(8.5rem, 22vmin, 11rem);
-        min-height: clamp(7.5rem, 18vmin, 9rem);
-        max-height: clamp(9.5rem, 24vmin, 12rem);
-    }
-    /* CARD EXPANDIDA: ampliar contenedor a la derecha y reducir espacio vacío */
-    .wind-section.wind-card-expanded {
-        padding-left: 0.5rem !important;
-        padding-right: 0.5rem !important;
-    }
-    .wind-section.wind-card-expanded .wind-wrap {
-        max-width: none !important;
-        width: 100% !important;
-        padding-left: 0 !important;
-        padding-right: 0 !important;
-    }
-    .wind-section.wind-card-expanded .wind-carousel-col {
-        padding-left: 0 !important;
-        padding-right: 0 !important;
-        width: 100% !important;
-    }
-    .wind-section.wind-card-expanded .wind-cards-wrap {
-        padding: 0 !important;
-        width: 100% !important;
-        max-width: 100% !important;
-    }
-    .wind-section.wind-card-expanded .wind-cards {
-        width: 100% !important;
-        max-width: 100% !important;
-    }
-    .wind-section.wind-card-expanded .wind-inner-carousel-wrap {
-        width: 100% !important;
-        padding-left: 0.25rem !important;
-        padding-right: 0.25rem !important;
-        max-width: 100% !important;
-        box-sizing: border-box !important;
-    }
+    
+    
+    
+    
+    
+    
+    
 }
 
 /* 900-1100: mismo layout compacto que iPad Air, incluye iPad Pro 1024 */
@@ -1519,30 +719,13 @@ a.wind-project-card-cta:hover {
         box-sizing: border-box;
     }
     
-    /* Cuando hay una card expandida, ampliar contenedor y eliminar padding lateral */
-    .wind-section.wind-card-expanded {
-        padding-left: 0;
-        padding-right: 0;
-    }
     
-    .wind-section.wind-card-expanded .wind-wrap {
-        max-width: none !important;
-        width: 100% !important;
-        padding-left: 0;
-        padding-right: 0;
-    }
     
-    .wind-section.wind-card-expanded .wind-carousel-col {
-        padding-left: 0;
-        padding-right: 0;
-        width: 100% !important;
-    }
+    
+    
+    
 
-    .wind-section.wind-card-expanded .wind-cards-wrap,
-    .wind-section.wind-card-expanded .wind-inner-carousel-wrap {
-        width: 100% !important;
-        max-width: 100% !important;
-    }
+    
 
     .wind-cards-wrap {
         flex-direction: column;
@@ -1568,172 +751,47 @@ a.wind-project-card-cta:hover {
         visibility: visible !important;
     }
     
-    /* Ocultar cards no expandidas solo cuando hay una expandida */
-    .wind-cards.is-expanded .wind-card:not(.expanded) {
-        display: none;
-    }
     
-    /* Card expandida - ocupa todo el espacio */
-    .wind-card.expanded {
-        width: 100%;
-        min-height: auto;
-        background: rgba(60, 60, 59, 0.3);
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
-        border-radius: 12px;
-        padding: 0;
-        margin: 0;
-        flex: 1 1 100%;
-        order: -1;
-        box-sizing: border-box;
-        max-width: 100%;
-        overflow-x: hidden;
-        overflow-y: visible;
-    }
-
-    [data-theme="dark"] .wind-card.expanded {
-        background: rgba(60, 60, 59, 0.4);
-    }
     
-    /* Blur al expandir */
-    .wind-section.wind-card-expanded .wind-section-bg {
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
-    }
-
-    .wind-section.wind-card-expanded .wind-video-bg {
-        filter: blur(0);
-        -webkit-filter: blur(0);
-    }
-
-    /* Contenido interno de card expandida - mostrar verticalmente */
-    .wind-card.expanded .wind-inner-carousel-wrap {
-        display: flex;
-        flex-direction: column;
-        padding: 1rem;
-        gap: 0;
-        width: 100%;
-        box-sizing: border-box;
-    }
-
-    .wind-card.expanded .wind-inner-carousel-wrap .wind-project-cards {
-        position: relative;
-        display: grid;
-        grid-auto-flow: row;
-        grid-auto-columns: unset;
-        grid-template-columns: 1fr;
-        gap: 0.75rem;
-        padding: 0;
-        margin: 0;
-        max-width: none;
-        width: 100%;
-        top: auto;
-        bottom: auto;
-        left: auto;
-        right: auto;
-        opacity: 1;
-        visibility: visible;
-        transform: none;
-    }
-
-    .wind-card.expanded .wind-project-card {
-        width: 100%;
-        min-width: 100%;
-        max-width: 100%;
-        min-height: auto;
-        height: auto;
-        max-height: none;
-        margin: 0;
-        flex: 0 0 auto;
-        overflow: visible;
-    }
-
-    .wind-card.expanded .wind-project-card-img {
-        height: clamp(8.5rem, 22vmin, 11rem);
-        min-height: clamp(7.5rem, 18vmin, 9rem);
-        max-height: clamp(9.5rem, 24vmin, 12rem);
-    }
-
-    .wind-card.expanded .wind-project-card-body {
-        padding: 0.65rem 0.65rem 0.85rem;
-        flex: 0 1 auto;
-        min-height: auto;
-        overflow: visible;
-    }
-
-    .wind-card.expanded .wind-project-card-title {
-        font-size: 1rem;
-        min-height: 0;
-    }
     
-    .wind-card.expanded .wind-project-card-desc {
-        font-size: 0.95rem;
-        line-height: 1.45;
-        display: block;
-        -webkit-line-clamp: unset;
-        line-clamp: unset;
-        overflow: visible;
-        min-height: 0;
-        flex: 0 1 auto;
-        text-overflow: clip;
-    }
 
-    .wind-card.expanded .wind-project-card-cta {
-        font-size: 0.9rem;
-        padding: 0.55rem 1rem;
-        margin-top: 0.65rem;
-        margin-bottom: 0.85rem;
-    }
     
-    /* Botón ver más - mismo ancho que las mini cards; más espacio arriba y abajo */
-    .wind-card.expanded .wind-more-projects {
-        position: relative;
-        left: auto;
-        bottom: auto;
-        transform: none;
-        margin: 2rem 1rem 2rem;
-        padding: 0.5rem 1rem !important;
-        font-size: 0.75rem !important;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        align-self: stretch;
-        width: calc(100% - 2rem);
-        max-width: none;
-        box-sizing: border-box;
-    }
+    
+    
 
-    /* stretch: alinea el grid de mini-cards al ancho completo y evita recortar altura */
-    .wind-card.expanded .wind-inner-carousel-wrap {
-        align-items: stretch;
-    }
+    
 
-    /* Card expandida: espacio inferior sin barra visible */
-    .wind-section.wind-card-expanded {
-        padding-bottom: 2rem;
-    }
+    
 
-    .wind-section.wind-card-expanded .wind-wrap {
-        padding: 1rem 0 0.5rem;
-        gap: 0;
-    }
+    
 
-    .wind-section.wind-card-expanded .wind-intro-col {
-        padding-bottom: 0.25rem;
-    }
+    
 
-    .wind-section.wind-card-expanded .wind-intro {
-        padding-bottom: 0.75rem;
-    }
+    
 
-    .wind-section.wind-card-expanded .wind-text {
-        margin-bottom: 0.25rem;
-    }
+    
 
-    .wind-section.wind-card-expanded .wind-carousel-col {
-        padding-top: 0;
-        padding-bottom: 0;
-    }
+    
+    
+    
+
+    
+    
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
 }
 
 @media (max-width: 600px) {
@@ -1757,29 +815,13 @@ a.wind-project-card-cta:hover {
         min-height: clamp(14rem, 38vmin, 19rem);
     }
     
-    .wind-card.expanded .wind-project-card-img {
-        height: clamp(6.5rem, 20vmin, 9rem);
-        min-height: clamp(6rem, 18vmin, 8rem);
-        max-height: clamp(7rem, 22vmin, 10rem);
-    }
     
-    .wind-card.expanded .wind-project-card-title {
-        font-size: 0.95rem;
-    }
+    
+    
 
-    .wind-card.expanded .wind-project-card-desc {
-        font-size: 0.9rem;
-        display: block;
-        -webkit-line-clamp: unset;
-        line-clamp: unset;
-        overflow: visible;
-    }
+    
 
-    .wind-card.expanded .wind-project-card-cta {
-        font-size: 0.85rem;
-        padding: 0.5rem 0.9rem;
-        margin-bottom: 0.7rem;
-    }
+    
 
     .wind-card-title {
         font-size: 1rem;
@@ -1820,3 +862,213 @@ a.wind-project-card-cta:hover {
     }
 }
 
+/* ========== Detalle de Ciudades / Industria ==========
+   Al abrir una franja se vuelve un panel sólido: encabezado (título y cerrar), los tres servicios y el botón al pie.
+   Cerrada, solo se ven la foto y el título. */
+.wind-inner-carousel-wrap,
+.wind-inner-carousel-prev,
+.wind-inner-carousel-next,
+.wind-card-close,
+.wind-card .wind-more-projects,
+.wind-card.hidden {
+    display: none;
+}
+
+.wind-card-overlay:focus-visible {
+    outline: 2px solid var(--gt-lime);
+    outline-offset: -6px;
+}
+
+.wind-section.wind-card-expanded,
+.wind-section.wind-card-expanded :is(.wind-wrap, .wind-intro-col, .wind-carousel-col, .wind-cards) {
+    min-height: 0;
+}
+
+.wind-card.expanded {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-height: 0;
+    padding: 1.5rem;
+    border: 1px solid var(--gt-grid-gray);
+    border-radius: var(--gt-r-card);
+    background: var(--gt-superficie);
+    color: var(--gt-texto);
+    cursor: default;
+    scroll-margin-top: 7rem; /* alto del navbar fijo */
+}
+
+.wind-card.expanded:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+.wind-card.expanded .wind-card-img,
+.wind-card.expanded::after {
+    display: none;
+}
+
+.wind-section .wind-card.expanded .wind-card-overlay {
+    position: static;
+    order: -1;
+    padding: 0 3.5rem 0 0; /* deja libre el botón de cerrar */
+    background: none;
+    color: inherit;
+}
+
+.wind-section .wind-card.expanded .wind-card-title {
+    color: inherit;
+    font-size: clamp(1.375rem, 2vw, 1.75rem);
+    text-shadow: none;
+}
+
+.wind-section .wind-card.expanded .wind-card-desc {
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    font-size: 1rem;
+    text-align: left;
+    text-shadow: none;
+    opacity: 1;
+    visibility: visible;
+}
+
+.wind-card.expanded .wind-card-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--gt-grid-gray);
+    border-radius: 50%;
+    background: var(--gt-gris-profundo);
+    color: var(--gt-blanco);
+    cursor: pointer;
+}
+
+.wind-card-close:hover {
+    border-color: var(--gt-lime);
+}
+
+.wind-card.expanded .wind-inner-carousel-wrap {
+    display: block;
+    container: wind-detalle / inline-size;
+}
+
+.wind-project-cards {
+    display: grid;
+    gap: 1rem;
+}
+
+/* En angosto, cada servicio es una fila: miniatura a la izquierda y texto a la derecha */
+.wind-project-card {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    overflow: hidden;
+    border: 1px solid var(--gt-grid-gray);
+    border-radius: var(--gt-r-ctrl);
+    background: var(--gt-superficie);
+    color: var(--gt-texto);
+}
+
+.wind-project-card-img {
+    background-position: center;
+    background-size: cover;
+}
+
+.wind-project-card-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 1rem;
+}
+
+.wind-project-card-title {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+}
+
+.wind-project-card-desc {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    text-align: left;
+    hyphens: manual;
+}
+
+/* margin-top: auto alinea los botones aunque los textos tengan distinto largo */
+.wind-project-card-cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    margin-top: auto;
+    padding: 0.375rem 1.125rem;
+    border: 1px solid var(--gt-acento);
+    border-radius: var(--gt-r-pill);
+    color: var(--gt-texto);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.wind-project-card-cta:hover {
+    background: var(--gt-acento);
+    color: var(--gt-sobre-acento);
+}
+
+@container wind-detalle (min-width: 36rem) {
+    .wind-project-cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .wind-project-card {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+    }
+
+    .wind-project-card-img {
+        aspect-ratio: 16 / 10;
+    }
+}
+
+.wind-card.expanded .wind-more-projects {
+    display: inline-flex;
+    align-self: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 0.5rem 1.5rem;
+    border-color: var(--gt-acento);
+    background: var(--gt-acento);
+    color: var(--gt-sobre-acento);
+    font-size: 0.9375rem;
+    /* .hero-cta entra animado desde opacidad 0 */
+    opacity: 1;
+    transform: none;
+    animation: none;
+}
+
+@media (min-width: 1201px) {
+    .wind-section.wind-card-expanded .wind-wrap {
+        grid-template-columns: minmax(0, 28%) minmax(0, 1fr);
+    }
+
+    .wind-section.wind-card-expanded .wind-intro {
+        min-height: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    .wind-card.expanded {
+        padding: 1rem;
+    }
+}

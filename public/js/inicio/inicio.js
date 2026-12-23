@@ -211,7 +211,7 @@ setupScrollAnimations();
     sections.forEach(function(s) { io.observe(s); });
 })();
 
-// Tarjetas wind (Inicio): al hacer clic, expandir y ocultar las otras; al volver a hacer clic, restaurar las 3
+// Tarjetas wind (Inicio): al hacer clic, abrir su panel y ocultar las otras; con la X se vuelve a las franjas
 (function() {
     function initWindCards() {
         var windSection = document.querySelector('.wind-section');
@@ -220,8 +220,22 @@ setupScrollAnimations();
         
         if (!windCards.length) return;
         
+        // El título es botón solo mientras la franja está cerrada; abierta es el encabezado del panel
+        function setHeaderButton(card, on) {
+            var header = card.querySelector('.wind-card-overlay');
+            if (!header || card.hasAttribute('data-idi')) return;
+            if (on) {
+                header.setAttribute('role', 'button');
+                header.tabIndex = 0;
+            } else {
+                header.removeAttribute('role');
+                header.removeAttribute('tabindex');
+            }
+        }
+
         function restoreAll() {
             windCards.forEach(function(c) {
+                setHeaderButton(c, true);
                 c.classList.remove('expanded');
                 c.classList.remove('hidden');
             });
@@ -236,6 +250,18 @@ setupScrollAnimations();
                     e.preventDefault();
                     e.stopPropagation();
                     restoreAll();
+                    if (header) header.focus({ preventScroll: true });
+                });
+            }
+            // Con teclado, la franja se abre desde su título
+            var header = card.querySelector('.wind-card-overlay');
+            if (header) {
+                setHeaderButton(card, true);
+                header.addEventListener('keydown', function(e) {
+                    if (e.target !== header || (e.key !== 'Enter' && e.key !== ' ')) return;
+                    e.preventDefault();
+                    header.click();
+                    if (closeBtn) closeBtn.focus({ preventScroll: true });
                 });
             }
             
@@ -245,55 +271,25 @@ setupScrollAnimations();
                     return;
                 }
                 
-                // No expandir si se hace clic en elementos específicos
-                if (e.target.closest('.wind-card-close') || 
-                    e.target.closest('.wind-project-card') || 
-                    e.target.closest('.wind-inner-carousel-prev') || 
-                    e.target.closest('.wind-inner-carousel-next')) {
-                    return;
-                }
-                
-                var isExpanded = card.classList.contains('expanded');
-                if (isExpanded) {
-                    restoreAll();
-                    return;
-                }
+                // Abierta solo se cierra con la X: un clic dentro del panel (texto, espacios) no debe cerrarla
+                if (card.classList.contains('expanded')) return;
 
                 // Expandir la actual y ocultar las demás
                 restoreAll();
                 card.classList.add('expanded');
+                setHeaderButton(card, false);
                 if (windCardsContainer) windCardsContainer.classList.add('is-expanded');
                 if (windSection) windSection.classList.add('wind-card-expanded');
                 windCards.forEach(function(other) {
                     if (other !== card) other.classList.add('hidden');
                 });
 
-                // Asegurar que la card expandida quede visible dentro del carrusel
-                try {
-                    card.scrollIntoView({ behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', inline: 'start', block: 'nearest' });
-                } catch (err) {
-                    // scrollIntoView options no soportadas: fallback
-                    card.scrollIntoView(true);
-                }
+                // El inicio del panel queda visible, debajo del navbar (scroll-margin-top en wind.css)
+                card.scrollIntoView({ behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', inline: 'nearest', block: 'start' });
             });
         });
-
-        // Carrusel interno (servicios): scroll con flechas; evitar que el clic cierre la card principal
-        document.querySelectorAll('.wind-inner-carousel-wrap').forEach(function(wrap) {
-            var track = wrap.querySelector('.wind-project-cards');
-            var prevBtn = wrap.querySelector('.wind-inner-carousel-prev');
-            var nextBtn = wrap.querySelector('.wind-inner-carousel-next');
-            if (!track || !prevBtn || !nextBtn) return;
-            function scrollBy(direction, e) {
-                if (e) { e.preventDefault(); e.stopPropagation(); }
-                var step = track.offsetWidth * 0.6;
-                track.scrollBy({ left: direction * step, behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' });
-            }
-            prevBtn.addEventListener('click', function(e) { scrollBy(-1, e); });
-            nextBtn.addEventListener('click', function(e) { scrollBy(1, e); });
-        });
     }
-    
+
     // Ejecutar cuando el DOM esté listo
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initWindCards);
