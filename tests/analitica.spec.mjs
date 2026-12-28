@@ -29,6 +29,11 @@ const abrir = async (browser, baseURL, { decision, origen = SITIO } = {}) => {
     });
     return { ctx, page: await ctx.newPage(), enviados, pedidos, origen };
 };
+/** Al cerrar puede haber imágenes o videos a medio bajar: que su error no tumbe la prueba. */
+const cerrar = async (ctx) => {
+    await ctx.unrouteAll({ behavior: 'ignoreErrors' });
+    await ctx.close();
+};
 const elementos = (enviados) => enviados.filter((e) => e.name).map((e) => `${e.name}: ${e.data.elemento}`);
 
 test('sin decidir o rechazando no sale ninguna petición', async ({ browser, baseURL }) => {
@@ -38,7 +43,7 @@ test('sin decidir o rechazando no sale ninguna petición', async ({ browser, bas
     await page.locator('.footer-logo').click();
     await page.waitForLoadState('load');
     expect(pedidos).toEqual([]);
-    await ctx.close();
+    await cerrar(ctx);
 });
 
 test('al aceptar se cuenta la visita, sin datos de la dirección salvo la campaña', async ({ browser, baseURL }) => {
@@ -49,7 +54,7 @@ test('al aceptar se cuenta la visita, sin datos de la dirección salvo la campa�
     expect(enviados[0].name).toBeUndefined();
     expect(enviados[0].url).toBe('/nosotros?utm_source=linkedin');
     expect(JSON.stringify(enviados)).not.toContain('ana@example.com');
-    await ctx.close();
+    await cerrar(ctx);
 });
 
 test('los clics llegan con tipo, nombre, sección y página, aunque cambien de página', async ({ browser, baseURL }) => {
@@ -73,7 +78,7 @@ test('los clics llegan con tipo, nombre, sección y página, aunque cambien de p
     await expect
         .poll(() => elementos(enviados).at(-1))
         .toMatch(/^Proyecto: Ver detalle: .+ · Proyectos Que Transforman Territorios · \/$/);
-    await ctx.close();
+    await cerrar(ctx);
 });
 
 test('el formulario registra que se envió, nunca lo que se escribió', async ({ browser, baseURL }) => {
@@ -85,7 +90,7 @@ test('el formulario registra que se envió, nunca lo que se escribió', async ({
     await page.locator('.contacto-submit').click();
     await expect.poll(() => elementos(enviados)).toContainEqual('Formulario enviado: Formulario de contacto');
     expect(JSON.stringify(enviados)).not.toMatch(/Secreta|ana@example/);
-    await ctx.close();
+    await cerrar(ctx);
 });
 
 test('desde el pie se puede cambiar de opinión y la medición se detiene', async ({ browser, baseURL }) => {
@@ -100,7 +105,7 @@ test('desde el pie se puede cambiar de opinión y la medición se detiene', asyn
     await page.locator('.footer-logo').click();
     await page.waitForLoadState('load');
     expect(enviados.length).toBe(antes);
-    await ctx.close();
+    await cerrar(ctx);
 });
 
 test('fuera del sitio público no se mide, ni siquiera aceptando', async ({ browser, baseURL }) => {
@@ -109,5 +114,5 @@ test('fuera del sitio público no se mide, ni siquiera aceptando', async ({ brow
     await page.locator('.footer-logo').click();
     await page.waitForLoadState('load');
     expect(pedidos).toEqual([]);
-    await ctx.close();
+    await cerrar(ctx);
 });
