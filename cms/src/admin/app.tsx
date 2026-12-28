@@ -1,10 +1,11 @@
 import type { ContentManagerPlugin } from '@strapi/content-manager/strapi-admin';
-import { Rocket, User } from '@strapi/icons';
+import { ChartCircle, Rocket, User } from '@strapi/icons';
 import type { StrapiApp } from '@strapi/strapi/admin';
 import './marca.css';
 import favicon from './marca/favicon-32.png';
 import isotipo from './marca/isotipo-verde.webp';
 import logo from './marca/logo-positivo.webp';
+import { PaginaAnalitica } from './analitica';
 import { PanelHistorial } from './historial';
 import { PaginaPersonas } from './personas';
 import { PaginaPublicar } from './publicar';
@@ -38,7 +39,7 @@ const usarUnSoloLogin = () => {
     if (
       respuesta.status === 401 &&
       url.pathname === '/admin/access-token' &&
-      /^\/admin\/(publicar-sitio|personas)/.test(location.pathname)
+      /^\/admin\/(publicar-sitio|personas|analitica)/.test(location.pathname)
     )
       irAlLogin();
     if (respuesta.status !== 401 || deStrapi) return respuesta;
@@ -110,6 +111,13 @@ export default {
       icon: Rocket,
       intlLabel: { id: 'publicar.menu', defaultMessage: 'Publicar sitio' },
       Component: async () => ({ default: PaginaPublicar }),
+      permissions: [],
+    });
+    app.addMenuLink({
+      to: '/analitica',
+      icon: ChartCircle,
+      intlLabel: { id: 'analitica.menu', defaultMessage: 'Analítica' },
+      Component: async () => ({ default: PaginaAnalitica }),
       permissions: [],
     });
     app.addMenuLink({

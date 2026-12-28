@@ -1,4 +1,5 @@
 import type { Core } from '@strapi/strapi';
+import { rutasAnalitica } from './analitica/rutas';
 import { activarHistorial } from './historial';
 import { rutasHistorial } from './historial/rutas';
 import { rutasPublicar } from './publicar/rutas';
@@ -12,6 +13,7 @@ export default {
     rutasHistorial(strapi);
     rutasPublicar(strapi);
     rutasPersonas(strapi);
+    rutasAnalitica(strapi);
   },
 
   async bootstrap({ strapi }: { strapi: Core.Strapi }) {
