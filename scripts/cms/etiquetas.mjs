@@ -62,6 +62,8 @@ const PALABRAS = {
 const FIJAS = {
     'hero/imagen': 'Logo en modo oscuro',
     'hero/imagen-claro': 'Logo en modo claro',
+    'contacto-main/autorizacion': 'Autorización de datos: texto de la casilla',
+    'contacto-main/autorizacion-enlace': 'Autorización de datos: texto del enlace a la política',
     'global-menu/logo': 'Logo en computador, modo oscuro',
     'global-menu/logo-claro': 'Logo en computador, modo claro',
     'global-menu/logo-movil': 'Logo en celular y tableta, modo oscuro',

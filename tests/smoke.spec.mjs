@@ -170,8 +170,18 @@ test('formulario de contacto: validación y envío (Web3Forms simulado)', async 
     await page.locator('#contacto-nombre').fill('Ana Prueba');
     await page.locator('#contacto-email').fill('ana@example.com');
     await page.locator('.contacto-submit').click();
+    // Sin autorización de datos no se envía nada
+    await expect(page.locator('#contacto-autorizacion-error')).toBeVisible();
+    await expect(page.locator('#contacto-autorizacion')).toBeFocused();
+    expect(enviado).toBeNull();
+
+    await page.locator('#contacto-autorizacion').check();
+    await page.locator('.contacto-submit').click();
     await expect(page.locator('.contacto-form-mensaje')).not.toBeEmpty();
     expect(enviado).toContain('ana@example.com');
+    // El correo lleva el texto que la persona aceptó, y la casilla vuelve a quedar sin marcar
+    expect(enviado).toMatch(/name="autorizacion"\s+Autorizo a Geotrends .+ política de privacidad/);
+    await expect(page.locator('#contacto-autorizacion')).not.toBeChecked();
 });
 
 test('cookies: GA4 no carga sin consentimiento y sí tras Aceptar', async ({ browser }) => {
