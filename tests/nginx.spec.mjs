@@ -25,9 +25,23 @@ test('rutas limpias, con .html y en inglés devuelven la misma página', async (
 });
 
 test('la barra final redirige a la ruta limpia, relativa y con la query', async ({ request }) => {
-    const r = await get(request, '/proyectos/?proyecto=arclad');
+    const r = await get(request, '/nosotros/?a=1');
     expect(r.status()).toBe(301);
-    expect(r.headers().location).toBe('/proyectos?proyecto=arclad');
+    expect(r.headers().location).toBe('/nosotros?a=1');
+});
+
+test('las páginas antiguas de proyectos redirigen al carrusel del inicio', async ({ request }) => {
+    for (const [url, destino] of [
+        ['/proyectos', '/#proyectos'],
+        ['/proyectos/', '/#proyectos'],
+        ['/proyectos.html?servicio=iot', '/?servicio=iot#proyectos'],
+        ['/proyecto-detalle.html?proyecto=arclad', '/?proyecto=arclad#proyectos'],
+        ['/en/proyectos-ciudades', '/en#proyectos'],
+    ]) {
+        const r = await get(request, url);
+        expect(r.status(), url).toBe(301);
+        expect(r.headers().location, url).toBe(destino);
+    }
 });
 
 test('una ruta manipulada no redirige fuera ni inyecta cabeceras', async ({ request, baseURL }) => {
@@ -99,7 +113,7 @@ test('los vídeos aceptan peticiones por rango', async ({ request }) => {
 
 test('los proyectos y sus imágenes se sirven', async ({ request }) => {
     // Los datos de los proyectos ya van dentro del HTML (los genera el build con el contenido del CMS)
-    const html = await (await get(request, '/proyectos')).text();
+    const html = await (await get(request, '/')).text();
     expect(html.match(/data-proyecto-ano="/g)?.length ?? 0).toBeGreaterThan(0);
     const medios = [...new Set([...html.matchAll(/src="(\/img_video\/[^"]+)"/g)].map((m) => m[1]))];
     expect(medios.length).toBeGreaterThan(0);

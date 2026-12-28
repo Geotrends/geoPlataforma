@@ -14,7 +14,7 @@ html,
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     min-height: 100vh;
-    color: var(--gt-blanco);
+    color: var(--gt-claro);
     overflow-x: hidden;
     margin: 0;
     padding: 0;
@@ -26,17 +26,30 @@ body:has(.hero) {
     padding: 0;
 }
 
-/* Justificación de párrafos en toda la plataforma (estilo tipo Word) */
-/* hyphens: auto evita huecos grandes entre palabras al partir palabras en sílabas */
+/* Texto corrido justificado en toda la plataforma. Partir en sílabas evita los huecos grandes
+   entre palabras; el idioma de la partición sale de <html lang>. */
 p {
     text-align: justify;
     text-justify: inter-word;
     hyphens: auto;
-    hyphenate-limit-chars: 6 4 2;
+    hyphenate-limit-chars: 6 3 2;
     hyphenate-limit-lines: 2;
 }
 
-
+/* Datos cortos y tarjetas angostas: a la izquierda, justificados se abren huecos */
+.wind-card-desc,
+.contacto-info-card-value,
+.contacto-info-card-desc,
+.contacto-whatsapp-text,
+.blog-card-intro,
+.about-equipo-card-title,
+.about-equipo-detalle-cargo,
+.trabaja-hero-contact-text,
+.trabaja-vacancy-back-role,
+.trabaja-vacancy-conv-sub {
+    text-align: left;
+    hyphens: manual;
+}
 
 /* ---------- Accesibilidad: skip link y foco visible (auditoría H10) ---------- */
 .skip-link {
@@ -45,7 +58,7 @@ p {
     left: 0;
     z-index: 10000;
     padding: 0.75rem 1.25rem;
-    background: var(--gt-blanco);
+    background: var(--gt-claro);
     color: var(--gt-gris-profundo);
     font-weight: 600;
     text-decoration: none;
@@ -66,19 +79,25 @@ main:focus {
 
 /* Doble anillo (claro + oscuro): visible sobre fondos claros, oscuros y vídeo */
 :focus-visible {
-    outline: 2px solid var(--gt-blanco);
+    outline: 2px solid var(--gt-claro);
     outline-offset: 2px;
-    box-shadow: 0 0 0 4px var(--gt-gris-profundo);
+    box-shadow: 0 0 0 4px var(--gt-oscuro);
 }
 
 /* En elementos con foco heredado de un contenedor, evitar anillo doble en inputs ya cubiertos abajo */
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-    outline: 2px solid var(--gt-blanco);
+    outline: 2px solid var(--gt-claro);
     outline-offset: 1px;
 }
 
+
+/* iOS dibuja su propio botón de play si bloquea el autoplay; aquí no se puede tocar (pointer-events: none) */
+video[muted]::-webkit-media-controls-start-playback-button {
+    display: none !important;
+    -webkit-appearance: none;
+}
 
 /* Botón para pausar/reproducir los vídeos decorativos (WCAG 2.2.2) */
 .motion-toggle {
@@ -91,15 +110,15 @@ select:focus-visible {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid rgba(255, 255, 255, 0.35);
+    border: 1px solid rgb(var(--gt-velo-rgb) / 0.35);
     border-radius: 50%;
-    background: rgba(60, 60, 59, 0.85);
-    color: var(--gt-blanco);
+    background: rgb(var(--gt-oscuro-rgb) / max(0.85, var(--gt-opaco)));
+    color: var(--gt-claro);
     cursor: pointer;
 }
 
 .motion-toggle:hover {
-    background: rgba(60, 60, 59, 1);
+    background: rgb(var(--gt-oscuro-rgb) / 1);
 }
 
 /* Texto solo para lectores de pantalla */
