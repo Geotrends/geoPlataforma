@@ -91,7 +91,7 @@ Cada rama sale de `v3/main` y vuelve por PR con el CI en verde. **Quién:** `C` 
 - [x] **E2 · Clics con nombre** (C). Un único script para todo el sitio. El nombre sale del contenido, así que los elementos nuevos del CMS se miden sin tocar código.
 - [x] **E3 · Solo producción** (C). La vista previa y el entorno local no cuentan.
 - [x] **E4 · Cambiar de opinión** (C). Hoy el aviso no vuelve a salir después de elegir. Añadir en el pie un enlace «Preferencias de cookies».
-- [ ] **E5 · Política de privacidad y texto del aviso** (C redacta, G valida). El texto del aviso y la política siguen como estaban. Guía: [POLITICA_PRIVACIDAD.md](POLITICA_PRIVACIDAD.md). Incluye la autorización en el formulario de contacto, que hoy no existe. Explicar qué se mide, para qué y por cuánto tiempo, en los dos idiomas.
+- [ ] **E5 · Política de privacidad y texto del aviso** (C redacta, G valida). El texto del aviso y la política siguen como estaban. Guía: [POLITICA_PRIVACIDAD.md](POLITICA_PRIVACIDAD.md). La casilla de autorización del formulario de contacto ya está hecha (`v3/autorizacion-contacto`); falta que G valide su texto. Explicar qué se mide, para qué y por cuánto tiempo, en los dos idiomas.
 - [x] **E6 · Pruebas** (C). Sin aceptar no sale ninguna petición; al aceptar se registran la visita y los clics. Los umbrales de Lighthouse se mantienen.
 
 ### Rama `v3/analitica-cms`
