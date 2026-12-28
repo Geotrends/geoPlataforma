@@ -392,3 +392,29 @@ test('si la copia de la analítica falla, el servicio sigue y lo intenta de nuev
     s.cfg.pgDump = dumpBueno;
     assert.equal(await s.respaldarAnalitica(), true);
 });
+
+test('renovar la caché: se enciende y se apaga con un archivo que nginx consulta, sin construir nada', async () => {
+    const s = nuevo(dumpBueno);
+    const base = await escuchar(s);
+    const archivo = join(s.cfg.sitioDir, 'renovar-cache');
+    const cache = async () => (await (await llamar(base, '/estado')).json()).cache;
+    const cambiar = (cuerpo, opciones) => llamar(base, '/cache', { metodo: 'POST', cuerpo, ...opciones });
+
+    assert.equal((await cache()).activa, false);
+    assert.equal((await cambiar({ activa: true }, { secreto: null })).status, 401);
+    assert.equal((await cambiar({ activa: 'no' })).status, 400);
+    assert.equal(existsSync(archivo), false);
+
+    assert.equal((await cambiar({ activa: true, usuario: 'Ana Pérez' })).status, 200);
+    assert.ok(existsSync(archivo));
+    const encendida = await cache();
+    assert.equal(encendida.activa, true);
+    assert.equal(encendida.usuario, 'Ana Pérez');
+    assert.ok(encendida.desde);
+
+    assert.equal((await cambiar({ activa: false })).status, 200);
+    assert.equal(existsSync(archivo), false);
+    assert.equal((await cambiar({ activa: false })).status, 200); // apagar dos veces no falla
+    assert.equal(construcciones.length, 0);
+    s.servidor.close();
+});

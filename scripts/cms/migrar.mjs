@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { extraer } from './contenido.mjs';
+import { extraer, seccionesDeProyectos } from './contenido.mjs';
 
 const AGRUPAR = process.argv.includes('--agrupar');
 const SOLO_NUEVO = AGRUPAR || process.argv.includes('--solo-nuevo');
@@ -204,6 +204,25 @@ async function completarPagina(idioma, previa, nuevas) {
         data: { secciones },
     });
     return n;
+}
+
+/** Pone en las secciones del carrusel los valores que tienen en la antigua página «Proyectos» del CMS. */
+function heredar(secciones, proyectos) {
+    const valores = new Map(
+        seccionesDeProyectos(proyectos)
+            .secciones.flatMap(partesDe)
+            .flatMap((p) => p.textos)
+            .map((t) => [t.clave, t.valor])
+    );
+    for (const t of secciones.flatMap(partesDe).flatMap((p) => p.textos)) t.valor = valores.get(t.clave) || t.valor;
+}
+
+/** El logo del modo claro empieza con la imagen que ya tiene el logo de la portada en el CMS. */
+function heredarLogo(secciones, previa) {
+    const imagenes = (l) => l.flatMap(partesDe).flatMap((p) => p.imagenes);
+    const actual = imagenes(previa.secciones).find((im) => im.clave === 'hero/imagen')?.archivo?.id;
+    const claro = imagenes(secciones).find((im) => im.clave === 'hero/imagen-claro');
+    if (actual && claro) claro.archivo = actual;
 }
 
 const EXTRA = {
@@ -397,6 +416,11 @@ for (const idioma of ['es', 'en']) {
         if (SOLO_NUEVO) {
             const previa = await paginaExistente(idioma, p.clave);
             if (previa) {
+                // Los textos del carrusel pasan de la página «Proyectos» a «Inicio» con lo que se haya editado allí
+                if (p.clave === 'index') {
+                    heredar(secciones, await paginaExistente(idioma, 'proyectos', 'published'));
+                    heredarLogo(secciones, previa);
+                }
                 await completarPagina(idioma, previa, secciones);
                 DOCS.set(clave, previa.documentId);
                 continue;

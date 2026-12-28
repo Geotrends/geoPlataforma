@@ -83,7 +83,9 @@ const reemplazar = (p, seccion, clave, valor) =>
 const lista = async (plural, idioma) =>
     (await pedir('GET', `/api/${plural}?locale=${idioma}&status=draft&pagination[pageSize]=100`)).data;
 
-/** El sitio tal como estaba antes de agregar WhatsApp: sin la tarjeta de contacto ni el texto del botón. */
+/**
+ * Un sitio anterior: sin la tarjeta de WhatsApp ni su botón, y con un solo logo (otra imagen) en la portada y los
+ * del menú y el pie sin campo en el CMS. */
 const crearSitioAntiguo = () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'sitio-'));
     for (const nombre of readdirSync(PUBLIC)) {
@@ -101,6 +103,24 @@ const crearSitioAntiguo = () => {
             `${f} no tiene la tarjeta de WhatsApp: la prueba ya no representa un sitio antiguo`
         );
         writeFileSync(a, despues);
+    }
+    for (const f of ['html/index.html', 'html/en/index.html']) {
+        const a = path.join(dir, f);
+        const antes = readFileSync(a, 'utf8');
+        const despues = antes
+            .replace(/ *<img [^>]*hero-logo-img solo-claro[^>]*>\n/, '')
+            .replace(/(@src=hero\/imagen" src="[^"]*)isotipo-blanco/, '$1isotipo-lime');
+        assert.ok(!despues.includes('hero/imagen-claro') && despues.includes('isotipo-lime.webp" alt="Geotrends -'));
+        writeFileSync(a, despues);
+    }
+    for (const f of readdirSync(path.join(dir, 'html'), { recursive: true }).filter((x) => x.endsWith('.html'))) {
+        const a = path.join(dir, 'html', f);
+        writeFileSync(
+            a,
+            readFileSync(a, 'utf8')
+                .replace(/ data-cms="@srcset=global-menu\/[^"]*"/g, '')
+                .replace(/; @src=global-(menu|pie)\/logo[\w-]*/g, '')
+        );
     }
     for (const idioma of ['es', 'en']) {
         const a = path.join(dir, 'js/textos', `${idioma}.js`);
@@ -132,7 +152,7 @@ after(() => sitioAntiguo && rmSync(sitioAntiguo, { recursive: true, force: true 
 
 test('carga completa del sitio antiguo y ediciones hechas en el CMS', async () => {
     const salida = await migrar([], sitioAntiguo);
-    assert.match(salida, /páginas es: 13/);
+    assert.match(salida, /páginas es: 12/);
     const base = await pagina('contacto', 'es');
     assert.ok(
         !claves(base).some((c) => c.startsWith('contacto-whatsapp/')),
@@ -199,6 +219,18 @@ test('--solo-nuevo agrega lo que falta y no toca lo editado', async () => {
     // Lo que ya existía no se pisa: el enlace de WhatsApp del pie sigue siendo el que tenía el CMS
     const pie = await pagina('global', 'es');
     assert.match(textoDe(pie, 'global-pie', 'global-pie/destino-3'), /wa\.link|wa\.me/);
+
+    // El logo del modo claro empieza con la imagen que tenía el logo de la portada en el CMS, no con la del repositorio
+    const portada = (await pagina('index', 'es')).secciones.find((s) => s.clave === 'hero');
+    const logo = (clave) => imagenesDe(portada).find((i) => i.clave === clave);
+    assert.equal(logo('hero/imagen-claro').etiqueta, 'Logo en modo claro');
+    assert.match(logo('hero/imagen').archivo.name, /isotipo-lime/);
+    assert.equal(logo('hero/imagen-claro').archivo.id, logo('hero/imagen').archivo.id);
+
+    // Los demás logos aparecen con los del sitio: seis en «Menú y pie»
+    const globales = pie.secciones.flatMap(imagenesDe).map((i) => [i.clave, i.etiqueta, i.archivo.name]);
+    assert.equal(globales.length, 6, JSON.stringify(globales));
+    assert.ok(globales.some(([c, , n]) => c === 'global-menu/logo-claro' && /logo-positivo/.test(n)));
 
     // Sin duplicados, aunque alguien haya cambiado el orden de un integrante
     assert.equal((await lista('servicios', 'es')).length, antes.servicios);

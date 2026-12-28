@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Box, Button, Flex, Main, Typography } from '@strapi/design-system';
+import { Alert, Box, Button, Checkbox, Flex, Main, Typography } from '@strapi/design-system';
 import { Layouts, useFetchClient, useNotification } from '@strapi/strapi/admin';
 
 interface Resultado {
@@ -17,6 +17,7 @@ interface Estado {
   avisos: { tipo: string; titulo: string; falta: string }[];
   error?: string;
   urlPrevia?: string | null;
+  cache?: { activa: boolean; desde?: string; usuario?: string };
 }
 
 const FASES: Record<string, string> = {
@@ -31,6 +32,7 @@ export const PaginaPublicar = () => {
   const { toggleNotification } = useNotification();
   const [estado, setEstado] = useState<Estado | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const [cambiandoCache, setCambiandoCache] = useState(false);
 
   const cargar = useCallback(async () => {
     try {
@@ -66,6 +68,19 @@ export const PaginaPublicar = () => {
       await cargar();
     } catch {
       toggleNotification({ type: 'danger', message: 'No se pudo actualizar la vista previa' });
+    }
+  };
+
+  const cambiarCache = async (activa: boolean) => {
+    setCambiandoCache(true);
+    try {
+      await post('/publicar/cache', { activa });
+      toggleNotification({ type: 'success', message: activa ? 'Renovación de caché activada' : 'Renovación de caché desactivada' });
+      await cargar();
+    } catch {
+      toggleNotification({ type: 'danger', message: 'No se pudo cambiar la renovación de caché' });
+    } finally {
+      setCambiandoCache(false);
     }
   };
 
@@ -108,6 +123,24 @@ export const PaginaPublicar = () => {
               {estado?.pendiente && <Typography textColor="neutral600">Hay otra publicación en cola: saldrá en cuanto termine esta.</Typography>}
             </Flex>
           </Box>
+          {estado?.cache && (
+            <Box background="neutral0" padding={6} hasRadius shadow="filterShadow">
+              <Flex direction="column" alignItems="flex-start" gap={2}>
+                <Checkbox checked={estado.cache.activa} disabled={cambiandoCache} onCheckedChange={(v: boolean | 'indeterminate') => cambiarCache(v === true)}>
+                  Renovar la caché de los visitantes
+                </Checkbox>
+                <Typography textColor="neutral600">
+                  Actívalo si hay personas que siguen viendo una versión vieja del sitio. Su navegador borra lo que tenía guardado la próxima vez que consulte el sitio, como máximo una vez por semana.
+                  Se aplica al instante, sin publicar. Desactívalo cuando ya no haga falta.
+                </Typography>
+                {estado.cache.activa && estado.cache.desde && (
+                  <Typography textColor="neutral600">
+                    Activo desde {fecha(estado.cache.desde)} · {estado.cache.usuario}
+                  </Typography>
+                )}
+              </Flex>
+            </Box>
+          )}
           {estado?.ultimo && !ocupado && (
             <Alert
               variant={estado.ultimo.ok ? 'success' : 'danger'}
