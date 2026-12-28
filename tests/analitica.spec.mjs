@@ -66,12 +66,13 @@ test('los clics llegan con tipo, nombre, sección y página, aunque cambien de p
         a.click();
     });
     await expect.poll(() => elementos(enviados)).toContainEqual('Llamada: Llamar · Pie de página · /nosotros');
-    await page.goto(`${SITIO}/proyectos`);
-    // La sección es la de la página, no el título de la tarjeta vecina
-    await page.locator('.proyecto-card-link-wrap').nth(1).click();
+    await page.goto(`${SITIO}/`);
+    // La sección es la del carrusel, no el título de la tarjeta vecina
+    await page.locator('.proyecto-card-link').nth(1).click();
+    await expect(page.locator('#proyecto-modal')).toBeVisible();
     await expect
         .poll(() => elementos(enviados).at(-1))
-        .toMatch(/^Proyecto: Ver detalle .+ · proyectos · \/proyectos$/i);
+        .toMatch(/^Proyecto: Ver detalle: .+ · Proyectos Que Transforman Territorios · \/$/);
     await ctx.close();
 });
 

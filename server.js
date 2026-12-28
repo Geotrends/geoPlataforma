@@ -176,7 +176,6 @@ function redirectUrlToMatchLangCookie(req, res, next) {
         pathOnly.startsWith('/js') ||
         pathOnly.startsWith('/img_video') ||
         pathOnly.startsWith('/cookies') ||
-        pathOnly.startsWith('/proyectos/data') ||
         pathOnly === '/favicon.ico' ||
         pathOnly === '/sitemap.xml' ||
         pathOnly === '/robots.txt' ||
@@ -251,6 +250,15 @@ app.get('/favicon.ico', (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=86400');
     return res.sendFile(filePath);
 });
+
+// La página de proyectos pasó al inicio (misma regla que docker/nginx/default.conf)
+app.get(
+    /^(\/en)?\/(?:proyectos|proyectos-ciudades|proyectos-industria|proyecto-detalle)(?:\.html|\/)?$/,
+    (req, res) => {
+        const i = req.url.indexOf('?');
+        res.redirect(301, `${req.params[0] || '/'}${i === -1 ? '' : req.url.slice(i)}#proyectos`);
+    }
+);
 
 // Rutas EN primero (detección de idioma: cookie site_lang > Accept-Language; ver /prefer-es, /prefer-en)
 app.get('/en', (req, res) => {

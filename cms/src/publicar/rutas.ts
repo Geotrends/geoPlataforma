@@ -79,6 +79,20 @@ export const rutasPublicar = (strapi: Core.Strapi) => {
     }
   };
 
+  /** Enciende o apaga la cabecera que hace que los navegadores borren su caché del sitio. */
+  const cache = async (ctx: Dato) => {
+    if (!puede(ctx)) return ctx.forbidden();
+    const activa = ctx.request.body?.activa;
+    if (typeof activa !== 'boolean') return ctx.badRequest('Falta «activa»');
+    const { firstname, lastname, email } = ctx.state.user;
+    try {
+      ctx.body = await llamar('/cache', { method: 'POST', body: JSON.stringify({ activa, usuario: [firstname, lastname].filter(Boolean).join(' ') || email }) });
+    } catch (e) {
+      ctx.status = 502;
+      ctx.body = { error: (e as Error).message };
+    }
+  };
+
   const ruta = (method: string, path: string, handler: (ctx: Dato) => Promise<unknown>) => ({
     method,
     path,
@@ -90,6 +104,6 @@ export const rutasPublicar = (strapi: Core.Strapi) => {
   strapi.server.routes({
     type: 'admin',
     prefix: '/publicar',
-    routes: [ruta('GET', '/estado', estado), ruta('POST', '/', publicar), ruta('POST', '/previa', previa)],
+    routes: [ruta('GET', '/estado', estado), ruta('POST', '/', publicar), ruta('POST', '/previa', previa), ruta('POST', '/cache', cache)],
   } as Dato);
 };

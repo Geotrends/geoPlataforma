@@ -14,8 +14,23 @@
   --gt-grid-gray: #98A09D;   /* bordes y estados inactivos. NO como texto (2,5:1) */
   --gt-tierra: #624534;
 
-  /* Borde suave sobre claro: Grid Gray mezclado con Blanco Natural */
-  --gt-borde: color-mix(in srgb, var(--gt-grid-gray) 40%, var(--gt-blanco));
+  /* Neutros que cambian con el tema: el claro va de lienzo o de texto sobre oscuro; el oscuro, de superficie.
+     Las versiones -rgb son para velos y sombras: rgb(var(--gt-oscuro-rgb) / 0.6) */
+  --gt-claro: var(--gt-blanco);
+  --gt-claro-rgb: 246 246 246;
+  --gt-velo-rgb: 255 255 255;
+  --gt-oscuro: var(--gt-gris-profundo);
+  --gt-oscuro-rgb: 60 60 59;
+  --gt-opaco: 0; /* 1 vuelve sólidos los textos y paneles translúcidos: max(0.85, var(--gt-opaco)) */
+  --gt-borde: var(--gt-grid-gray);
+  --gt-realce: var(--gt-lime); /* fondo de textos resaltados y etiquetas, con texto Gris Profundo */
+
+  /* Navbar */
+  --gt-navbar: rgb(60 60 59 / 0.95);
+  --gt-navbar-texto: var(--gt-blanco);
+  --gt-navbar-activo: var(--gt-lime);
+  --gt-navbar-borde: rgb(152 160 157 / 0.35);
+  --gt-navbar-sombra: none;
 
   /* Semánticos: tema oscuro (predeterminado) */
   --gt-superficie: var(--gt-gris-profundo);
@@ -37,17 +52,42 @@
   --gt-r-pill: 9999px;
 }
 
-/* Tema claro (opcional): Blanco Natural como lienzo, Gris Profundo para texto, Verde Bosque como acento y enlaces */
+/* Tema claro (opcional), «arena y terracota»: lienzo blanco cálido, franjas de arena, tarjetas blancas y Terracota
+   como color de acción. Parte del brandbook y añade variantes propias para la web, porque los tonos puros no
+   alcanzan: el Terracota (#E6733C) no llega a 4,5:1 con texto blanco y el Beige a pantalla completa pesa demasiado. */
 html:not([data-theme="dark"]) {
-  --gt-superficie: var(--gt-blanco);
-  --gt-superficie-alt: var(--gt-beige);
+  /* Variantes para la web */
+  --gt-arena: #F7EFE4;             /* de Beige: franjas de sección */
+  --gt-terracota-oscuro: #B04A20;  /* de Terracota: botones, enlaces y texto de acento */
+  --gt-terracota-claro: #FBE8DD;   /* de Terracota: fondo de iconos, etiquetas y resaltados */
+  --gt-tierra-oscuro: #4B3529;     /* de Tierra: pie de página y banda «Únete al equipo» */
+  --gt-borde-control: #D6C2AC;     /* campos y filtros: más marcado que --gt-borde */
+  --gt-sombra: 0 4px 20px rgb(98 69 52 / 0.07);
+
+  --gt-claro: #FDFBF7;
+  --gt-claro-rgb: 253 251 247;
+  --gt-velo-rgb: 253 251 247;
+  --gt-oscuro: var(--gt-tierra);
+  --gt-oscuro-rgb: 98 69 52;
+  --gt-opaco: 1;
+  --gt-borde: #EDE0D0;
+  --gt-realce: var(--gt-terracota-claro);
+
+  --gt-navbar: rgb(255 255 255 / 0.94);
+  --gt-navbar-texto: var(--gt-gris-profundo);
+  --gt-navbar-activo: var(--gt-terracota-oscuro);
+  --gt-navbar-borde: var(--gt-borde);
+  --gt-navbar-sombra: 0 6px 24px rgb(98 69 52 / 0.1);
+
+  --gt-superficie: #fff;
+  --gt-superficie-alt: var(--gt-arena);
   --gt-texto: var(--gt-gris-profundo);
-  --gt-acento: var(--gt-verde-bosque);
-  --gt-acento-hover-bg: rgba(58, 81, 59, 0.12);
-  --gt-sobre-acento: var(--gt-blanco); /* texto sobre Verde Bosque: 9,1:1 */
-  --gt-enlace: var(--gt-verde-bosque);
+  --gt-acento: var(--gt-terracota-oscuro);
+  --gt-acento-hover-bg: var(--gt-terracota-claro);
+  --gt-sobre-acento: #fff;
+  --gt-enlace: var(--gt-terracota-oscuro);
   --gt-ok: var(--gt-verde-bosque);
-  --gt-foco: var(--gt-verde-bosque);
+  --gt-foco: var(--gt-terracota-oscuro);
 }
 
 /* Foco visible con contraste suficiente en ambos temas */
@@ -110,6 +150,12 @@ html:not([data-theme="dark"]) {
   border-color: var(--gt-blanco);
 }
 
+/* Cada logo va dos veces en el HTML, uno por tema; los dos se cambian en el CMS */
+html[data-theme="dark"] .solo-claro,
+html:not([data-theme="dark"]) .solo-oscuro {
+  display: none !important;
+}
+
 /* Logo del navbar (mobile-first). Móvil: solo isotipo (reducción máxima, versión sin tagline no disponible).
    Escritorio: logotipo + tagline a 180 px (mínimo del manual: 177 px). Los !important sustituyen una cascada
    heredada de ~15 reglas por página que fijaban altura y ancho del logo. */
@@ -117,7 +163,8 @@ html body .navbar .logo .logo-img {
   width: 40px !important;
   height: auto !important;
   max-width: none !important;
-  max-height: none !important;
+  max-height: 44px !important; /* un logo más alto del CMS se encoge en vez de agrandar la barra */
+  object-fit: contain;
 }
 .navbar .logo {
   padding: 0.15rem 0.5rem; /* área de seguridad: aire alrededor del logo */
@@ -125,5 +172,6 @@ html body .navbar .logo .logo-img {
 @media (min-width: 901px) {
   html body .navbar .logo .logo-img {
     width: 180px !important;
+    max-height: 62px !important;
   }
 }

@@ -434,7 +434,7 @@ html body .geotrends-section {
 }
 .geotrends-mark {
   color: var(--gt-gris-profundo);
-  background: linear-gradient(transparent 55%, var(--gt-lime) 55%);
+  background: linear-gradient(transparent 55%, var(--gt-realce) 55%);
   padding: 0 0.15em;
   border-radius: 4px;
   -webkit-box-decoration-break: clone;
@@ -449,12 +449,9 @@ html body .geotrends-section {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--gt-gris-profundo);
-  background: var(--gt-lime);
+  background: var(--gt-realce);
   border-radius: var(--gt-r-pill);
   opacity: 1;
-}
-.geotrends-text {
-  text-align: left;
 }
 .geotrends-pills {
   list-style: none;
@@ -484,19 +481,19 @@ html body .geotrends-section {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--gt-lime) 35%, transparent);
 }
 .geotrends-cta {
-  background: var(--gt-lime);
-  border-color: var(--gt-lime);
-  color: var(--gt-gris-profundo);
+  background: var(--gt-acento);
+  border-color: var(--gt-acento);
+  color: var(--gt-sobre-acento);
 }
 .geotrends-cta:hover,
 .geotrends-cta:focus-visible {
   background: var(--gt-verde-bosque);
   border-color: var(--gt-verde-bosque);
-  color: var(--gt-blanco);
+  color: var(--gt-claro);
 }
 .geotrends-image-wrapper {
   border-radius: 24px;
-  border: 2px solid var(--gt-lime);
+  border: 2px solid var(--gt-realce);
   box-shadow: 14px 14px 0 var(--gt-verde-bosque), 0 24px 48px rgba(0, 0, 0, 0.25);
 }
 .geotrends-badge {
@@ -508,9 +505,9 @@ html body .geotrends-section {
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: var(--gt-blanco);
-  background: rgba(60, 60, 59, 0.75);
-  border: 1px solid rgba(246, 246, 246, 0.35);
+  color: var(--gt-claro);
+  background: rgb(var(--gt-oscuro-rgb) / max(0.75, var(--gt-opaco)));
+  border: 1px solid rgb(var(--gt-claro-rgb) / 0.35);
   border-radius: var(--gt-r-pill);
   backdrop-filter: blur(8px);
 }
@@ -535,18 +532,18 @@ html body .geotrends-subtitle {
   margin-top: 0.9rem;
 }
 html body .geotrends-cta {
-  color: var(--gt-gris-profundo) !important;
+  color: var(--gt-sobre-acento) !important;
 }
 html body .geotrends-cta:hover,
 html body .geotrends-cta:focus-visible {
-  color: var(--gt-blanco) !important;
+  color: var(--gt-claro) !important;
 }
 html body .geotrends-title {
   text-shadow: none !important;
 }
-/* Resaltado sólido Tech Lime con texto Gris Profundo (legible en ambos temas: 5,5:1 sobre Lime) */
+/* Resaltado sólido con texto Gris Profundo (5,5:1 sobre Lime, 9:1 sobre Terracota claro) */
 html body .geotrends-mark {
-  background: var(--gt-lime);
+  background: var(--gt-realce);
   padding: 0 0.25em;
   border-radius: 8px;
 }

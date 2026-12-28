@@ -15,7 +15,6 @@ window.GEO_TEXTOS = {
     "cookiesAceptar": "Accept",
     "cookiesRechazar": "Decline",
     "cookiesPreferencias": "Cookie preferences",
-    "proyectosSinResultados": "No projects found for",
     "proyectoMostrado": "project shown",
     "proyectosMostrados": "projects shown",
     "proyectoAmpliar": "Enlarge image",
