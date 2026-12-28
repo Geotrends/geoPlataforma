@@ -181,6 +181,24 @@ export const crearServicio = (cfg, { s3 = null, pedir = fetch, construir = const
         return archivo;
     };
 
+    /**
+     * Interruptor «Renovar la caché de los visitantes»: nginx mira si existe este archivo (docker/nginx/default.conf).
+     * Está fuera de las versiones del sitio: se aplica al instante y no cambia al publicar.
+     */
+    const archivoCache = join(cfg.sitioDir, 'renovar-cache');
+    const leerCache = async () => {
+        try {
+            return { activa: true, ...JSON.parse(await readFile(archivoCache, 'utf8')) };
+        } catch (e) {
+            return { activa: e.code !== 'ENOENT' }; // si existe pero no se entiende, nginx igual lo está aplicando
+        }
+    };
+    const cambiarCache = async (activa, usuario) => {
+        if (!activa) await rm(archivoCache, { force: true });
+        else await writeFile(archivoCache, JSON.stringify({ desde: new Date().toISOString(), usuario }));
+        return leerCache();
+    };
+
     const versionDe = async (carpeta) => {
         try {
             return JSON.parse(await readFile(join(carpeta, 'actual', 'version.json'), 'utf8'));
@@ -330,22 +348,34 @@ export const crearServicio = (cfg, { s3 = null, pedir = fetch, construir = const
         const autorizado = iguales(req.headers.authorization ?? '', `Bearer ${cfg.secreto}`);
         if (!autorizado) return responder(401, { error: 'No autorizado' });
         if (req.method === 'GET' && url.pathname === '/estado')
-            return responder(200, { fase: estado.fase, pendiente: estado.pendiente, ultimo: estado.ultimo });
-        if (req.method === 'POST' && ['/publicar', '/previa'].includes(url.pathname)) {
-            const previa = url.pathname === '/previa';
+            return leerCache().then((cache) =>
+                responder(200, { fase: estado.fase, pendiente: estado.pendiente, ultimo: estado.ultimo, cache })
+            );
+        if (req.method === 'POST' && ['/publicar', '/previa', '/cache'].includes(url.pathname)) {
             let texto = '';
             req.on('data', (d) => {
                 texto += d;
                 if (texto.length > 4096) req.destroy();
             });
             req.on('end', () => {
-                let usuario = 'desconocido';
+                let datos = {};
                 try {
-                    usuario = String(JSON.parse(texto || '{}').usuario ?? usuario).slice(0, 120);
+                    datos = JSON.parse(texto || '{}') ?? {};
                 } catch {
-                    // cuerpo vacío o no JSON: se usa el usuario por defecto
+                    // cuerpo no JSON: se usan los valores por defecto
                 }
-                responder(202, { resultado: publicar(usuario, previa) });
+                const usuario = String(datos.usuario ?? 'desconocido').slice(0, 120);
+                if (url.pathname === '/cache') {
+                    if (typeof datos.activa !== 'boolean') return responder(400, { error: 'Falta «activa»' });
+                    return cambiarCache(datos.activa, usuario).then(
+                        (cache) => responder(200, cache),
+                        (e) => {
+                            console.error(`No se pudo cambiar la renovación de caché: ${e.message}`);
+                            responder(500, { error: 'No se pudo guardar el cambio' });
+                        }
+                    );
+                }
+                responder(202, { resultado: publicar(usuario, url.pathname === '/previa') });
             });
             return;
         }

@@ -1,10 +1,11 @@
 /* global document, getComputedStyle */
+import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
+import { pintar } from '../scripts/cms/plantilla.mjs';
 
 const PAGES = [
     '/',
     '/nosotros',
-    '/proyectos',
     '/contacto',
     '/blog',
     '/blog/tesoro-datos-monetizar',
@@ -46,7 +47,8 @@ test('navegación desde el menú principal', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await page.locator('#nav-links').getByRole('link', { name: 'Proyectos' }).click();
-    await expect(page).toHaveURL(/proyectos/);
+    await expect(page).toHaveURL(/\/#proyectos$/);
+    await expect(page.locator('#proyectos-titulo')).toBeInViewport();
     await page.locator('#nav-links').getByRole('link', { name: 'Contacto' }).click();
     await expect(page).toHaveURL(/contacto/);
 });
@@ -72,37 +74,86 @@ test('cambio de idioma ES → EN conserva la página', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 
-test('proyectos: filtro por chip, búsqueda y estado vacío', async ({ page }) => {
+test('proyectos: el carrusel muestra todos y los filtros lo controlan', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/proyectos', { waitUntil: 'networkidle' });
+    await page.goto('/', { waitUntil: 'load' });
     const visibles = () => page.locator('.proyecto-card:visible').count();
     const todos = await visibles();
     expect(todos).toBeGreaterThan(3);
+    await expect(page.locator('.proyecto-card-title').first()).toHaveCSS('text-transform', 'uppercase');
 
-    await page.locator('.proyectos-tags-top [data-servicio="webgis"]').click();
-    const filtrados = await visibles();
-    expect(filtrados).toBeGreaterThan(0);
-    expect(filtrados).toBeLessThan(todos);
-    await expect(page.locator('.proyectos-tags-top [data-servicio="webgis"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('.proyectos-filtro[data-tipo="ciudades"]').click();
+    const ciudades = await visibles();
+    expect(ciudades).toBeGreaterThan(0);
+    expect(ciudades).toBeLessThan(todos);
+    // Solo quedan los servicios que tienen proyectos de ese tipo
+    await expect(page.locator('.proyectos-filtro[data-servicio="holografia-acustica"]')).toBeHidden();
 
-    await page.locator('.proyectos-tags-top [data-servicio="all"]').click();
-    const input = page.locator('.proyectos-search-bar .search-input');
-    await input.fill('REFINERÍA');
-    await expect.poll(visibles).toBe(1);
-    await expect(page).toHaveURL(/q=/);
-    await input.fill('xyzabc');
-    await expect.poll(visibles).toBe(0);
-    await expect(page.locator('#proyectos-empty-message')).toContainText('xyzabc');
+    const webgis = page.locator('.proyectos-filtro[data-servicio="webgis"]');
+    await webgis.click();
+    await expect(webgis).toHaveAttribute('aria-pressed', 'true');
+    await expect(page).toHaveURL(/servicio=webgis/);
+    expect(await visibles()).toBeLessThan(ciudades);
+
+    await page.locator('.proyectos-filtro[data-tipo="all"]').click();
+    expect(await visibles()).toBe(todos);
 });
 
-test('proyectos: ?proyecto=slug abre el panel y Escape lo cierra', async ({ page }) => {
+test('proyectos: el detalle se abre sobre el inicio y al cerrar devuelve el foco', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/proyectos?proyecto=arclad', { waitUntil: 'networkidle' });
-    const panel = page.locator('#proyecto-panel');
-    await expect(panel).not.toHaveAttribute('inert', /.*/);
+    await page.goto('/#proyectos', { waitUntil: 'load' });
+    const modal = page.locator('#proyecto-modal');
+    const primera = page.locator('.proyecto-card-link').first();
+    await primera.click();
+    await expect(modal).toBeVisible();
+    await expect(page.locator('#proyecto-modal-title')).not.toBeEmpty();
+    expect(new URL(page.url()).pathname).toBe('/');
     await page.keyboard.press('Escape');
-    await expect(panel).toHaveAttribute('inert', /.*/);
+    await expect(modal).toBeHidden();
+    await expect(primera).toBeFocused();
 });
+
+test('proyectos: «Ver proyectos» de un servicio llega al carrusel filtrado', async ({ page }) => {
+    await page.goto('/ciudades', { waitUntil: 'load' });
+    await page.locator('.section-card-proyectos-link[href*="servicio=iot"]').click();
+    await expect(page.locator('.proyectos-filtro[data-servicio="iot"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#proyectos-titulo')).toBeInViewport();
+});
+
+test('portafolio de servicios: la franja abre su panel visible, y se cierra con la X', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/#servicios', { waitUntil: 'load' });
+    const titulo = page.locator('.wind-card-overlay').first();
+    await titulo.focus();
+    await page.keyboard.press('Enter');
+    const cerrar = page.locator('.wind-card.expanded .wind-card-close');
+    await expect(cerrar).toBeFocused();
+    // Debajo del navbar fijo, no detrás
+    const navbar = await page.locator('.navbar').boundingBox();
+    await expect.poll(async () => (await cerrar.boundingBox()).y).toBeGreaterThan(navbar.y + navbar.height);
+    const altos = await page
+        .locator('.wind-card.expanded .wind-project-card')
+        .evaluateAll((t) => t.map((e) => Math.round(e.getBoundingClientRect().height)));
+    expect(altos).toHaveLength(3);
+    expect(new Set(altos).size, altos.join()).toBe(1);
+    await cerrar.click();
+    await expect(page.locator('.wind-card.expanded')).toHaveCount(0);
+    await expect(titulo).toBeFocused();
+});
+
+for (const tema of ['dark', 'light'])
+    test(`servicios: el enlace a una ficha llega a ella sin que la tape el navbar (${tema})`, async ({ page }) => {
+        await page.addInitScript((t) => localStorage.setItem('gt-theme', t), tema);
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto('/ciudades', { waitUntil: 'load' });
+        const navbar = await page.locator('.navbar').boundingBox();
+        const barra = await page.locator('#section-services-bar').boundingBox();
+        expect(barra.y).toBeGreaterThanOrEqual(navbar.y + navbar.height);
+        await page.locator('#section-services-bar a[href="#servicio-webgis"]').click();
+        const ficha = page.locator('#servicio-webgis');
+        await expect.poll(async () => Math.round((await ficha.boundingBox()).y)).toBeLessThan(200);
+        expect((await ficha.boundingBox()).y).toBeGreaterThanOrEqual(navbar.y + navbar.height);
+    });
 
 test('formulario de contacto: validación y envío (Web3Forms simulado)', async ({ page }) => {
     let enviado = null;
@@ -162,15 +213,21 @@ test('404 real en rutas inexistentes (ES y EN)', async ({ page }) => {
     }
 });
 
-test('proyecto-detalle redirige a proyectos conservando la query', async ({ page }) => {
-    await page.goto('/proyecto-detalle.html?proyecto=arclad', { waitUntil: 'networkidle' });
-    await expect(page).toHaveURL(/proyectos(\.html)?\?proyecto=arclad/);
+test('las páginas antiguas de proyectos llevan al carrusel conservando la query', async ({ page }) => {
+    for (const [vieja, nueva] of [
+        ['/proyecto-detalle.html?proyecto=arclad', '/?proyecto=arclad#proyectos'],
+        ['/en/proyectos?proyecto=arclad', '/en?proyecto=arclad#proyectos'],
+    ]) {
+        await page.goto(vieja, { waitUntil: 'load' });
+        expect(page.url().endsWith(nueva), page.url()).toBe(true);
+        await expect(page.locator('#proyecto-modal')).toBeVisible();
+    }
 });
 
 test('marca: logo oficial en navbar (≥177 px en escritorio), Inter y sin Kumbh Sans', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    const logo = page.locator('.navbar .logo-img');
+    const logo = page.locator('.navbar .solo-oscuro .logo-img');
     await expect(logo).toBeVisible();
     expect(await logo.evaluate((img) => img.currentSrc)).toContain('logo-negativo');
     expect((await logo.boundingBox()).width).toBeGreaterThanOrEqual(177);
@@ -186,7 +243,7 @@ test('marca: logo oficial en navbar (≥177 px en escritorio), Inter y sin Kumbh
 test('marca: en móvil el navbar usa solo el isotipo', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    const logo = page.locator('.navbar .logo-img');
+    const logo = page.locator('.navbar .solo-oscuro .logo-img');
     expect(await logo.evaluate((img) => img.currentSrc)).toContain('isotipo-lime');
 });
 
@@ -201,4 +258,121 @@ test('tema: oscuro por defecto, alterna a claro, persiste y no usa script inline
     await expect(btn).toHaveAttribute('aria-pressed', 'true');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    // Paleta «arena y terracota»: lienzo blanco cálido y navbar blanco con el logo a color
+    for (const ruta of ['/nosotros', '/blog', '/ciudades']) {
+        await page.goto(ruta);
+        await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(253, 251, 247)');
+        await expect(page.locator('.nav-container')).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.94)');
+        await expect(page.locator('.navbar .solo-claro .logo-img')).toBeVisible();
+        await expect(page.locator('.navbar .solo-oscuro .logo-img')).toBeHidden();
+    }
+});
+
+test('si el navegador bloquea el autoplay, la portada sigue visible y el video arranca al tocar la página', async ({
+    page,
+}) => {
+    /* global window, HTMLMediaElement, MutationObserver */
+    // Como Safari en un iPhone en modo de bajo consumo: play() solo funciona dentro de un gesto
+    await page.addInitScript(() => {
+        const play = HTMLMediaElement.prototype.play;
+        let gesto = false;
+        for (const tipo of ['touchend', 'click'])
+            window.addEventListener(
+                tipo,
+                () => {
+                    gesto = true;
+                    setTimeout(() => (gesto = false));
+                },
+                true
+            );
+        HTMLMediaElement.prototype.play = function () {
+            return gesto ? play.call(this) : Promise.reject(new DOMException('bloqueado', 'NotAllowedError'));
+        };
+        // Sin esto el atributo autoplay arranca el video sin pasar por play()
+        new MutationObserver(() =>
+            document.querySelectorAll('video[autoplay]').forEach((v) => v.removeAttribute('autoplay'))
+        ).observe(document, { childList: true, subtree: true });
+    });
+    await page.goto('/');
+    const video = page.locator('.hero-video-bg');
+    const boton = page.locator('.motion-toggle');
+    await expect(boton).toHaveAttribute('aria-pressed', 'true'); // ofrece reproducir
+    await expect(video).toBeVisible();
+    await expect(video).toHaveAttribute('poster', /.+/);
+    expect(await video.evaluate((v) => v.paused)).toBe(true);
+
+    await page.locator('.hero-title').click();
+    await expect.poll(() => video.evaluate((v) => !v.paused)).toBe(true);
+    await expect(boton).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('texto: los párrafos largos van justificados; títulos y tarjetas, no', async ({ page }) => {
+    const alineado = async (ruta, casos) => {
+        await page.goto(ruta);
+        for (const [selector, valor] of casos)
+            await expect(page.locator(selector).first(), selector).toHaveCSS('text-align', valor);
+    };
+    await alineado('/', [
+        ['.geotrends-text', 'justify'],
+        ['.wind-text', 'justify'],
+        ['.proyecto-card-desc', 'left'],
+        ['.wind-project-card-desc', 'left'],
+    ]);
+    await alineado('/nosotros', [['.about-panel-body p', 'justify']]);
+    await alineado('/ciudades', [
+        ['.section-card-desc p', 'justify'],
+        ['.section-card-desc-title', 'start'],
+    ]);
+});
+
+test('logos: uno por tema en portada, navbar, pie y 404', async ({ page }) => {
+    const LOGOS = {
+        '/': ['.hero-logo-img', '.navbar picture', '.footer-logo-img'],
+        '/no-existe': ['.error-page-logo img'],
+    };
+    for (const [tema, visible, oculto] of [
+        ['dark', 'solo-oscuro', 'solo-claro'],
+        ['light', 'solo-claro', 'solo-oscuro'],
+    ]) {
+        await page.goto('/');
+        await page.evaluate((t) => localStorage.setItem('gt-theme', t), tema);
+        for (const [ruta, logos] of Object.entries(LOGOS)) {
+            await page.goto(ruta);
+            for (const logo of logos) {
+                await expect(page.locator(`${logo}.${visible}`)).toBeVisible();
+                await expect(page.locator(`${logo}.${oculto}`)).toBeHidden();
+            }
+        }
+    }
+});
+
+test('logos: todos se cambian desde el CMS, uno por tema', () => {
+    const logosDe = (archivo, imagenes) =>
+        [
+            ...pintar(fs.readFileSync(archivo, 'utf8'), { textos: {}, imagenes, listas: {} }).matchAll(
+                /(?:src|srcset)="(\/img_video\/cms\/[^"]*)"/g
+            ),
+        ].map((m) => m[1]);
+    const CLAVES = {
+        inicio: ['hero/imagen', 'hero/imagen-claro'],
+        global: ['', '-claro', '-movil', '-movil-claro']
+            .map((x) => `global-menu/logo${x}`)
+            .concat('global-pie/logo', 'global-pie/logo-claro'),
+        error: ['error-page-logo/imagen', 'error-page-logo/imagen-claro'],
+    };
+    const imagenes = Object.fromEntries(
+        Object.values(CLAVES)
+            .flat()
+            .map((c) => [c, { ruta: `/img_video/cms/${c.replace('/', '_')}.webp`, ancho: 300, alto: 100 }])
+    );
+    const rutas = (claves) => claves.map((c) => imagenes[c].ruta).sort();
+    for (const dir of ['public/html', 'public/html/en']) {
+        expect(logosDe(`${dir}/index.html`, imagenes).sort()).toEqual(rutas([...CLAVES.inicio, ...CLAVES.global]));
+        expect(logosDe(`${dir}/404.html`, imagenes).sort()).toEqual(rutas(CLAVES.error));
+        for (const f of ['nosotros.html', 'blog.html', ...fs.readdirSync(`${dir}/blog`).map((x) => `blog/${x}`)])
+            expect(logosDe(`${dir}/${f}`, imagenes).sort(), f).toEqual(rutas(CLAVES.global));
+    }
+    // Mientras el CMS no tenga el del modo claro, la portada usa el mismo en los dos
+    const uno = imagenes['hero/imagen'];
+    expect(logosDe('public/html/index.html', { 'hero/imagen': uno })).toEqual([uno.ruta, uno.ruta]);
 });

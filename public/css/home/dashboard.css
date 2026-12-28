@@ -4,7 +4,7 @@
     padding: 4rem 2rem;
     min-height: 100vh;
     overflow: hidden;
-    background: var(--gt-blanco);
+    background: var(--gt-claro);
 }
 
 /* Sección impacto: sin altura mínima para no dejar espacio vacío */
@@ -214,7 +214,7 @@
     flex: 1;
     min-width: 0;
     padding: 1.5rem 1rem;
-    background: rgba(255, 255, 255, 0.6);
+    background: rgb(var(--gt-velo-rgb) / max(0.6, var(--gt-opaco)));
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-radius: 16px;
@@ -229,7 +229,7 @@
 }
 
 .dashboard-kpi:hover {
-    background: rgba(255, 255, 255, 0.85);
+    background: rgb(var(--gt-velo-rgb) / max(0.85, var(--gt-opaco)));
     border-color: rgba(57, 81, 59, 0.4);
     transform: translateY(-4px);
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
@@ -250,11 +250,11 @@
 }
 
 .dashboard-kpi-icon-box {
-    background: linear-gradient(135deg, var(--gt-gris-profundo) 0%, var(--gt-gris-profundo) 100%);
+    background: linear-gradient(135deg, var(--gt-oscuro) 0%, var(--gt-oscuro) 100%);
 }
 
 .dashboard-kpi-icon-check {
-    background: linear-gradient(135deg, var(--gt-gris-profundo) 0%, var(--gt-gris-profundo) 100%);
+    background: linear-gradient(135deg, var(--gt-oscuro) 0%, var(--gt-oscuro) 100%);
     clip-path: polygon(20% 45%, 40% 65%, 80% 25%, 90% 35%, 40% 85%, 10% 55%);
 }
 
@@ -276,10 +276,10 @@
 }
 
 .dashboard-kpi-icon-chart {
-    background: linear-gradient(135deg, var(--gt-gris-profundo) 0%, var(--gt-gris-profundo) 100%);
+    background: linear-gradient(135deg, var(--gt-oscuro) 0%, var(--gt-oscuro) 100%);
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M3 3v18h18'/%3E%3Cpath d='M18 17V9'/%3E%3Cpath d='M13 17V5'/%3E%3Cpath d='M8 17v-3'/%3E%3C/svg%3E") center/contain no-repeat;
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M3 3v18h18'/%3E%3Cpath d='M18 17V9'/%3E%3Cpath d='M13 17V5'/%3E%3Cpath d='M8 17v-3'/%3E%3C/svg%3E") center/contain no-repeat;
-    background-color: var(--gt-gris-profundo);
+    background-color: var(--gt-oscuro);
 }
 
 .dashboard-kpi-value {
@@ -320,7 +320,7 @@
     gap: 0.25rem;
     margin-top: 0.5rem;
     padding-top: 0.5rem;
-    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    border-top: 1px solid var(--gt-borde);
 }
 
 .dashboard-kpi-mini-donut::before {
@@ -329,12 +329,12 @@
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background: conic-gradient(var(--gt-gris-profundo) 0deg 62%, var(--gt-borde) 62deg 88%, var(--gt-gris-profundo) 88deg 360%);
+    background: conic-gradient(var(--gt-oscuro) 0deg 62%, var(--gt-borde) 62deg 88%, var(--gt-oscuro) 88deg 360%);
     flex-shrink: 0;
 }
 
 .dashboard-kpi-mini-donut-2::before {
-    background: conic-gradient(var(--gt-gris-profundo) 0deg 70%, var(--gt-borde) 70deg 360%);
+    background: conic-gradient(var(--gt-oscuro) 0deg 70%, var(--gt-borde) 70deg 360%);
 }
 
 .dashboard-mini-donut-legend {
@@ -429,7 +429,7 @@
     height: 0;
     min-height: 8px;
     border-radius: 8px 8px 0 0;
-    background: linear-gradient(180deg, var(--gt-gris-profundo) 0%, var(--gt-gris-profundo) 100%);
+    background: linear-gradient(180deg, var(--gt-oscuro) 0%, var(--gt-oscuro) 100%);
     box-shadow: 0 -2px 12px rgba(57, 81, 59, 0.35);
     transition: transform 0.2s ease, filter 0.2s ease;
     animation: dashboard-bar-grow 0.4s ease-out forwards;
@@ -471,8 +471,8 @@
     left: 50%;
     transform: translateX(-50%) translateY(-8px);
     padding: 0.5rem 0.75rem;
-    background: var(--gt-gris-profundo);
-    color: var(--gt-blanco);
+    background: var(--gt-oscuro);
+    color: var(--gt-claro);
     font-size: 0.75rem;
     font-weight: 600;
     white-space: nowrap;
@@ -492,7 +492,7 @@
     left: 50%;
     margin-left: -6px;
     border: 6px solid transparent;
-    border-top-color: var(--gt-gris-profundo);
+    border-top-color: var(--gt-oscuro);
 }
 
 .dashboard-bar-chart-bar-wrap:hover .dashboard-chart-tooltip {
@@ -529,7 +529,7 @@
 .dashboard-side-card {
     position: relative;
     padding: 1.25rem;
-    background: rgba(255, 255, 255, 0.5);
+    background: rgb(var(--gt-velo-rgb) / 0.5);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border-radius: 14px;
@@ -619,7 +619,7 @@
 
 .dashboard-line-chart-points circle {
     fill: var(--gt-gris-profundo);
-    stroke: var(--gt-blanco);
+    stroke: var(--gt-claro);
     stroke-width: 2;
     cursor: pointer;
     transition: r 0.2s ease, fill 0.2s ease;
@@ -637,8 +637,8 @@
 .dashboard-line-chart-tooltip {
     position: absolute;
     padding: 0.5rem 0.75rem;
-    background: var(--gt-gris-profundo);
-    color: var(--gt-blanco);
+    background: var(--gt-oscuro);
+    color: var(--gt-claro);
     font-size: 0.75rem;
     font-weight: 600;
     border-radius: 8px;
@@ -652,9 +652,9 @@
 
 /* ========== Insights: estilo imagen (teal + mostaza, cards flotantes) ========== */
 :root {
-    --insights-teal: var(--gt-gris-profundo);
-    --insights-teal-light: var(--gt-gris-profundo);
-    --insights-mustard: var(--gt-gris-profundo);
+    --insights-teal: var(--gt-oscuro);
+    --insights-teal-light: var(--gt-oscuro);
+    --insights-mustard: var(--gt-oscuro);
     --insights-mustard-light: var(--gt-beige);
 }
 
@@ -684,14 +684,14 @@
     display: block;
     font-size: clamp(2rem, 4vw, 2.75rem);
     font-weight: 800;
-    color: var(--gt-blanco);
+    color: var(--gt-claro);
     line-height: 1.2;
 }
 
 .insights-hero-card-label {
     display: block;
     font-size: 0.85rem;
-    color: rgba(255, 255, 255, 0.85);
+    color: rgb(var(--gt-velo-rgb) / max(0.85, var(--gt-opaco)));
     margin-top: 0.35rem;
 }
 
@@ -748,7 +748,7 @@
     align-items: center;
     gap: 0.75rem;
     padding: 0.85rem 0;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    border-bottom: 1px solid var(--gt-borde);
     font-size: 0.85rem;
 }
 
@@ -775,7 +775,7 @@
     height: 40px;
     border-radius: 50%;
     background: var(--insights-teal);
-    color: var(--gt-blanco);
+    color: var(--gt-claro);
     font-size: 0.75rem;
     font-weight: 700;
     display: flex;
@@ -809,7 +809,7 @@
     padding: 0 0.5rem;
     border-radius: 20px;
     background: var(--insights-mustard);
-    color: var(--gt-blanco);
+    color: var(--gt-claro);
     font-size: 0.8rem;
     font-weight: 700;
 }
@@ -918,7 +918,7 @@
     width: 160px;
     height: 160px;
     border-radius: 50%;
-    background: conic-gradient(var(--insights-mustard) 0deg 180deg, var(--insights-teal) 180deg 280deg, var(--gt-gris-profundo) 280deg 360deg);
+    background: conic-gradient(var(--insights-mustard) 0deg 180deg, var(--insights-teal) 180deg 280deg, var(--gt-oscuro) 280deg 360deg);
     box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
 }
 
@@ -927,7 +927,7 @@
     position: absolute;
     inset: 28px;
     border-radius: 50%;
-    background: var(--gt-blanco);
+    background: var(--gt-claro);
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
     z-index: 1;
 }
@@ -973,7 +973,7 @@
 
 .insights-card-line .dashboard-line-chart-points circle {
     fill: var(--gt-gris-profundo);
-    stroke: var(--gt-blanco);
+    stroke: var(--gt-claro);
     stroke-width: 2;
 }
 
@@ -991,7 +991,7 @@
 /* Tarjetas: transparencia + blur sobre fondo blanco */
 .dashboard-card {
     padding: 1.75rem;
-    background: rgba(255, 255, 255, 0.5);
+    background: rgb(var(--gt-velo-rgb) / 0.5);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-radius: 16px;
@@ -1001,7 +1001,7 @@
 }
 
 .dashboard-card:hover {
-    background: rgba(255, 255, 255, 0.7);
+    background: rgb(var(--gt-velo-rgb) / max(0.7, var(--gt-opaco)));
     border-color: rgba(57, 81, 59, 0.35);
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
 }
@@ -1025,7 +1025,7 @@
     justify-content: space-between;
     gap: 0.75rem;
     padding: 0.5rem 0;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    border-bottom: 1px solid var(--gt-borde);
 }
 
 .dashboard-bar-label {
@@ -1071,7 +1071,7 @@
     align-items: center;
     justify-content: center;
     font-size: 0.7rem;
-    color: var(--gt-blanco);
+    color: var(--gt-claro);
 }
 
 .dashboard-stacked-purchase {
@@ -1096,7 +1096,7 @@
     display: inline-block;
     width: 12px;
     height: 12px;
-    background: var(--gt-gris-profundo);
+    background: var(--gt-oscuro);
     border-radius: 3px;
     margin-right: 0.35rem;
     vertical-align: middle;
@@ -1107,7 +1107,7 @@
     display: inline-block;
     width: 12px;
     height: 12px;
-    background: var(--gt-gris-profundo);
+    background: var(--gt-oscuro);
     border-radius: 3px;
     margin-right: 0.35rem;
     vertical-align: middle;
@@ -1138,11 +1138,11 @@
     min-width: 140px;
     border-radius: 50%;
     background: conic-gradient(
-        var(--gt-gris-profundo) 0deg 126deg,
-        var(--gt-gris-profundo) 126deg 144deg,
-        var(--gt-gris-profundo) 144deg 234deg,
-        var(--gt-gris-profundo) 234deg 252deg,
-        var(--gt-gris-profundo) 252deg 360deg
+        var(--gt-oscuro) 0deg 126deg,
+        var(--gt-oscuro) 126deg 144deg,
+        var(--gt-oscuro) 144deg 234deg,
+        var(--gt-oscuro) 234deg 252deg,
+        var(--gt-oscuro) 252deg 360deg
     );
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
 }
@@ -1152,7 +1152,7 @@
     position: absolute;
     inset: 28px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.6);
+    background: rgb(var(--gt-velo-rgb) / max(0.6, var(--gt-opaco)));
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(57, 81, 59, 0.2);

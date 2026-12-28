@@ -4,31 +4,6 @@ var sectionsCache = [];
 var navbarIsScrolled = false;
 var isHomePage = document.body && document.body.classList.contains('page-home');
 
-// Safari/iOS: si autoplay o codec fallan en el hero, mostrar fallback y evitar fondo negro.
-function setupHeroVideoFallback() {
-    var hero = document.querySelector('.hero');
-    var heroVideo = document.querySelector('.hero-video-bg');
-    if (!hero || !heroVideo) return;
-
-    heroVideo.muted = true;
-    heroVideo.setAttribute('muted', '');
-    heroVideo.setAttribute('playsinline', '');
-    heroVideo.setAttribute('webkit-playsinline', 'true');
-
-    function showHeroFallback() {
-        hero.classList.add('hero-video-failed');
-    }
-
-    heroVideo.addEventListener('error', showHeroFallback);
-    // No usar 'stalled' ni 'abort': son habituales al bufferizar o al coordinar con lazy-videos.js
-    // y ocultaban el hero por error (clase .hero-video-failed).
-
-    var playPromise = heroVideo.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(showHeroFallback);
-    }
-}
-
 function refreshSectionsCache() {
     sectionsCache = Array.from(document.querySelectorAll('section'));
 }
@@ -112,7 +87,6 @@ function onScrollNavbar() {
 
 refreshSectionsCache();
 updateNavbarColor();
-setupHeroVideoFallback();
 window.addEventListener('scroll', onScrollNavbar, { passive: true });
 window.addEventListener('resize', function() {
     refreshSectionsCache();
@@ -237,42 +211,7 @@ setupScrollAnimations();
     sections.forEach(function(s) { io.observe(s); });
 })();
 
-// Carrusel de proyectos (Home): flechas anterior/siguiente
-(function() {
-    var wrap = document.querySelector('.home-projects-section .home-projects-carousel-wrap');
-    if (!wrap) return;
-    var track = wrap.querySelector('.home-projects-track');
-    var prevBtn = wrap.querySelector('.home-projects-carousel-prev');
-    var nextBtn = wrap.querySelector('.home-projects-carousel-next');
-    var cardWidth = 320;
-    var gap = 20;
-
-    function go(delta) {
-        if (!track) return;
-        var scrollAmount = (cardWidth + gap) * delta;
-        track.scrollBy({ left: scrollAmount, behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' });
-    }
-
-    if (prevBtn) prevBtn.addEventListener('click', function() { go(-1); });
-    if (nextBtn) nextBtn.addEventListener('click', function() { go(1); });
-
-    // Asegurar que los enlaces de las cards funcionen correctamente
-    // Las cards ya son enlaces <a>, así que los clics deberían funcionar automáticamente
-    // Solo nos aseguramos de que el scroll del carrusel no interfiera con los clics
-    if (track) {
-        // Prevenir que el scroll horizontal interfiera con los clics en las cards
-        track.addEventListener('click', function(e) {
-            // Si el clic es en una card, permitir que el enlace funcione normalmente
-            var card = e.target.closest('.home-project-card');
-            if (card && card.tagName === 'A') {
-                // El enlace funcionará normalmente, no hacemos nada
-                return;
-            }
-        }, true);
-    }
-})();
-
-// Tarjetas wind (Inicio): al hacer clic, expandir y ocultar las otras; al volver a hacer clic, restaurar las 3
+// Tarjetas wind (Inicio): al hacer clic, abrir su panel y ocultar las otras; con la X se vuelve a las franjas
 (function() {
     function initWindCards() {
         var windSection = document.querySelector('.wind-section');
@@ -281,8 +220,22 @@ setupScrollAnimations();
         
         if (!windCards.length) return;
         
+        // El título es botón solo mientras la franja está cerrada; abierta es el encabezado del panel
+        function setHeaderButton(card, on) {
+            var header = card.querySelector('.wind-card-overlay');
+            if (!header || card.hasAttribute('data-idi')) return;
+            if (on) {
+                header.setAttribute('role', 'button');
+                header.tabIndex = 0;
+            } else {
+                header.removeAttribute('role');
+                header.removeAttribute('tabindex');
+            }
+        }
+
         function restoreAll() {
             windCards.forEach(function(c) {
+                setHeaderButton(c, true);
                 c.classList.remove('expanded');
                 c.classList.remove('hidden');
             });
@@ -297,6 +250,18 @@ setupScrollAnimations();
                     e.preventDefault();
                     e.stopPropagation();
                     restoreAll();
+                    if (header) header.focus({ preventScroll: true });
+                });
+            }
+            // Con teclado, la franja se abre desde su título
+            var header = card.querySelector('.wind-card-overlay');
+            if (header) {
+                setHeaderButton(card, true);
+                header.addEventListener('keydown', function(e) {
+                    if (e.target !== header || (e.key !== 'Enter' && e.key !== ' ')) return;
+                    e.preventDefault();
+                    header.click();
+                    if (closeBtn) closeBtn.focus({ preventScroll: true });
                 });
             }
             
@@ -306,55 +271,25 @@ setupScrollAnimations();
                     return;
                 }
                 
-                // No expandir si se hace clic en elementos específicos
-                if (e.target.closest('.wind-card-close') || 
-                    e.target.closest('.wind-project-card') || 
-                    e.target.closest('.wind-inner-carousel-prev') || 
-                    e.target.closest('.wind-inner-carousel-next')) {
-                    return;
-                }
-                
-                var isExpanded = card.classList.contains('expanded');
-                if (isExpanded) {
-                    restoreAll();
-                    return;
-                }
+                // Abierta solo se cierra con la X: un clic dentro del panel (texto, espacios) no debe cerrarla
+                if (card.classList.contains('expanded')) return;
 
                 // Expandir la actual y ocultar las demás
                 restoreAll();
                 card.classList.add('expanded');
+                setHeaderButton(card, false);
                 if (windCardsContainer) windCardsContainer.classList.add('is-expanded');
                 if (windSection) windSection.classList.add('wind-card-expanded');
                 windCards.forEach(function(other) {
                     if (other !== card) other.classList.add('hidden');
                 });
 
-                // Asegurar que la card expandida quede visible dentro del carrusel
-                try {
-                    card.scrollIntoView({ behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', inline: 'start', block: 'nearest' });
-                } catch (err) {
-                    // scrollIntoView options no soportadas: fallback
-                    card.scrollIntoView(true);
-                }
+                // El inicio del panel queda visible, debajo del navbar (scroll-margin-top en wind.css)
+                card.scrollIntoView({ behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', inline: 'nearest', block: 'start' });
             });
         });
-
-        // Carrusel interno (servicios): scroll con flechas; evitar que el clic cierre la card principal
-        document.querySelectorAll('.wind-inner-carousel-wrap').forEach(function(wrap) {
-            var track = wrap.querySelector('.wind-project-cards');
-            var prevBtn = wrap.querySelector('.wind-inner-carousel-prev');
-            var nextBtn = wrap.querySelector('.wind-inner-carousel-next');
-            if (!track || !prevBtn || !nextBtn) return;
-            function scrollBy(direction, e) {
-                if (e) { e.preventDefault(); e.stopPropagation(); }
-                var step = track.offsetWidth * 0.6;
-                track.scrollBy({ left: direction * step, behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' });
-            }
-            prevBtn.addEventListener('click', function(e) { scrollBy(-1, e); });
-            nextBtn.addEventListener('click', function(e) { scrollBy(1, e); });
-        });
     }
-    
+
     // Ejecutar cuando el DOM esté listo
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initWindCards);

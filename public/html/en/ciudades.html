@@ -26,7 +26,7 @@
     <link rel="preload" href="/css/fonts/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <style>@font-face {font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/css/fonts/inter/inter-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face {font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/css/fonts/inter/inter-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}</style>
     <link rel="stylesheet" href="../css/index.css">
-    <link rel="stylesheet" href="../css/servicios/ciudades.css">
+    <link rel="stylesheet" href="../css/servicios/servicios.css">
     <link rel="stylesheet" href="../css/transitions.css">
     <link rel="stylesheet" href="/cookies/cookie-banner.css">
 </head>
@@ -36,7 +36,8 @@
     <nav class="navbar scrolled" id="navbar">
         <div class="nav-container">
             <a href="index.html" class="logo">
-                <picture><source media="(min-width: 901px)" srcset="../img_video/brand/logo-negativo.webp" width="190" height="62"><img data-cms="alt=global-menu/imagen-descripcion" src="../img_video/brand/isotipo-lime.webp" alt="Geotrends" class="logo-img" width="40" height="42"></picture>
+                <picture class="solo-oscuro"><source data-cms="@srcset=global-menu/logo" media="(min-width: 901px)" srcset="../img_video/brand/logo-negativo.webp" width="190" height="62"><img data-cms="alt=global-menu/imagen-descripcion; @src=global-menu/logo-movil" src="../img_video/brand/isotipo-lime.webp" alt="Geotrends" class="logo-img" width="40" height="42"></picture>
+                <picture class="solo-claro"><source data-cms="@srcset=global-menu/logo-claro" media="(min-width: 901px)" srcset="../img_video/brand/logo-positivo.webp" width="190" height="62"><img data-cms="alt=global-menu/imagen-descripcion; @src=global-menu/logo-movil-claro" src="../img_video/brand/isotipo-verde.webp" alt="Geotrends" class="logo-img" width="40" height="42" loading="lazy"></picture>
             </a>
             <ul class="nav-links" id="nav-links">
                 <li><a data-cms="global-menu/enlace-2" href="index.html">Home</a></li>
@@ -49,7 +50,7 @@
                         <li hidden><a href="representaciones-distribucion.html">Representation &amp; Distribution</a></li>
                     </ul>
                 </li>
-                <li><a data-cms="global-menu/enlace-5" href="proyectos.html">Projects</a></li>
+                <li><a data-cms="global-menu/enlace-5" href="index.html#proyectos">Projects</a></li>
                 <li><a data-cms="global-menu/enlace-6" href="nosotros.html">About us</a></li>
                 <li><a data-cms="global-menu/enlace-7" href="trabaja-con-nosotros.html">Work with us</a></li>
                 <li><a data-cms="global-menu/enlace-8" href="blog.html">Blog</a></li>
@@ -92,66 +93,61 @@
         <div class="section-content" data-cms-lista="servicio:ciudades">
             <div class="section-card section-card-1" id="servicio-iot" data-servicio="iot" data-etiqueta="IoT" data-cms-item="ciudades-iot" data-cms="class=section-card section-card-{.n}; id=servicio-{.clave}; data-servicio=.clave; data-etiqueta=.etiqueta">
                 <div class="section-card-expanded">
-                    <button type="button" class="section-card-back" aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M14 12H8"/><path d="M10 8l-2 4 2 4"/></svg></button>
                     <div class="section-card-image-wrap">
                         <img decoding="async" loading="lazy" src="../img_video/servicios/ciudades/iot.webp?v=2" alt="IoT" class="section-card-image" data-cms="@src=.imagen; alt=.alternativo" width="509" height="391">
                     </div>
                     <div class="section-card-desc">
                         <h2 class="section-card-desc-title" data-cms=".titulo">IoT</h2>
                         <p data-cms=".descripcion">We implement smart acoustic monitoring networks based on IoT sensors that measure, analyze, and visualize the sound conditions of the territory in real time. Our systems generate advanced acoustic indicators and time series that support institutional management, public policy evaluation, and data-driven decision-making to improve the acoustic quality of cities.</p>
-                        <a href="proyectos.html?servicio=iot" class="section-card-proyectos-link" data-cms="href=proyectos.html?servicio={.clave}" data-cms-si=".enlace">View projects</a>
+                        <a href="index.html?servicio=iot#proyectos" class="section-card-proyectos-link" data-cms="href=index.html?servicio={.clave}#proyectos" data-cms-si=".enlace">View projects</a>
                     </div>
                 </div>
             </div>
             <div class="section-card section-card-2" id="servicio-mapas-ruido" data-servicio="mapas-ruido" data-etiqueta="Noise maps" data-cms-item="ciudades-mapas-ruido" data-cms="class=section-card section-card-{.n}; id=servicio-{.clave}; data-servicio=.clave; data-etiqueta=.etiqueta">
                 <div class="section-card-expanded">
-                    <button type="button" class="section-card-back" aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M14 12H8"/><path d="M10 8l-2 4 2 4"/></svg></button>
                     <div class="section-card-image-wrap">
                         <img decoding="async" loading="lazy" src="../img_video/servicios/ciudades/mapaRuido.webp" alt="Noise maps" class="section-card-image" data-cms="@src=.imagen; alt=.alternativo" width="1348" height="933">
                     </div>
                     <div class="section-card-desc">
                         <h2 class="section-card-desc-title" data-cms=".titulo">Noise maps</h2>
                         <p data-cms=".descripcion">We develop strategic noise maps using advanced acoustic modeling and geoinformatics tools to identify dominant sources of noise pollution, estimate population exposure levels, and prioritize mitigation measures. These maps integrate with territorial planning instruments and support regulatory processes and urban environmental management.</p>
-                        <a href="proyectos.html?servicio=mapas-ruido" class="section-card-proyectos-link" data-cms="href=proyectos.html?servicio={.clave}" data-cms-si=".enlace">View projects</a>
+                        <a href="index.html?servicio=mapas-ruido#proyectos" class="section-card-proyectos-link" data-cms="href=index.html?servicio={.clave}#proyectos" data-cms-si=".enlace">View projects</a>
                     </div>
                 </div>
             </div>
             <div class="section-card section-card-3" id="servicio-webgis" data-servicio="webgis" data-etiqueta="WebGIS ecosystems" data-cms-item="ciudades-webgis" data-cms="class=section-card section-card-{.n}; id=servicio-{.clave}; data-servicio=.clave; data-etiqueta=.etiqueta">
                 <div class="section-card-expanded">
-                    <button type="button" class="section-card-back" aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M14 12H8"/><path d="M10 8l-2 4 2 4"/></svg></button>
                     <div class="section-card-image-wrap">
                         <img decoding="async" loading="lazy" src="../img_video/servicios/ciudades/ecosistemas.webp?v=4" alt="WEBGIS ecosystems" class="section-card-image" data-cms="@src=.imagen; alt=.alternativo" width="1024" height="576">
                     </div>
                     <div class="section-card-desc">
                         <h2 class="section-card-desc-title" data-cms=".titulo">WEBGIS ecosystems</h2>
                         <p data-cms=".descripcion">We design digital ecosystems based on WebGIS platforms that integrate multiple sources of territorial information, IoT sensors, and environmental databases into interactive analysis and visualization environments. Our platforms ingest, process, and analyze georeferenced information for monitoring environmental variables, generating dynamic indicators, and visualizing map layers in real time. These ecosystems enable data traceability, advanced spatial analysis, and strategic decision-making for environmental management, territorial planning, and strengthening institutional capabilities.</p>
-                        <a href="proyectos.html?servicio=webgis" class="section-card-proyectos-link" data-cms="href=proyectos.html?servicio={.clave}" data-cms-si=".enlace">View projects</a>
+                        <a href="index.html?servicio=webgis#proyectos" class="section-card-proyectos-link" data-cms="href=index.html?servicio={.clave}#proyectos" data-cms-si=".enlace">View projects</a>
                     </div>
                 </div>
             </div>
             <div class="section-card section-card-4" id="servicio-descontaminacion" data-servicio="descontaminacion" data-etiqueta="Acoustic remediation plans" data-cms-item="ciudades-descontaminacion" data-cms="class=section-card section-card-{.n}; id=servicio-{.clave}; data-servicio=.clave; data-etiqueta=.etiqueta">
                 <div class="section-card-expanded">
-                    <button type="button" class="section-card-back" aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M14 12H8"/><path d="M10 8l-2 4 2 4"/></svg></button>
                     <div class="section-card-image-wrap">
                         <img decoding="async" loading="lazy" src="../img_video/servicios/ciudades/descontaminacion.webp?v=3" alt="Acoustic remediation plans" class="section-card-image" data-cms="@src=.imagen; alt=.alternativo" width="1024" height="576">
                     </div>
                     <div class="section-card-desc">
                         <h2 class="section-card-desc-title" data-cms=".titulo">Acoustic remediation plans</h2>
                         <p data-cms=".descripcion">We develop acoustic remediation plans under a comprehensive approach that combines technical diagnosis, territorial prioritization, and short-, medium-, and long-term intervention strategies. Our plans incorporate analytical and technological tools that facilitate institutional coordination, action traceability, and the integration of noise into environmental planning.</p>
-                        <a href="proyectos.html?servicio=descontaminacion" class="section-card-proyectos-link" data-cms="href=proyectos.html?servicio={.clave}" data-cms-si=".enlace">View projects</a>
+                        <a href="index.html?servicio=descontaminacion#proyectos" class="section-card-proyectos-link" data-cms="href=index.html?servicio={.clave}#proyectos" data-cms-si=".enlace">View projects</a>
                     </div>
                 </div>
             </div>
             <div class="section-card section-card-5" id="servicio-geoespacial" data-servicio="geoespacial" data-etiqueta="Geospatial analytics" data-cms-item="ciudades-geoespacial" data-cms="class=section-card section-card-{.n}; id=servicio-{.clave}; data-servicio=.clave; data-etiqueta=.etiqueta">
                 <div class="section-card-expanded">
-                    <button type="button" class="section-card-back" aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M14 12H8"/><path d="M10 8l-2 4 2 4"/></svg></button>
                     <div class="section-card-image-wrap">
                         <img decoding="async" loading="lazy" src="../img_video/servicios/ciudades/analitica.webp" alt="Geospatial analytics" class="section-card-image" data-cms="@src=.imagen; alt=.alternativo" width="1920" height="985">
                     </div>
                     <div class="section-card-desc">
                         <h2 class="section-card-desc-title" data-cms=".titulo">Geospatial analytics</h2>
                         <p data-cms=".descripcion">We apply advanced geospatial analytics to integrate, process, and analyze large volumes of territorial information from sensors, IoT systems, geographic databases, and multiple environmental and urban sources. Through spatial analysis techniques, data modeling, and cartographic visualization, we transform georeferenced information into strategic indicators that help identify territorial patterns, understand complex spatial dynamics, and support decision-making in urban planning, environmental management, infrastructure, and territorial development.</p>
-                        <a href="proyectos.html?servicio=geoespacial" class="section-card-proyectos-link" data-cms="href=proyectos.html?servicio={.clave}" data-cms-si=".enlace">View projects</a>
+                        <a href="index.html?servicio=geoespacial#proyectos" class="section-card-proyectos-link" data-cms="href=index.html?servicio={.clave}#proyectos" data-cms-si=".enlace">View projects</a>
                     </div>
                 </div>
             </div>
@@ -172,7 +168,8 @@
         <div class="footer-content">
             <div class="footer-columns">
                 <div class="footer-col footer-col-brand">
-                    <a href="index.html" class="footer-logo"><img data-cms="alt=global-pie/imagen-descripcion" src="../img_video/brand/logo-negativo.webp" alt="Geotrends" class="footer-logo-img" width="240" height="79"></a>
+                    <a href="index.html" class="footer-logo"><img data-cms="alt=global-pie/imagen-descripcion; @src=global-pie/logo" src="../img_video/brand/logo-negativo.webp" alt="Geotrends" class="footer-logo-img solo-oscuro" width="240" height="79">
+<img data-cms="alt=global-pie/imagen-descripcion; @src=global-pie/logo-claro" src="../img_video/brand/logo-negativo.webp" alt="Geotrends" class="footer-logo-img solo-claro" width="240" height="79" loading="lazy"></a>
                     <p data-cms="global-pie/parrafo" class="footer-desc">Geospatial solutions for territorial analysis, interactive maps, and open data.</p>
                     <div class="footer-social">
                         <a data-cms="aria-label=global-pie/accesible; href=global-pie/destino" href="https://www.linkedin.com/company/geotrends-co/posts/?feedView=all" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
@@ -185,7 +182,7 @@
                     <ul class="footer-links">
                         <li><a data-cms="global-pie/enlace" href="index.html">Home</a></li>
                         <li><a data-cms="global-pie/enlace-2" href="ciudades.html">Services</a></li>
-                        <li><a data-cms="global-pie/enlace-3" href="proyectos.html">Projects</a></li>
+                        <li><a data-cms="global-pie/enlace-3" href="index.html#proyectos">Projects</a></li>
                         <li><a data-cms="global-pie/enlace-4" href="nosotros.html">About us</a></li>
                         <li><a data-cms="global-pie/enlace-5" href="trabaja-con-nosotros.html">Work with us</a></li>
                         <li><a data-cms="global-pie/enlace-6" href="blog.html">Blog</a></li>
@@ -220,7 +217,7 @@
     </footer>
 
     <script src="../js/lazy-videos.js"></script>
-    <script src="../js/servicios/ciudades.js"></script>
+    <script src="../js/servicios/servicios.js"></script>
     <script src="/js/lang-nav.js"></script>
     <script src="../js/nav.js"></script>
     <script src="../js/scroll-top.js"></script>

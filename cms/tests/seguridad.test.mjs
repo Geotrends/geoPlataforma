@@ -63,6 +63,7 @@ test('sin credenciales no se lee ni se escribe nada', async () => {
     assert.equal((await pedir('GET', '/historial/version/1')).estado, 401);
     assert.equal((await pedir('POST', '/publicar')).estado, 401);
     assert.equal((await pedir('GET', '/publicar/estado')).estado, 401);
+    assert.equal((await pedir('POST', '/publicar/cache')).estado, 401);
     assert.equal((await pedir('POST', '/historial/version/1/restaurar')).estado, 401);
 });
 
@@ -191,6 +192,7 @@ test('los permisos de rol funcionan: un rol sin acceso no ve el contenido', asyn
     assert.equal((await pedir('POST', '/historial/version/1/restaurar', { token: t })).estado, 403);
     assert.equal((await pedir('POST', '/publicar', { token: t })).estado, 403);
     assert.equal((await pedir('GET', '/publicar/estado', { token: t })).estado, 403);
+    assert.equal((await pedir('POST', '/publicar/cache', { token: t })).estado, 403);
 });
 
 test('el login limita los intentos y no revela si el correo existe (va al final: bloquea la IP unos minutos)', async () => {
@@ -233,6 +235,7 @@ test('Redactor edita pero no publica ni borra; Publicador sí publica', async ()
   assert.equal((await pedir('POST', `${ruta}/${id}/actions/publish?locale=es`, { token: r, cuerpo: {} })).estado, 403);
   assert.equal((await pedir('DELETE', `${ruta}/${id}?locale=es`, { token: r })).estado, 403);
   assert.equal((await pedir('POST', '/publicar', { token: r })).estado, 403);
+  assert.equal((await pedir('POST', '/publicar/cache', { token: r })).estado, 403);
   assert.equal((await pedir('GET', '/admin/users', { token: r })).estado, 403);
 
   const p = await sesion(publicador, 'publicador');
