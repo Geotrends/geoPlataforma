@@ -149,3 +149,20 @@
     width: 100%;
   }
 }
+
+/* Enlace del pie para cambiar la decisión: se ve igual que los demás */
+.cookie-preferencias {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.85);
+  font: inherit;
+  font-size: 0.75rem;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.cookie-preferencias:hover {
+  color: rgba(255, 255, 255, 0.95);
+}
