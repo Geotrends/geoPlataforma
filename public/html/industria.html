@@ -26,7 +26,7 @@
     <link rel="preload" href="/css/fonts/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <style>@font-face {font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/css/fonts/inter/inter-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}@font-face {font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/css/fonts/inter/inter-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}</style>
     <link rel="stylesheet" href="../css/index.css">
-    <link rel="stylesheet" href="../css/servicios/ciudades.css">
+    <link rel="stylesheet" href="../css/servicios/servicios.css">
     <link rel="stylesheet" href="../css/transitions.css">
     <link rel="stylesheet" href="/cookies/cookie-banner.css">
 </head>
@@ -36,7 +36,8 @@
     <nav class="navbar scrolled" id="navbar">
         <div class="nav-container">
             <a href="index.html" class="logo">
-                <picture><source media="(min-width: 901px)" srcset="../img_video/brand/logo-negativo.webp" width="190" height="62"><img data-cms="alt=global-menu/imagen-descripcion" src="../img_video/brand/isotipo-lime.webp" alt="Geotrends" class="logo-img" width="40" height="42"></picture>
+                <picture class="solo-oscuro"><source data-cms="@srcset=global-menu/logo" media="(min-width: 901px)" srcset="../img_video/brand/logo-negativo.webp" width="190" height="62"><img data-cms="alt=global-menu/imagen-descripcion; @src=global-menu/logo-movil" src="../img_video/brand/isotipo-lime.webp" alt="Geotrends" class="logo-img" width="40" height="42"></picture>
+                <picture class="solo-claro"><source data-cms="@srcset=global-menu/logo-claro" media="(min-width: 901px)" srcset="../img_video/brand/logo-positivo.webp" width="190" height="62"><img data-cms="alt=global-menu/imagen-descripcion; @src=global-menu/logo-movil-claro" src="../img_video/brand/isotipo-verde.webp" alt="Geotrends" class="logo-img" width="40" height="42" loading="lazy"></picture>
             </a>
             <ul class="nav-links" id="nav-links">
                 <li><a data-cms="global-menu/enlace-2" href="index.html">Inicio</a></li>
@@ -49,7 +50,7 @@
                         <li hidden><a href="representaciones-distribucion.html">Representación y Distribución</a></li>
                     </ul>
                 </li>
-                <li><a data-cms="global-menu/enlace-5" href="proyectos.html">Proyectos</a></li>
+                <li><a data-cms="global-menu/enlace-5" href="index.html#proyectos">Proyectos</a></li>
                 <li><a data-cms="global-menu/enlace-6" href="nosotros.html">Nosotros</a></li>
                 <li><a data-cms="global-menu/enlace-7" href="trabaja-con-nosotros.html">Trabaja con nosotros</a></li>
                 <li><a data-cms="global-menu/enlace-8" href="blog.html">Blog</a></li>
@@ -92,7 +93,6 @@
         <div class="section-content" data-cms-lista="servicio:industria">
             <div class="section-card section-card-1" id="servicio-iot" data-servicio="iot" data-etiqueta="IoT" data-cms-item="industria-iot" data-cms="class=section-card section-card-{.n}; id=servicio-{.clave}; data-servicio=.clave; data-etiqueta=.etiqueta">
                 <div class="section-card-expanded">
-                    <button type="button" class="section-card-back" aria-label="Cerrar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M14 12H8"/><path d="M10 8l-2 4 2 4"/></svg></button>
                     <div class="section-card-image-wrap">
                         <div class="section-card-image" data-cms="@fondo=.imagen" style="background-image: url('../img_video/servicios/industria/iot.webp?v=2');"></div>
                     </div>
@@ -104,79 +104,73 @@
             </div>
             <div class="section-card section-card-2" id="servicio-control-ruido" data-servicio="control-ruido" data-etiqueta="Control de ruido" data-cms-item="industria-control-ruido" data-cms="class=section-card section-card-{.n}; id=servicio-{.clave}; data-servicio=.clave; data-etiqueta=.etiqueta">
                 <div class="section-card-expanded">
-                    <button type="button" class="section-card-back" aria-label="Cerrar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M14 12H8"/><path d="M10 8l-2 4 2 4"/></svg></button>
                     <div class="section-card-image-wrap">
                         <div class="section-card-image" data-cms="@fondo=.imagen" style="background-image: url('../img_video/servicios/industria/controlRuido.webp?v=2');"></div>
                     </div>
                     <div class="section-card-desc">
                         <h2 class="section-card-desc-title" data-cms=".titulo">Control de ruido</h2>
                         <p data-cms=".descripcion">Desarrollamos soluciones de ingeniería acústica basadas en un enfoque metodológico que integra mediciones avanzadas, modelación numérica de propagación sonora, procesamiento de señal y análisis detallado de fuentes emisoras. Nuestro abordaje permite comprender con precisión la dinámica acústica de sistemas industriales complejos, identificar los mecanismos dominantes de generación y transmisión de ruido y evaluar escenarios de operación mediante simulaciones predictivas. A partir de este análisis técnico, diseñamos estrategias de optimización acústica alineadas con los requerimientos operativos, el cumplimiento normativo y la eficiencia de las intervenciones.</p>
-                        <a href="proyectos.html?servicio=control-ruido" class="section-card-proyectos-link" data-cms="href=proyectos.html?servicio={.clave}" data-cms-si=".enlace">Ver proyectos</a>
+                        <a href="index.html?servicio=control-ruido#proyectos" class="section-card-proyectos-link" data-cms="href=index.html?servicio={.clave}#proyectos" data-cms-si=".enlace">Ver proyectos</a>
                     </div>
                 </div>
             </div>
             <div class="section-card section-card-3" id="servicio-modelacion-ruido" data-servicio="modelacion-ruido" data-etiqueta="Modelación de ruido" data-cms-item="industria-modelacion-ruido" data-cms="class=section-card section-card-{.n}; id=servicio-{.clave}; data-servicio=.clave; data-etiqueta=.etiqueta">
                 <div class="section-card-expanded">
-                    <button type="button" class="section-card-back" aria-label="Cerrar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M14 12H8"/><path d="M10 8l-2 4 2 4"/></svg></button>
                     <div class="section-card-image-wrap">
                         <div class="section-card-image" data-cms="@fondo=.imagen" style="background-image: url('../img_video/servicios/industria/modelacionRuido.webp?v=2');"></div>
                     </div>
                     <div class="section-card-desc">
                         <h2 class="section-card-desc-title" data-cms=".titulo">Modelación de ruido</h2>
                         <p data-cms=".descripcion">Realizamos simulaciones acústicas de alta resolución que permiten representar la propagación del ruido en entornos industriales complejos. Estos modelos integran información topográfica, infraestructura 3D y características de las fuentes para evaluar escenarios operativos, verificar cumplimiento normativo y diseñar estrategias de control de ruido basadas en evidencia técnica.</p>
-                        <a href="proyectos.html?servicio=modelacion-ruido" class="section-card-proyectos-link" data-cms="href=proyectos.html?servicio={.clave}" data-cms-si=".enlace">Ver proyectos</a>
+                        <a href="index.html?servicio=modelacion-ruido#proyectos" class="section-card-proyectos-link" data-cms="href=index.html?servicio={.clave}#proyectos" data-cms-si=".enlace">Ver proyectos</a>
                     </div>
                 </div>
             </div>
             <div class="section-card section-card-4" id="servicio-holografia-acustica" data-servicio="holografia-acustica" data-etiqueta="Holografía acústica" data-cms-item="industria-holografia-acustica" data-cms="class=section-card section-card-{.n}; id=servicio-{.clave}; data-servicio=.clave; data-etiqueta=.etiqueta">
                 <div class="section-card-expanded">
-                    <button type="button" class="section-card-back" aria-label="Cerrar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M14 12H8"/><path d="M10 8l-2 4 2 4"/></svg></button>
                     <div class="section-card-image-wrap">
                         <div class="section-card-image" data-cms="@fondo=.imagen" style="background-image: url('../img_video/servicios/industria/holografia.webp?v=2');"></div>
                     </div>
                     <div class="section-card-desc">
                         <h2 class="section-card-desc-title" data-cms=".titulo">Holografía acústica</h2>
                         <p data-cms=".descripcion">Utilizamos técnicas de holografía acústica e intensidad sonora para identificar con alta precisión las zonas de mayor emisión de ruido en maquinaria e infraestructura industrial. Esta metodología permite localizar las fuentes dominantes de ruido y optimizar el diseño de soluciones de control enfocadas en los componentes realmente críticos del sistema.</p>
-                        <a href="proyectos.html?servicio=holografia-acustica" class="section-card-proyectos-link" data-cms="href=proyectos.html?servicio={.clave}" data-cms-si=".enlace">Ver proyectos</a>
+                        <a href="index.html?servicio=holografia-acustica#proyectos" class="section-card-proyectos-link" data-cms="href=index.html?servicio={.clave}#proyectos" data-cms-si=".enlace">Ver proyectos</a>
                     </div>
                 </div>
             </div>
             <div class="section-card section-card-5" id="servicio-modelacion-ruido-subacuatico" data-servicio="modelacion-ruido-subacuatico" data-etiqueta="Modelación de ruido subacuático" data-cms-item="industria-modelacion-ruido-subacuatico" data-cms="class=section-card section-card-{.n}; id=servicio-{.clave}; data-servicio=.clave; data-etiqueta=.etiqueta">
                 <div class="section-card-expanded">
-                    <button type="button" class="section-card-back" aria-label="Cerrar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M14 12H8"/><path d="M10 8l-2 4 2 4"/></svg></button>
                     <div class="section-card-image-wrap">
                         <div class="section-card-image" data-cms="@fondo=.imagen" style="background-image: url('../img_video/servicios/industria/modelacionRuidoSubacuatico.webp');"></div>
                     </div>
                     <div class="section-card-desc">
                         <h2 class="section-card-desc-title" data-cms=".titulo">Modelación de ruido subacuático</h2>
                         <p data-cms=".descripcion">Desarrollamos modelos de propagación acústica en medios acuáticos utilizando algoritmos especializados que consideran la batimetría, las propiedades del agua y las características de las fuentes. Estos estudios permiten evaluar el alcance del impacto acústico y diseñar estrategias de mitigación para proyectos marítimos y portuarios.</p>
-                        <a href="proyectos.html?servicio=modelacion-ruido-subacuatico" class="section-card-proyectos-link" data-cms="href=proyectos.html?servicio={.clave}" data-cms-si=".enlace">Ver proyectos</a>
+                        <a href="index.html?servicio=modelacion-ruido-subacuatico#proyectos" class="section-card-proyectos-link" data-cms="href=index.html?servicio={.clave}#proyectos" data-cms-si=".enlace">Ver proyectos</a>
                     </div>
                 </div>
             </div>
             <div class="section-card section-card-6" id="servicio-medicion-ruido-subacuatico" data-servicio="medicion-ruido-subacuatico" data-etiqueta="Medición de ruido subacuático" data-cms-item="industria-medicion-ruido-subacuatico" data-cms="class=section-card section-card-{.n}; id=servicio-{.clave}; data-servicio=.clave; data-etiqueta=.etiqueta">
                 <div class="section-card-expanded">
-                    <button type="button" class="section-card-back" aria-label="Cerrar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M14 12H8"/><path d="M10 8l-2 4 2 4"/></svg></button>
                     <div class="section-card-image-wrap">
                         <div class="section-card-image" data-cms="@fondo=.imagen" style="background-image: url('../img_video/servicios/industria/medicionRuidoSubacuatico.webp');"></div>
                     </div>
                     <div class="section-card-desc">
                         <h2 class="section-card-desc-title" data-cms=".titulo">Medición de ruido subacuático</h2>
                         <p data-cms=".descripcion">Realizamos campañas de medición de ruido subacuático mediante hidrófonos para caracterizar el impacto acústico de actividades marítimas, portuarias o de infraestructura offshore. Nuestros análisis siguen criterios internacionales y permiten evaluar la exposición acústica en ecosistemas acuáticos sensibles.</p>
-                        <a href="proyectos.html?servicio=medicion-ruido-subacuatico" class="section-card-proyectos-link" data-cms="href=proyectos.html?servicio={.clave}" data-cms-si=".enlace">Ver proyectos</a>
+                        <a href="index.html?servicio=medicion-ruido-subacuatico#proyectos" class="section-card-proyectos-link" data-cms="href=index.html?servicio={.clave}#proyectos" data-cms-si=".enlace">Ver proyectos</a>
                     </div>
                 </div>
             </div>
             <div class="section-card section-card-7" id="servicio-fotogrametria" data-servicio="fotogrametria" data-etiqueta="Fotogrametría" data-cms-item="industria-fotogrametria" data-cms="class=section-card section-card-{.n}; id=servicio-{.clave}; data-servicio=.clave; data-etiqueta=.etiqueta">
                 <div class="section-card-expanded">
-                    <button type="button" class="section-card-back" aria-label="Cerrar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M14 12H8"/><path d="M10 8l-2 4 2 4"/></svg></button>
                     <div class="section-card-image-wrap">
                         <div class="section-card-image" data-cms="@fondo=.imagen" style="background-image: url('../img_video/servicios/industria/fotogrametria.webp?v=5');"></div>
                     </div>
                     <div class="section-card-desc">
                         <h2 class="section-card-desc-title" data-cms=".titulo">Fotogrametría</h2>
                         <p data-cms=".descripcion">Realizamos levantamientos fotogramétricos mediante drones para generar modelos tridimensionales de infraestructura y modelos digitales de terreno/superficie. Estos productos permiten construir gemelos digitales de instalaciones industriales, mejorar la precisión de los análisis técnicos y soportar procesos de ingeniería, simulación y planificación.</p>
-                        <a href="proyectos.html?servicio=fotogrametria" class="section-card-proyectos-link" data-cms="href=proyectos.html?servicio={.clave}" data-cms-si=".enlace">Ver proyectos</a>
+                        <a href="index.html?servicio=fotogrametria#proyectos" class="section-card-proyectos-link" data-cms="href=index.html?servicio={.clave}#proyectos" data-cms-si=".enlace">Ver proyectos</a>
                     </div>
                 </div>
             </div>
@@ -184,7 +178,7 @@
         </div>
     </main>
 
-    <script src="../js/servicios/industria.js"></script>
+    <script src="../js/servicios/servicios.js"></script>
     <script src="/js/lang-nav.js"></script>
     <script src="../js/nav.js"></script>
     <script src="../js/scroll-top.js"></script>

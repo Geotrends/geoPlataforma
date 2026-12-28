@@ -173,7 +173,7 @@ Tabla: Tipos de contenido y dónde se ven en el sitio.
 |---|---|---|
 | Página | Los textos y las imágenes fijas de cada página, agrupados por secciones | Cada página del sitio, el menú y el pie de página |
 | Servicio | Servicios de Ciudades y de Industria, con imagen y descripción | Inicio, Ciudades e Industria |
-| Proyecto | Proyectos con cliente, año, imagen y variantes por servicio | Proyectos y fichas de proyecto |
+| Proyecto | Proyectos con cliente, año, imagen y variantes por servicio | Carrusel de proyectos del inicio y su ventana de detalle |
 | Artículo del blog | Artículos con portada y cuerpo en bloques | Blog |
 | Integrante del equipo | Nombre, cargo, foto y funciones | Nosotros |
 | Pregunta frecuente | Pregunta y respuesta por grupo | Inicio |
@@ -196,6 +196,17 @@ Cada contenido existe en español y en inglés. El idioma se cambia con el selec
 2. Elegir un archivo ya subido o pulsar **Agregar nuevos recursos** y arrastrar el archivo desde el computador.
 3. Confirmar con **Terminar**. Las imágenes se aceptan en formatos de imagen y los videos en formatos de video; también se aceptan PDF. No se aceptan SVG ni archivos HTML o de código.
 4. Escribir el texto alternativo (`alternativo`) cuando el contenido lo pide: describe la imagen para personas con baja visión y para buscadores.
+
+**Logos.** Cada logo del sitio tiene una imagen para el **modo oscuro** y otra para el **modo claro**; el sitio muestra la del modo que tenga activo cada visitante.
+
+| Logo | Dónde se cambia | Recomendación |
+|------|-----------------|---------------|
+| Portada | Página **Inicio**, sección «Ingeniería Acústica y» | Cuadrado: se recorta en círculo sobre el video |
+| Barra de navegación | Página **Menú y pie de página**, sección «Menú». Son cuatro: computador y celular, en cada modo | Horizontal para computador, cuadrado para celular. La barra es oscura en modo oscuro y blanca en modo claro |
+| Pie de página | Página **Menú y pie de página**, sección «Pie de página» | Horizontal y claro en los dos modos: el pie siempre es oscuro |
+| Página no encontrada | Página **Página no encontrada (404)**, sección «Logo» | Horizontal |
+
+Conviene usar archivos con fondo transparente. Los cambios se hacen por separado en español y en inglés. En un CMS anterior a estos campos, los logos de la portada y de la página 404 para el modo oscuro pueden aparecer con el nombre **Imagen**.
 
 La **Biblioteca de medios** (2) muestra todo lo subido y permite buscar y reemplazar archivos.
 
@@ -252,9 +263,8 @@ Tabla: Páginas del sitio.
 
 | Nombre de la página | Qué contiene |
 |---|---|
-| Inicio | Presentación, servicios, tecnologías, proyectos, contacto |
+| Inicio | Presentación, servicios, tecnologías, proyectos (títulos, filtros y ventana de detalle; los proyectos son un contenido aparte), contacto |
 | Servicios para ciudades, Servicios para industria | Encabezados de esas páginas (los servicios son un contenido aparte) |
-| Proyectos | Textos de filtros y panel de detalle (los proyectos son un contenido aparte) |
 | Nosotros | Quiénes somos, propósito, valores y encabezado del equipo |
 | Contacto | Datos de contacto y mapa |
 | Blog (listado), Trabaja con nosotros | Encabezados de esas páginas |
@@ -319,6 +329,12 @@ Para retirarlo de la web, se pulsa **Despublicar**. Los cambios aún no se ven e
 5. Al terminar, el recuadro de resultado indica quién publicó, cuándo y cómo salió. Si falla, explica el motivo y **el sitio anterior sigue en línea**.
 
 Si dos personas pulsan el botón a la vez, la segunda publicación espera a la primera y se hace una sola vez después.
+
+#### Renovar la caché de los visitantes
+
+Si alguien sigue viendo una versión vieja del sitio, se marca la casilla **Renovar la caché de los visitantes** en la pantalla **Publicar sitio**. Se aplica al instante, sin publicar. Mientras esté marcada, el navegador de cada visitante borra lo que tenía guardado del sitio la próxima vez que lo consulte, como máximo una vez por semana. Debajo de la casilla se indica quién la activó y cuándo.
+
+No sirve si la red de esa persona todavía apunta al servidor anterior, ni mientras su navegador use la copia guardada sin consultar al sitio; en ese caso debe recargar la página. Cuando ya no haga falta, se desmarca.
 
 #### Revisar con la vista previa
 

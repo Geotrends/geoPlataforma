@@ -26,11 +26,11 @@
   max-width: 480px;
   width: 100%;
   padding: 1.75rem 1.5rem;
-  background: rgba(60, 60, 59, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgb(var(--gt-oscuro-rgb) / max(0.95, var(--gt-opaco)));
+  border: 1px solid rgb(var(--gt-velo-rgb) / 0.08);
   border-radius: 16px;
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
-  color: var(--gt-blanco);
+  color: var(--gt-claro);
 }
 
 .cookie-banner-header {
@@ -44,29 +44,29 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgb(var(--gt-velo-rgb) / max(0.9, var(--gt-opaco)));
 }
 
 .cookie-banner-title {
   margin: 0;
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--gt-blanco);
+  color: var(--gt-claro);
 }
 
 .cookie-banner-text {
   margin: 0 0 1.25rem;
-  color: rgba(255, 255, 255, 0.92);
+  color: rgb(var(--gt-velo-rgb) / max(0.92, var(--gt-opaco)));
 }
 
 .cookie-banner-link {
-  color: rgba(255, 255, 255, 0.9);
+  color: rgb(var(--gt-velo-rgb) / max(0.9, var(--gt-opaco)));
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .cookie-banner-link:hover {
-  color: var(--gt-blanco);
+  color: var(--gt-claro);
 }
 
 .cookie-banner-actions {
@@ -87,7 +87,7 @@
 
 .cookie-banner-btn-accept {
   background: var(--gt-verde-bosque);
-  color: var(--gt-blanco);
+  color: var(--gt-claro);
   border-color: var(--gt-verde-bosque);
 }
 
@@ -99,13 +99,13 @@
 
 .cookie-banner-btn-reject {
   background: transparent;
-  color: rgba(255, 255, 255, 0.9);
-  border-color: rgba(255, 255, 255, 0.5);
+  color: rgb(var(--gt-velo-rgb) / max(0.9, var(--gt-opaco)));
+  border-color: rgb(var(--gt-velo-rgb) / 0.5);
 }
 
 .cookie-banner-btn-reject:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.8);
+  background: rgb(var(--gt-velo-rgb) / 0.1);
+  border-color: rgb(var(--gt-velo-rgb) / 0.8);
   transform: translateY(-1px);
 }
 

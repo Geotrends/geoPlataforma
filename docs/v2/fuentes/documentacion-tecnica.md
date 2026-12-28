@@ -381,7 +381,7 @@ Tabla: Estrategia de pruebas.
 | Acceso | node:test (`cms/tests/acceso.sh`) | TOTP, evasión, suplantación de identidad, roles, invitación y retiro de personas | 16 de 16 |
 | Respaldos | node:test (`respaldos/tests/servicio.test.mjs`) | Orden del flujo, seguridad, fallos, S3 que no contesta | 9 de 9 |
 | Carga de contenido | node:test (`cms/tests/migracion.sh`) | `--solo-nuevo` agrega lo que falta sin pisar ediciones, borradores ni orden; repetirlo no cambia nada | 5 de 5 |
-| Migración | Verificación de conteos | Servicios 14, proyectos 12, integrantes 6, preguntas 7, vacantes 1, artículos 3, páginas 13 por idioma | Correcto |
+| Migración | Verificación de conteos | Servicios 14, proyectos 12, integrantes 6, preguntas 7, vacantes 1, artículos 3, páginas 12 por idioma | Correcto |
 | Restauración | `pg_restore` en una base vacía | Los conteos de filas coinciden | Correcto |
 | Infraestructura | cfn-lint y `docker compose config` | Plantilla y compose válidos | Correcto |
 | Contenido | Comparación con el sitio anterior | Solo difieren las imágenes con huella, los paneles de Nosotros y los pies de página | Correcto |
