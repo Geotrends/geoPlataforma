@@ -14,6 +14,7 @@ window.GEO_TEXTOS = {
     "cookiesEnlace": "política de privacidad y cookies",
     "cookiesAceptar": "Aceptar",
     "cookiesRechazar": "Rechazar",
+    "cookiesPreferencias": "Preferencias de cookies",
     "proyectoMostrado": "proyecto mostrado",
     "proyectosMostrados": "proyectos mostrados",
     "proyectoAmpliar": "Ampliar imagen",
@@ -27,6 +28,7 @@ window.GEO_TEXTOS = {
     "contactoRevisa": "Revisa los campos marcados: hay datos obligatorios sin completar.",
     "contactoFaltaNombre": "Ingresa tu nombre.",
     "contactoFaltaCorreo": "Ingresa tu correo electrónico.",
+    "contactoFaltaAutorizacion": "Para enviar el mensaje necesitamos tu autorización.",
     "contactoAsunto": "Nuevo mensaje del formulario de contacto",
     "contactoSinMensaje": "(El usuario no escribió mensaje)"
 };

@@ -115,6 +115,13 @@
                             <label data-cms="contacto-main/campo-4" class="contacto-label" for="contacto-mensaje">Mensaje</label>
                             <textarea data-cms="placeholder=contacto-main/ayuda-4" id="contacto-mensaje" name="mensaje" class="contacto-input contacto-textarea" placeholder="Cuéntanos sobre tu proyecto" rows="4"></textarea>
                         </div>
+                        <div class="contacto-form-row">
+                            <div class="contacto-autorizacion">
+                                <input type="checkbox" id="contacto-autorizacion" name="autorizacion" class="contacto-casilla" required aria-required="true">
+                                <label for="contacto-autorizacion"><span data-cms="contacto-main/autorizacion">Autorizo a Geotrends a tratar mis datos personales para responder mi consulta, según su</span> <a data-cms="contacto-main/autorizacion-enlace" href="politicas-privacidad.html" target="_blank" rel="noopener">política de privacidad</a></label>
+                            </div>
+                            <p class="contacto-field-error" id="contacto-autorizacion-error" hidden></p>
+                        </div>
                         <!-- Honeypot anti-spam (botcheck es el campo built-in de Web3Forms): invisible para humanos, los bots suelen rellenarlo -->
                         <div class="contacto-honeypot" aria-hidden="true">
                             <label for="contacto-botcheck">No llenar este campo</label>
@@ -269,6 +276,7 @@
     <script src="../js/nav.js"></script>
     <script src="../js/scroll-top.js"></script>
     <script src="../js/whatsapp.js"></script>
+    <script src="/js/analitica.js"></script>
     <script src="/cookies/cookie-banner.js"></script>
 </body>
 </html>

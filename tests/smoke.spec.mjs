@@ -170,8 +170,18 @@ test('formulario de contacto: validación y envío (Web3Forms simulado)', async 
     await page.locator('#contacto-nombre').fill('Ana Prueba');
     await page.locator('#contacto-email').fill('ana@example.com');
     await page.locator('.contacto-submit').click();
+    // Sin autorización de datos no se envía nada
+    await expect(page.locator('#contacto-autorizacion-error')).toBeVisible();
+    await expect(page.locator('#contacto-autorizacion')).toBeFocused();
+    expect(enviado).toBeNull();
+
+    await page.locator('#contacto-autorizacion').check();
+    await page.locator('.contacto-submit').click();
     await expect(page.locator('.contacto-form-mensaje')).not.toBeEmpty();
     expect(enviado).toContain('ana@example.com');
+    // El correo lleva el texto que la persona aceptó, y la casilla vuelve a quedar sin marcar
+    expect(enviado).toMatch(/name="autorizacion"\s+Autorizo a Geotrends .+ política de privacidad/);
+    await expect(page.locator('#contacto-autorizacion')).not.toBeChecked();
 });
 
 test('cookies: GA4 no carga sin consentimiento y sí tras Aceptar', async ({ browser }) => {
@@ -188,6 +198,18 @@ test('cookies: GA4 no carga sin consentimiento y sí tras Aceptar', async ({ bro
     await page.locator('#cookie-banner-accept').click();
     await expect.poll(() => ga.length).toBeGreaterThan(0);
     await ctx.close();
+});
+
+test('las páginas de servicios tienen el mismo pie que las demás', async ({ page }) => {
+    for (const idioma of ['', '/en']) {
+        await page.goto(`${idioma}/contacto`);
+        const pie = await page.locator('footer.footer .footer-content').innerText();
+        for (const pagina of ['ciudades', 'industria']) {
+            await page.goto(`${idioma}/${pagina}`);
+            expect(await page.locator('footer.footer .footer-content').innerText()).toBe(pie);
+            await expect(page.locator('#whatsapp-flotante')).toBeVisible(); // toma su enlace del pie
+        }
+    }
 });
 
 test('404 real en rutas inexistentes (ES y EN)', async ({ page }) => {

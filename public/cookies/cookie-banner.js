@@ -11,6 +11,7 @@
   var BANNER_ID = 'cookie-banner';
   var GA4_MEASUREMENT_ID = 'G-2N3W909JPC';
   var GA4_LOADED_FLAG = '__geo_ga4_loaded__';
+  var volverA = null; // a dónde regresa el foco cuando el aviso se abre desde el pie
 
   /** Páginas EN: <html lang="en">, ruta /en/... en el servidor, o carpeta html/en en local */
   function isEnglishPage() {
@@ -59,9 +60,22 @@
     );
   }
 
+  /** Mide solo quien aceptó: Google Analytics y la analítica propia (js/analitica.js). */
+  function activarMedicion() {
+    loadGa4IfNeeded();
+    if (window.GeoAnalitica) window.GeoAnalitica.activar();
+  }
+
+  function detenerMedicion() {
+    window['ga-disable-' + GA4_MEASUREMENT_ID] = true; // si ya había cargado, deja de enviar
+    clearGaCookies();
+    if (window.GeoAnalitica) window.GeoAnalitica.detener();
+  }
+
   function loadGa4IfNeeded() {
     try {
       if (!GA4_MEASUREMENT_ID) return;
+      window['ga-disable-' + GA4_MEASUREMENT_ID] = false;
       if (window[GA4_LOADED_FLAG]) return;
       window[GA4_LOADED_FLAG] = true;
 
@@ -114,6 +128,8 @@
       banner.setAttribute('aria-hidden', 'true');
       banner.hidden = true;
       document.removeEventListener('keydown', trapFocus, true);
+      if (volverA) volverA.focus();
+      volverA = null;
     }
   }
 
@@ -160,14 +176,14 @@
     if (acceptBtn) {
       acceptBtn.addEventListener('click', function () {
         setConsent('accepted');
-        loadGa4IfNeeded();
+        activarMedicion();
         hideBanner();
       });
     }
     if (rejectBtn) {
       rejectBtn.addEventListener('click', function () {
         setConsent('rejected');
-        clearGaCookies();
+        detenerMedicion();
         hideBanner();
       });
     }
@@ -181,6 +197,23 @@
         }
       });
     }
+  }
+
+  /** Enlace en el pie, junto a la política, para cambiar la decisión cuando se quiera. */
+  function agregarPreferencias() {
+    var politica = document.querySelector('footer a[href*="politicas-privacidad"]');
+    if (!politica) return;
+    var boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'cookie-preferencias';
+    boton.textContent = window.GEO_TEXTOS.cookiesPreferencias;
+    boton.addEventListener('click', function () {
+      volverA = boton;
+      showBanner();
+    });
+    var fila = document.createElement('li');
+    fila.appendChild(boton);
+    politica.closest('li').after(fila);
   }
 
   function injectBanner() {
@@ -202,9 +235,8 @@
 
   function init() {
     var consent = getConsent();
-    if (consent === 'accepted') {
-      loadGa4IfNeeded();
-    }
+    agregarPreferencias();
+    if (consent === 'accepted') activarMedicion();
 
     if (consent !== null) {
       injectBanner();

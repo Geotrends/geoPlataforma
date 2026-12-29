@@ -64,6 +64,12 @@ Resources:
               NoncurrentDays: 730
               NewerNoncurrentVersions: 5
             AbortIncompleteMultipartUpload: { DaysAfterInitiation: 7 }
+          # La analitica se copia a diario: 30 dias de copias bastan y no conservan visitas ya vencidas.
+          # Donde dos reglas coinciden, S3 aplica el borrado mas corto
+          - Id: retencion-analitica
+            Status: Enabled
+            Prefix: analitica/
+            NoncurrentVersionExpiration: { NoncurrentDays: 30 }
 
   MediaOAC:
     Type: AWS::CloudFront::OriginAccessControl

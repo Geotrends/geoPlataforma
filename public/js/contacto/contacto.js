@@ -61,7 +61,7 @@
     }
 
     function clearFieldErrors() {
-        ['nombre', 'email'].forEach(function (name) {
+        ['nombre', 'email', 'autorizacion'].forEach(function (name) {
             const input = form.elements[name];
             const err = document.getElementById('contacto-' + name + '-error');
             if (input) {
@@ -114,6 +114,11 @@
             setFieldError('email', t.contactoCorreoInvalido);
             firstInvalid = firstInvalid || form.elements['email'];
         }
+        const autorizacion = form.elements['autorizacion'];
+        if (!autorizacion.checked) {
+            setFieldError('autorizacion', t.contactoFaltaAutorizacion);
+            firstInvalid = firstInvalid || autorizacion;
+        }
         if (firstInvalid) {
             // Resumen en la región aria-live y foco al primer campo con error
             showMessage('error', t.contactoRevisa);
@@ -131,6 +136,8 @@
         formData.set('subject', `${t.contactoAsunto} — ${nombre}`);
         formData.set('from_name', 'Geotrends · Web');
         formData.set('replyto', email);
+        // Constancia de la autorización: el texto que la persona aceptó, tal como lo vio
+        formData.set('autorizacion', autorizacion.labels[0].textContent.replace(/\s+/g, ' ').trim());
         // Mensaje vacío opcional → ponemos placeholder para que no quede en blanco
         if (!mensaje) {
             formData.set('mensaje', t.contactoSinMensaje);
@@ -146,6 +153,8 @@
 
             if (response.ok && data && data.success) {
                 showMessage('success', t.contactoExito);
+                // Solo el hecho de enviarlo: nunca lo que se escribió
+                if (window.GeoAnalitica) window.GeoAnalitica.registrar('Formulario enviado', 'Formulario de contacto');
                 form.reset();
             } else {
                 console.error('[contacto] Web3Forms error:', data);
