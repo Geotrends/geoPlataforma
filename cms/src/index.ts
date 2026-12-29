@@ -22,8 +22,15 @@ export default {
     await ajustarPantallas(strapi);
     if (process.env.ACCESO_CMS_SECRETO && (await crearPrimera())) strapi.log.info('Acceso: lista de personas creada');
 
-    // El español llega por STRAPI_PLUGIN_I18N_INIT_LOCALE_CODE; aquí se asegura el inglés.
+    // El español llega por STRAPI_PLUGIN_I18N_INIT_LOCALE_CODE; aquí se asegura el inglés y ambos se nombran en español.
     const locales = strapi.plugin('i18n').service('locales');
-    if (!(await locales.findByCode('en'))) await locales.create({ code: 'en', name: 'English (en)' });
+    if (!(await locales.findByCode('en'))) await locales.create({ code: 'en', name: 'Inglés (en)' });
+    for (const [code, name] of [
+      ['es', 'Español (es)'],
+      ['en', 'Inglés (en)'],
+    ]) {
+      const idioma = await locales.findByCode(code);
+      if (idioma && idioma.name !== name) await locales.update({ id: idioma.id }, { name });
+    }
   },
 };
