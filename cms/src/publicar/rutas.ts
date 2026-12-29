@@ -47,10 +47,39 @@ export const rutasPublicar = (strapi: Core.Strapi) => {
     return avisos;
   };
 
+  /** Lo publicado, despublicado o borrado en el CMS después de construir el sitio que está en línea. */
+  const pendientes = async (desde?: string) => {
+    if (!desde) return null;
+    const versiones: Dato[] = await strapi.db.query('api::historial.version' as any).findMany({
+      where: { accion: { $in: ['publicado', 'despublicado', 'borrado'] }, createdAt: { $gt: new Date(desde) } },
+      orderBy: { id: 'desc' },
+      limit: 200,
+    });
+    const vistas = new Map<string, { tipo: string; titulo: string; accion: string; autor: string | null }>();
+    for (const v of versiones) {
+      const clave = `${v.tipo}|${v.documento}`;
+      if (vistas.has(clave)) continue; // la más reciente: una sola fila para los dos idiomas
+      const c = v.contenido ?? {};
+      vistas.set(clave, {
+        tipo: (strapi.getModel(v.tipo) as Dato)?.info.displayName ?? v.tipo,
+        titulo: c.titulo ?? c.nombre ?? c.pregunta ?? c.clave ?? v.documento,
+        accion: v.accion,
+        autor: v.autor,
+      });
+    }
+    return [...vistas.values()];
+  };
+
   const estado = async (ctx: Dato) => {
     if (!puede(ctx)) return ctx.forbidden();
     try {
-      ctx.body = { ...(await llamar('/estado')), avisos: await desparejos(), urlPrevia: process.env.PREVIEW_URL || null };
+      const servicio = await llamar('/estado');
+      ctx.body = {
+        ...servicio,
+        avisos: await desparejos(),
+        pendientes: await pendientes(servicio.sitio?.builtAt),
+        urlPrevia: process.env.PREVIEW_URL || null,
+      };
     } catch (e) {
       ctx.body = { fase: 'sin-servicio', ultimo: null, avisos: [], error: (e as Error).message };
     }
