@@ -1,0 +1,134 @@
+/* Geotrends — tema CLARO «arena y terracota». Los colores están en brand.css; aquí van los ajustes por componente.
+   Se carga al final y todo va bajo html:not([data-theme="dark"]). */
+
+/* ---- Fondos ---- */
+html:not([data-theme="dark"]) body.page-about,
+html:not([data-theme="dark"]) body.page-servicios,
+html:not([data-theme="dark"]) body.page-blog,
+html:not([data-theme="dark"]) body:not(:has(.hero)):not(:has(.hero-section)) {
+  background: var(--gt-claro) !important;
+  color: var(--gt-texto);
+}
+/* Franjas del inicio: arena sólida; un velo sobre el video ensucia el color */
+html:not([data-theme="dark"]) .wind-section-bg,
+html:not([data-theme="dark"]) .home-projects-section .process-section-bg,
+html:not([data-theme="dark"]) .home-projects-video-wrap::after {
+  background: var(--gt-arena) !important;
+}
+/* Nosotros: el fondo fijo (video o foto) no se usa en claro */
+html:not([data-theme="dark"]) body.page-about::before,
+html:not([data-theme="dark"]) body.page-about .about-bg,
+html:not([data-theme="dark"]) body.page-about .about-video-bg {
+  opacity: 0 !important;
+}
+
+/* ---- Tarjetas: blancas, borde tenue y sombra ligera ---- */
+html:not([data-theme="dark"]) .blog-card,
+html:not([data-theme="dark"]) .proyecto-card-link,
+html:not([data-theme="dark"]) .faq-item,
+html:not([data-theme="dark"]) .contacto-form-col,
+html:not([data-theme="dark"]) .contacto-info-card,
+html:not([data-theme="dark"]) .contacto-whatsapp,
+html:not([data-theme="dark"]) .wind-intro,
+html:not([data-theme="dark"]) .wind-card.expanded,
+html:not([data-theme="dark"]) .wind-project-card,
+html:not([data-theme="dark"]) .microflown-card,
+html:not([data-theme="dark"]) .trabaja-hero-copy-panel,
+html:not([data-theme="dark"]) .trabaja-hero-process-panel,
+html:not([data-theme="dark"]) .trabaja-vacancy-face--front,
+html:not([data-theme="dark"]) body.page-about .about-panel,
+html:not([data-theme="dark"]) body.page-about .about-tabs,
+html:not([data-theme="dark"]) body.page-about .about-equipo-detalle-card {
+  border: 1px solid var(--gt-borde);
+  background: var(--gt-superficie) !important;
+  box-shadow: var(--gt-sombra) !important;
+}
+html:not([data-theme="dark"]) .proyecto-card-link:hover,
+html:not([data-theme="dark"]) body.page-about .about-equipo-detalle-card:hover {
+  border-color: var(--gt-acento);
+}
+/* Contenedores de otras tarjetas: no repiten el marco */
+html:not([data-theme="dark"]) body.page-about .about-card,
+html:not([data-theme="dark"]) body.page-about .about-equipo-grid-wrap,
+html:not([data-theme="dark"]) body.page-about .about-equipo-detalle-wrap {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+/* Ondas decorativas (vienen en blanco) */
+html:not([data-theme="dark"]) body.page-about :is(.about-panel, .about-equipo-grid-wrap, .about-equipo-detalle-wrap)::before {
+  opacity: 0.06;
+  filter: invert(1);
+}
+
+/* ---- Texto sobre las superficies que en oscuro llevan texto blanco ---- */
+html:not([data-theme="dark"]) :is(.wind-title, .wind-text),
+html:not([data-theme="dark"]) .home-projects-section :is(.process-title, .process-subtitle),
+html:not([data-theme="dark"]) .blog-card :is(h2, h3, p, span, a),
+html:not([data-theme="dark"]) .about-card :is(h1, h2, h3, h4, h5, p, li, span, strong, em, small, label, dt, dd, td, th),
+html:not([data-theme="dark"]) body.page-about :is(.about-panel-title, .about-equipo-meet-title, .about-equipo-detalle-title),
+html:not([data-theme="dark"]) body.page-about :is(.about-equipo-meet-subtitle, .about-equipo-detalle-subtitle) {
+  color: var(--gt-texto);
+  text-shadow: none;
+}
+html:not([data-theme="dark"]) .about-card a:not(.about-tab):not([class*="btn"]) {
+  color: var(--gt-enlace);
+  text-decoration: underline;
+}
+
+/* ---- Controles ---- */
+html:not([data-theme="dark"]) .contacto-input,
+html:not([data-theme="dark"]) .blog-search-input,
+html:not([data-theme="dark"]) .proyectos-filtro:not([aria-pressed="true"]) {
+  border-color: var(--gt-borde-control);
+  background: var(--gt-superficie);
+}
+html:not([data-theme="dark"]) .blog-search-form {
+  border-color: var(--gt-borde-control);
+  background: var(--gt-superficie);
+}
+html:not([data-theme="dark"]) .about-tab,
+html:not([data-theme="dark"]) body.page-about .about-tab {
+  background: transparent;
+  color: var(--gt-texto);
+  box-shadow: none;
+  text-shadow: none;
+}
+html:not([data-theme="dark"]) body.page-about .about-tab:hover {
+  background: var(--gt-terracota-claro);
+}
+html:not([data-theme="dark"]) .about-tab:is(.active, [aria-selected="true"], [aria-current]),
+html:not([data-theme="dark"]) body.page-about .about-tab.active {
+  background: var(--gt-acento);
+  color: var(--gt-sobre-acento);
+}
+
+/* ---- Acentos ---- */
+html:not([data-theme="dark"]) .tech-icon-wrap,
+html:not([data-theme="dark"]) .contacto-info-icon,
+html:not([data-theme="dark"]) .faq-icon,
+html:not([data-theme="dark"]) .faq-nav-item.active {
+  border-color: transparent;
+  background: var(--gt-terracota-claro);
+  box-shadow: none;
+  color: var(--gt-acento);
+}
+html:not([data-theme="dark"]) body.page-about :is(.about-panel-title, .about-equipo-meet-title, .about-equipo-detalle-title)::after {
+  background: var(--gt-terracota);
+}
+html:not([data-theme="dark"]) body.page-about a.about-tab--link,
+html:not([data-theme="dark"]) body.page-about .about-equipo-detalle-cargo,
+html:not([data-theme="dark"]) body.page-about .about-equipo-detalle-funciones li::before {
+  color: var(--gt-acento);
+}
+html:not([data-theme="dark"]) body.page-about .about-equipo-detalle-photo {
+  border-color: var(--gt-acento);
+}
+html:not([data-theme="dark"]) body.page-about .about-equipo-detalle-linkedin:hover {
+  background: var(--gt-acento);
+  color: var(--gt-sobre-acento);
+}
+html:not([data-theme="dark"]) .home-join-inner {
+  border-color: transparent;
+  background-color: var(--gt-tierra-oscuro);
+}

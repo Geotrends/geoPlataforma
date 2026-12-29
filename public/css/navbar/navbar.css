@@ -29,11 +29,9 @@ body.page-blog .navbar {
     top: 1rem;
 }
 
-/* En proyectos y contacto, el navbar debe flotar sobre la animación/imagen */
-body:has(.proyectos-page) .navbar,
+/* En contacto, el navbar debe flotar sobre la animación/imagen */
 body:has(.contacto-hero) .navbar,
 body.page-contacto .navbar,
-.proyectos-page + .navbar,
 .contacto-hero + .navbar {
     position: absolute !important;
     top: 1rem;
@@ -50,11 +48,11 @@ body.page-contacto .navbar,
     align-items: center;
     justify-content: space-between;
     gap: 1.5rem;
-    padding: 0.75rem 1.5rem;
-    background: rgba(15, 20, 25, 0.65);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 0.35rem 1.5rem;
+    background: rgb(var(--gt-oscuro-rgb) / max(0.65, var(--gt-opaco)));
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgb(var(--gt-velo-rgb) / 0.12);
     border-radius: 50px;
     box-shadow: none;
     transition: background-color 0.3s ease, border-color 0.3s ease, backdrop-filter 0.3s ease, -webkit-backdrop-filter 0.3s ease;
@@ -65,8 +63,7 @@ body.page-contacto .navbar,
     top: 1rem;
 }
 
-/* En proyectos y contacto, mantener absolute incluso cuando scrolled */
-body:has(.proyectos-page) .navbar.scrolled,
+/* En contacto, mantener absolute incluso cuando scrolled */
 body:has(.contacto-hero) .navbar.scrolled,
 body.page-contacto .navbar.scrolled {
     position: absolute !important;
@@ -74,10 +71,10 @@ body.page-contacto .navbar.scrolled {
 }
 
 .navbar.scrolled .nav-container {
-    background: rgba(15, 20, 25, 0.65);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgb(var(--gt-oscuro-rgb) / max(0.65, var(--gt-opaco)));
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgb(var(--gt-velo-rgb) / 0.12);
     box-shadow: none;
 }
 
@@ -86,8 +83,7 @@ body.page-contacto .navbar.scrolled {
     top: 1rem;
 }
 
-/* En proyectos y contacto, mantener absolute incluso cuando scrolled */
-body:has(.proyectos-page) .navbar.scrolled.section-image,
+/* En contacto, mantener absolute incluso cuando scrolled */
 body:has(.contacto-hero) .navbar.scrolled.section-image,
 body.page-contacto .navbar.scrolled.section-image {
     position: absolute !important;
@@ -95,10 +91,10 @@ body.page-contacto .navbar.scrolled.section-image {
 }
 
 .navbar.scrolled.section-image .nav-container {
-    background: rgba(15, 20, 25, 0.65);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgb(var(--gt-oscuro-rgb) / max(0.65, var(--gt-opaco)));
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgb(var(--gt-velo-rgb) / 0.12);
 }
 
 .navbar.scrolled.section-dark {
@@ -106,8 +102,7 @@ body.page-contacto .navbar.scrolled.section-image {
     top: 1rem;
 }
 
-/* En proyectos y contacto, mantener absolute incluso cuando scrolled */
-body:has(.proyectos-page) .navbar.scrolled.section-dark,
+/* En contacto, mantener absolute incluso cuando scrolled */
 body:has(.contacto-hero) .navbar.scrolled.section-dark,
 body.page-contacto .navbar.scrolled.section-dark {
     position: absolute !important;
@@ -115,10 +110,10 @@ body.page-contacto .navbar.scrolled.section-dark {
 }
 
 .navbar.scrolled.section-dark .nav-container {
-    background: rgba(15, 20, 25, 0.65);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgb(var(--gt-oscuro-rgb) / max(0.65, var(--gt-opaco)));
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgb(var(--gt-velo-rgb) / 0.12);
 }
 
 /* Logo */
@@ -126,7 +121,7 @@ body.page-contacto .navbar.scrolled.section-dark {
     display: flex;
     align-items: center;
     text-decoration: none;
-    color: var(--geo-text);
+    color: var(--gt-texto);
     flex-shrink: 0;
 }
 
@@ -136,8 +131,6 @@ body.page-contacto .navbar.scrolled.section-dark {
     max-width: 200px;
     object-fit: contain;
     transition: filter 0.3s ease;
-    filter: brightness(0) invert(1) !important; /* Logo blanco por defecto en todas las secciones */
-    -webkit-filter: brightness(0) invert(1) !important; /* Safari compatibility */
 }
 
 /* Nav Links */
@@ -160,7 +153,7 @@ body.page-contacto .navbar.scrolled.section-dark {
 .nav-links a {
     display: block;
     padding: 0.5rem 0.875rem;
-    color: var(--geo-text);
+    color: var(--gt-texto);
     text-decoration: none;
     font-size: 0.95rem;
     font-weight: 500;
@@ -170,7 +163,7 @@ body.page-contacto .navbar.scrolled.section-dark {
 
 .nav-links a:hover,
 .nav-links a.active {
-    color: var(--geo-military-green);
+    color: var(--gt-acento);
 }
 
 /* Navbar transparente (inicio) - texto blanco */
@@ -178,17 +171,15 @@ body.page-contacto .navbar.scrolled.section-dark {
 body.page-home .navbar .logo-img,
 body.page-home .navbar:not(.scrolled) .logo-img,
 body.page-home .navbar.scrolled .logo-img {
-    filter: brightness(0) invert(1) !important; /* Logo blanco en inicio */
-    -webkit-filter: brightness(0) invert(1) !important; /* Safari compatibility */
 }
 
 .navbar:not(.scrolled) .nav-links a {
-    color: rgba(255, 255, 255, 0.95);
+    color: rgb(var(--gt-velo-rgb) / max(0.95, var(--gt-opaco)));
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
 .navbar:not(.scrolled) .nav-links a:hover {
-    color: #fff;
+    color: var(--gt-claro);
 }
 
 /* Dropdown Toggle */
@@ -200,7 +191,7 @@ body.page-home .navbar.scrolled .logo-img {
     background: none;
     border: none;
     padding: 0.5rem 0.875rem;
-    color: var(--geo-text);
+    color: var(--gt-texto);
     font-size: 0.95rem;
     font-weight: 500;
     cursor: pointer;
@@ -213,16 +204,16 @@ body.page-home .navbar.scrolled .logo-img {
 }
 
 .navbar:not(.scrolled) .nav-dropdown-toggle {
-    color: rgba(255, 255, 255, 0.95);
+    color: rgb(var(--gt-velo-rgb) / max(0.95, var(--gt-opaco)));
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
 .nav-dropdown-toggle:hover {
-    color: var(--geo-military-green);
+    color: var(--gt-acento);
 }
 
 .navbar:not(.scrolled) .nav-dropdown-toggle:hover {
-    color: #fff;
+    color: var(--gt-claro);
 }
 
 .nav-dropdown-toggle::after {
@@ -246,8 +237,8 @@ body.page-home .navbar.scrolled .logo-img {
     top: calc(100% + 0.5rem);
     left: 0;
     min-width: 240px;
-    background: #313131;
-    border: 1px solid var(--geo-border);
+    background: var(--gt-oscuro);
+    border: 1px solid var(--gt-borde);
     border-radius: 12px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
     padding: 0.5rem;
@@ -256,7 +247,7 @@ body.page-home .navbar.scrolled .logo-img {
     opacity: 0;
     visibility: hidden;
     transform: translateY(-10px);
-    transition: all 0.25s ease;
+    transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s ease;
     z-index: 1001;
 }
 
@@ -285,7 +276,7 @@ body.page-home .navbar.scrolled .logo-img {
     height: 12px;
     object-fit: cover;
     border-radius: 2px;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
+    box-shadow: 0 0 0 1px rgb(var(--gt-velo-rgb) / 0.2);
     display: block;
 }
 
@@ -302,7 +293,7 @@ body.page-home .navbar.scrolled .logo-img {
 
 .nav-lang-menu a[aria-current="page"] {
     font-weight: 600;
-    color: var(--geo-military-green);
+    color: var(--gt-acento);
 }
 
 .nav-lang-menu .nav-lang-option {
@@ -317,7 +308,7 @@ body.page-home .navbar.scrolled .logo-img {
     flex-shrink: 0;
     object-fit: cover;
     border-radius: 2px;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15);
+    box-shadow: 0 0 0 1px rgb(var(--gt-velo-rgb) / 0.15);
 }
 
 @media (min-width: 1101px) {
@@ -336,16 +327,16 @@ body.page-home .navbar.scrolled .logo-img {
 .nav-dropdown-menu a {
     display: block;
     padding: 0.75rem 1rem;
-    color: var(--geo-text);
+    color: var(--gt-texto);
     text-decoration: none;
     font-size: 0.9rem;
     border-radius: 8px;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .nav-dropdown-menu a:hover {
-    background: rgba(0, 0, 0, 0.06);
-    color: var(--geo-military-green);
+    background: rgb(var(--gt-oscuro-rgb) / 0.12);
+    color: var(--gt-acento);
 }
 
 /* Dropdown Item with Panel */
@@ -372,19 +363,20 @@ body.page-home .navbar.scrolled .logo-img {
     top: 0;
     left: calc(100% + 0.5rem);
     min-width: 280px;
-    background: #313131;
-    border: 1px solid var(--geo-border);
+    background: var(--gt-oscuro);
+    border: 1px solid var(--gt-borde);
     border-radius: 12px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
     padding: 1rem;
     opacity: 0;
     visibility: hidden;
     transform: translateX(-10px);
-    transition: all 0.25s ease;
+    transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s ease;
     z-index: 1002;
 }
 
 .nav-dropdown-item-with-panel:hover .nav-services-panel,
+.nav-dropdown-item-with-panel:focus-within .nav-services-panel,
 .nav-dropdown-item-with-panel.sub-open .nav-services-panel {
     opacity: 1;
     visibility: visible;
@@ -397,26 +389,26 @@ body.page-home .navbar.scrolled .logo-img {
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: var(--geo-text);
+    color: var(--gt-texto);
     padding-bottom: 0.75rem;
     margin-bottom: 0.75rem;
-    border-bottom: 1px solid var(--geo-border);
+    border-bottom: 1px solid var(--gt-borde);
 }
 
 .nav-services-panel a {
     display: block;
     padding: 0.625rem 0.75rem;
-    color: var(--geo-text);
+    color: var(--gt-texto);
     text-decoration: none;
     font-size: 0.875rem;
     border-radius: 6px;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
     margin-bottom: 0.25rem;
 }
 
 .nav-services-panel a:hover {
-    background: rgba(0, 0, 0, 0.06);
-    color: var(--geo-military-green);
+    background: rgb(var(--gt-oscuro-rgb) / 0.12);
+    color: var(--gt-acento);
 }
 
 /* Nav Actions */
@@ -434,13 +426,13 @@ body.page-home .navbar.scrolled .logo-img {
     gap: 0.2rem;
     padding: 0.2rem;
     border-radius: 9999px;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    background: rgba(0, 0, 0, 0.12);
+    border: 1px solid rgb(var(--gt-velo-rgb) / 0.35);
+    background: var(--gt-claro);
 }
 
 .navbar.scrolled .nav-lang-switch {
-    border-color: var(--geo-border);
-    background: rgba(0, 0, 0, 0.04);
+    border-color: var(--gt-borde);
+    background: var(--gt-claro);
 }
 
 .nav-lang-btn {
@@ -453,32 +445,32 @@ body.page-home .navbar.scrolled .logo-img {
     font-weight: 700;
     letter-spacing: 0.02em;
     text-decoration: none;
-    color: rgba(255, 255, 255, 0.85);
+    color: rgb(var(--gt-velo-rgb) / max(0.85, var(--gt-opaco)));
     border-radius: 9999px;
     transition: background 0.2s ease, color 0.2s ease;
 }
 
 .navbar:not(.scrolled) .nav-lang-btn {
-    color: rgba(255, 255, 255, 0.92);
+    color: rgb(var(--gt-velo-rgb) / max(0.92, var(--gt-opaco)));
 }
 
 .navbar.scrolled .nav-lang-btn {
-    color: var(--geo-text);
+    color: var(--gt-texto);
 }
 
 .nav-lang-btn:hover:not(.is-active) {
-    background: rgba(255, 255, 255, 0.12);
-    color: #fff;
+    background: rgb(var(--gt-velo-rgb) / 0.12);
+    color: var(--gt-claro);
 }
 
 .navbar.scrolled .nav-lang-btn:hover:not(.is-active) {
-    background: rgba(0, 0, 0, 0.06);
-    color: var(--geo-military-green);
+    background: rgb(var(--gt-oscuro-rgb) / 0.12);
+    color: var(--gt-acento);
 }
 
 .nav-lang-btn.is-active {
-    background: var(--geo-military-green);
-    color: #fff;
+    background: var(--gt-acento);
+    color: var(--gt-sobre-acento);
     cursor: default;
     pointer-events: none;
 }
@@ -503,20 +495,20 @@ body.page-home .navbar.scrolled .logo-img {
 .nav-hamburger-bar {
     width: 24px;
     height: 2px;
-    background: var(--geo-text);
+    background: var(--gt-texto);
     border-radius: 2px;
-    transition: all 0.3s ease;
+    transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease;
 }
 
 .navbar:not(.scrolled) .nav-hamburger-bar {
-    background: #fff;
+    background: var(--gt-claro);
 }
 
 /* Hamburger menu blanco en responsive */
 @media (max-width: 992px) {
     .navbar .nav-hamburger-bar,
     .navbar.scrolled .nav-hamburger-bar {
-        background: #fff !important;
+        background: var(--gt-claro) !important;
     }
 }
 
@@ -573,8 +565,8 @@ body.page-home .navbar.scrolled .logo-img {
         right: 1rem;
         flex-direction: column;
         align-items: stretch;
-        background: var(--geo-bg);
-        border: 1px solid var(--geo-border);
+        background: var(--gt-claro);
+        border: 1px solid var(--gt-borde);
         border-radius: 16px;
         padding: 0.75rem 0;
         max-height: calc(90vh - 80px);
@@ -612,7 +604,7 @@ body.page-home .navbar.scrolled .logo-img {
     /* El overlay se controla desde JavaScript con la clase .active */
 
     .nav-links > li {
-        border-bottom: 1px solid var(--geo-border);
+        border-bottom: 1px solid var(--gt-borde);
     }
 
     .nav-links > li:last-child {
@@ -660,8 +652,8 @@ body.page-home .navbar.scrolled .logo-img {
         max-height: min(400px, 50vh);
         padding: 0.5rem;
         margin: 0.5rem 1.25rem 0.5rem;
-        background: #313131;
-        border: 1px solid var(--geo-border);
+        background: var(--gt-oscuro);
+        border: 1px solid var(--gt-borde);
         border-radius: 12px;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
         display: flex;
@@ -675,12 +667,12 @@ body.page-home .navbar.scrolled .logo-img {
         font-size: 0.9rem;
         border-radius: 8px;
         line-height: 1.4;
-        transition: all 0.2s ease;
+        transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .nav-dropdown-menu a:hover {
-        background: rgba(0, 0, 0, 0.06);
-        color: var(--geo-military-green);
+        background: rgb(var(--gt-oscuro-rgb) / 0.12);
+        color: var(--gt-acento);
     }
 
     .nav-dropdown-item-with-panel > a::after {
@@ -715,7 +707,7 @@ body.page-home .navbar.scrolled .logo-img {
         border: none;
         border-radius: 0;
         box-shadow: none;
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        border-top: 1px solid rgb(var(--gt-velo-rgb) / 0.08);
         display: flex;
         flex-direction: column;
         align-items: stretch;
@@ -732,12 +724,12 @@ body.page-home .navbar.scrolled .logo-img {
         border-radius: 6px;
         line-height: 1.4;
         margin-bottom: 0.25rem;
-        transition: all 0.2s ease;
+        transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .nav-services-panel a:hover {
-        background: rgba(0, 0, 0, 0.06);
-        color: var(--geo-military-green);
+        background: rgb(var(--gt-oscuro-rgb) / 0.12);
+        color: var(--gt-acento);
     }
 
     .nav-services-panel a:last-child {
@@ -827,7 +819,6 @@ body.page-home .navbar.scrolled .logo-img {
     body.page-contacto .navbar.scrolled .logo-img {
         height: 40px;
         max-width: 180px;
-        filter: brightness(0) invert(1) !important; /* Logo blanco en responsive */
     }
 
     /* Ajustar posición del menú móvil en móviles pequeños */
@@ -876,7 +867,6 @@ body.page-home .navbar.scrolled .logo-img {
     body.page-contacto .navbar.scrolled .logo-img {
         height: 34px;
         max-width: 140px;
-        filter: brightness(0) invert(1) !important; /* Logo blanco en responsive */
     }
 }
 
@@ -893,9 +883,6 @@ body.page-home .navbar.scrolled .logo-img {
     body.page-blog .navbar .logo-img,
     body.page-blog .navbar.scrolled .logo-img,
     body.page-contacto .navbar .logo-img,
-    body.page-contacto .navbar.scrolled .logo-img,
-    body:has(.proyectos-page) .navbar .logo-img,
-    body:has(.proyectos-page) .navbar.scrolled .logo-img {
-        filter: brightness(0) invert(1) !important; /* Logo blanco siempre en responsive */
+    body.page-contacto .navbar.scrolled .logo-img {
     }
 }

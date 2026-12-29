@@ -35,4 +35,11 @@ __pycache__/
 *.pyc
 
 # Archivos locales no versionados del proyecto
-proyectos/
+/proyectos/
+test-results/
+playwright-report/
+.lighthouseci/
+
+# Usuarios de Authelia: contraseñas cifradas, nunca en git
+users.yml
+.build/

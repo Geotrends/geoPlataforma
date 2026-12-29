@@ -1,0 +1,249 @@
+# Entorno local de la v2: sitio en nginx, CMS (Strapi), Postgres y almacenamiento S3.
+# Uso: cp .env.example .env && docker compose up -d --build   (guía: docs/v2/DOCKER.md)
+# Solo para desarrollo: en producción S3 es AWS y las credenciales salen del rol de la EC2.
+name: geotrends
+
+services:
+  web:
+    build:
+      context: .
+      args:
+        SOURCE_COMMIT: ${SOURCE_COMMIT:-desarrollo}
+    image: geotrends-web:dev
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  cms:
+    build: ./cms
+    image: geotrends-cms:dev
+    environment:
+      DATABASE_HOST: postgres
+      DATABASE_NAME: ${POSTGRES_DB:?copia .env.example a .env}
+      DATABASE_USERNAME: ${POSTGRES_USER:?copia .env.example a .env}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?copia .env.example a .env}
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?copia .env.example a .env}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?copia .env.example a .env}
+      S3_ENDPOINT: http://s3:8333
+      S3_MEDIA_BUCKET: ${S3_MEDIA_BUCKET:-geotrends-media}
+      # s3.localhost lo resuelve el navegador (equipo local) y el servicio de respaldos (alias de la red de Docker); con el puerto 8333
+      S3_PUBLIC_URL: ${S3_PUBLIC_URL:-http://s3.localhost:${S3_PORT:-8333}/${S3_MEDIA_BUCKET:-geotrends-media}}
+      STRAPI_PLUGIN_I18N_INIT_LOCALE_CODE: es
+      APP_KEYS: ${CMS_APP_KEYS:?copia .env.example a .env}
+      API_TOKEN_SALT: ${CMS_API_TOKEN_SALT:?copia .env.example a .env}
+      ADMIN_JWT_SECRET: ${CMS_ADMIN_JWT_SECRET:?copia .env.example a .env}
+      TRANSFER_TOKEN_SALT: ${CMS_TRANSFER_TOKEN_SALT:?copia .env.example a .env}
+      ENCRYPTION_KEY: ${CMS_ENCRYPTION_KEY:?copia .env.example a .env}
+      RESPALDOS_URL: http://respaldos:8090
+      # Con el perfil «publicar»: la vista previa (con borradores) se ve en este puerto
+      PREVIEW_URL: http://localhost:${PREVIA_PORT:-8083}
+      # Con valor, al panel solo se entra por Authelia (perfil «acceso»); vacío, Strapi usa su propio login
+      ACCESO_CMS_SECRETO: ${ACCESO_CMS_SECRETO:-}
+      ACCESO_URL: https://acceso.geotrends.localhost:${ACCESO_PORT:-8443}
+      ACCESO_CMS_URL: https://cms.geotrends.localhost:${ACCESO_PORT:-8443}
+      ACCESO_PRIMER_CORREO: ${ACCESO_PRIMER_CORREO:-}
+      ACCESO_PRIMER_NOMBRE: ${ACCESO_PRIMER_NOMBRE:-}
+      RESPALDOS_SECRETO: ${RESPALDOS_SECRETO:-desarrollo}
+    volumes:
+      # Lista de personas (users.yml): la escribe la pantalla «Personas» y la lee Authelia
+      - ${ACCESO_USERS_DIR:-./.build/usuarios}:/acceso
+    ports:
+      - "127.0.0.1:${CMS_PORT:-1337}:1337"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      s3-init:
+        condition: service_completed_successfully
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  # Respalda Postgres en S3 y construye el sitio (botón «Publicar sitio» de Strapi). Perfil: docker compose --profile publicar up -d
+  # El sitio publicado queda en el volumen «sitio» y se ve en http://localhost:8082 (nginx de solo lectura).
+  respaldos:
+    build:
+      context: .
+      dockerfile: respaldos/Dockerfile
+    image: geotrends-respaldos:dev
+    profiles: [publicar]
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ${POSTGRES_DB:?copia .env.example a .env}
+      PGUSER: respaldos
+      PGPASSWORD: ${RESPALDOS_CLAVE_BD:-desarrollo}
+      RESPALDOS_SECRETO: ${RESPALDOS_SECRETO:-desarrollo}
+      S3_ENDPOINT: http://s3:8333
+      S3_BACKUPS_BUCKET: ${S3_BACKUPS_BUCKET:-geotrends-backups}
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?copia .env.example a .env}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?copia .env.example a .env}
+      SITIO_VERSION_URL: http://sitio:8080/version.json
+      # Token «Personalizado» con el único permiso sitio → find (se crea en el panel de Strapi y se pone en .env)
+      CMS_URL: http://cms:1337
+      CMS_TOKEN: ${CMS_TOKEN_BUILD:-}
+      SITIO_DIR: /sitio
+      PREVIA_DIR: /sitio-previa
+      SOURCE_COMMIT: ${SOURCE_COMMIT:-desarrollo}
+    volumes:
+      - sitio:/sitio
+      - sitio-previa:/sitio-previa
+    read_only: true
+    tmpfs: ['/tmp:uid=1000,gid=1000,mode=0700,size=512m']
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      s3-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # El sitio que arma «respaldos»: nginx de solo lectura sobre el volumen (igual que en producción)
+  sitio:
+    build:
+      context: .
+      target: servidor
+    image: geotrends-web:servidor
+    profiles: [publicar]
+    ports:
+      - "127.0.0.1:${SITIO_PORT:-8082}:8080"
+    volumes:
+      - sitio:/srv/volumen:ro
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  # Vista previa: el mismo sitio construido con los borradores (en producción va detrás de Authelia)
+  previa:
+    # Misma imagen que «sitio» (la construye ese servicio); construirla dos veces a la vez falla con «already exists»
+    image: geotrends-web:servidor
+    depends_on: [sitio]
+    profiles: [publicar]
+    ports:
+      - "127.0.0.1:${PREVIA_PORT:-8083}:8080"
+    volumes:
+      - sitio-previa:/srv/volumen:ro
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17.12-alpine3.24
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?copia .env.example a .env}
+      POSTGRES_USER: ${POSTGRES_USER:?copia .env.example a .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copia .env.example a .env}
+      RESPALDOS_CLAVE: ${RESPALDOS_CLAVE_BD:-desarrollo}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      # Crea el usuario de solo lectura de los respaldos la primera vez que se crea la base
+      - ./docker/postgres/lector.sh:/docker-entrypoint-initdb.d/20-lector.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  # SeaweedFS hace de S3. MinIO dejó de publicar imágenes Docker.
+  s3:
+    image: chrislusf/seaweedfs:4.58
+    command: server -dir=/data -ip=s3 -ip.bind=0.0.0.0 -s3 -s3.port=8333 -volume.max=20 -master.volumeSizeLimitMB=1024
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?copia .env.example a .env}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?copia .env.example a .env}
+    ports:
+      - "127.0.0.1:${S3_PORT:-8333}:8333"
+    networks:
+      default:
+        aliases: [s3.localhost]
+    volumes:
+      - s3-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8333/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    restart: unless-stopped
+
+  # Crea los buckets con versionado y termina
+  s3-init:
+    image: amazon/aws-cli:2.44.2
+    entrypoint: ["/bin/sh", "/init-buckets.sh"]
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?copia .env.example a .env}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?copia .env.example a .env}
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://s3:8333
+      MEDIA_BUCKET: ${S3_MEDIA_BUCKET:-geotrends-media}
+      BUCKETS: ${S3_MEDIA_BUCKET:-geotrends-media} ${S3_BACKUPS_BUCKET:-geotrends-backups}
+    volumes:
+      - ./docker/s3/init-buckets.sh:/init-buckets.sh:ro
+    depends_on:
+      s3:
+        condition: service_healthy
+
+  # Acceso con doble factor, igual que en producción: docker compose --profile acceso up -d
+  traefik:
+    image: traefik:v3.7.22
+    profiles: [acceso]
+    command:
+      - --entrypoints.web.address=:8443
+      - --providers.file.filename=/acceso.yml
+    environment: &acceso
+      ACCESO_DOMINIO: geotrends.localhost
+      ACCESO_HOST: acceso.geotrends.localhost
+      ACCESO_CMS_HOST: cms.geotrends.localhost
+      ACCESO_PREVIEW_HOST: preview.geotrends.localhost
+      ACCESO_PUERTO: ":${ACCESO_PORT:-8443}"
+      ACCESO_CMS_SECRETO: ${ACCESO_CMS_SECRETO:-}
+    volumes:
+      - ./docker/traefik/acceso.yml:/acceso.yml:ro
+    ports:
+      - "127.0.0.1:${ACCESO_PORT:-8443}:8443"
+    depends_on:
+      authelia:
+        condition: service_healthy
+    restart: unless-stopped
+
+  authelia:
+    image: authelia/authelia:4.39.28
+    command: [authelia, --config, /config/configuration.yml, --config, /config/notificador.yml]
+    profiles: [acceso]
+    environment:
+      <<: *acceso
+      X_AUTHELIA_CONFIG_FILTERS: template
+      AUTHELIA_SESSION_SECRET: ${ACCESO_SESSION_SECRET:-}
+      AUTHELIA_STORAGE_ENCRYPTION_KEY: ${ACCESO_STORAGE_KEY:-}
+      AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET: ${ACCESO_JWT_SECRET:-}
+    volumes:
+      - ./docker/authelia/configuration.yml:/config/configuration.yml:ro
+      - ./docker/authelia/assets:/config/assets:ro
+      - ./docker/authelia/notificador-archivo.yml:/config/notificador.yml:ro
+      - ${ACCESO_USERS_DIR:-./.build/usuarios}:/users
+      - authelia-data:/data
+    # users.yml es del usuario de Strapi; Authelia lo actualiza cuando alguien cambia su contraseña
+    cap_drop: [ALL]
+    cap_add: [DAC_OVERRIDE]
+    security_opt: ["no-new-privileges:true"]
+    # Strapi crea la lista de personas la primera vez
+    depends_on:
+      cms:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  authelia-data:
+  sitio:
+  sitio-previa:
+  postgres-data:
+  s3-data:

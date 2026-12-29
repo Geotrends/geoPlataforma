@@ -1,0 +1,33 @@
+{
+  "collectionName": "componentes_pagina_seccion",
+  "info": {
+    "displayName": "Sección"
+  },
+  "options": {},
+  "attributes": {
+    "nombre": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "clave": {
+      "type": "string",
+      "required": true,
+      "regex": "^[a-z0-9-]+$"
+    },
+    "textos": {
+      "type": "component",
+      "repeatable": true,
+      "component": "pagina.texto"
+    },
+    "imagenes": {
+      "type": "component",
+      "repeatable": true,
+      "component": "pagina.imagen"
+    },
+    "grupos": {
+      "type": "component",
+      "repeatable": true,
+      "component": "pagina.grupo"
+    }
+  }
+}

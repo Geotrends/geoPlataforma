@@ -1,11 +1,23 @@
 /**
- * Vídeos decorativos (autoplay + muted): por defecto no descargan hasta estar cerca del viewport.
+ * Vídeos decorativos (muted): no descargan hasta estar cerca del viewport y se pausan al salir.
+ * Los que están bajo el primer pantallazo no llevan autoplay en el HTML: con autoplay Chrome ignora preload="none".
  * En la home, el hero y el vídeo IoT (sección Geotrends) cargan siempre de inmediato.
  * Expone window.geoLazyVideosRefresh() por si el layout cambia (p. ej. filtros en proyectos).
  * Garantiza reproducción en Safari/iOS/Android: muted + playsinline + reintento al hacerse visibles.
  */
 (function () {
     var ROOT_MARGIN = '180px 0px';
+
+    /**
+     * Movimiento: se respeta prefers-reduced-motion y Save-Data (arrancan en pausa, con el poster visible)
+     * y siempre hay un botón para pausar/reproducir los vídeos decorativos (WCAG 2.2.2).
+     */
+    var reduceMotionMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    var motionPaused = !!((reduceMotionMq && reduceMotionMq.matches) || (conn && conn.saveData));
+    var toggleBtn = null;
+    /** El navegador rechazó el autoplay (p. ej. iPhone en modo de bajo consumo): se reanuda con el primer toque. */
+    var autoplayBlocked = false;
 
     /** Siempre con prioridad: mismo comportamiento en cualquier tamaño de pantalla. */
     function isEagerPriorityVideo(v) {
@@ -44,15 +56,21 @@
         v.setAttribute('playsinline', '');
         v.setAttribute('webkit-playsinline', 'true');
         v.playsInline = true;
-        v.setAttribute('autoplay', '');
         v.loop = true;
         // Evita que controles nativos o PiP interrumpan el loop decorativo
         v.removeAttribute('controls');
         v.disablePictureInPicture = true;
     }
 
+    /** Los posters de vídeos fuera de pantalla viven en data-poster: se asignan al acercarse (no pesan en la carga inicial). */
+    function applyPoster(v) {
+        if (v && v.dataset && v.dataset.poster && !v.getAttribute('poster')) {
+            v.setAttribute('poster', v.dataset.poster);
+        }
+    }
+
     function tryPlay(v) {
-        if (!v) return;
+        if (!v || motionPaused) return;
         prepareForAutoplay(v);
         try {
             var p = v.play();
@@ -63,7 +81,9 @@
                         if (isEffectivelyHidden(v)) return;
                         prepareForAutoplay(v);
                         var p2 = v.play();
-                        if (p2 && typeof p2.catch === 'function') p2.catch(function () {});
+                        if (p2 && typeof p2.catch === 'function') p2.catch(function (e) {
+                            if (e && e.name === 'NotAllowedError') setAutoplayBlocked(true);
+                        });
                     }, 120);
                 });
             }
@@ -79,6 +99,13 @@
         if (!v) return;
         opts = opts || {};
         prepareForAutoplay(v);
+        applyPoster(v);
+        if (motionPaused) {
+            // Sin reproducir ni descargar más allá del poster; el botón de movimiento lo reactiva
+            v.removeAttribute('autoplay');
+            try { v.pause(); } catch (e) {}
+            return;
+        }
         v.dataset.lazyActivated = '1';
         v.preload = 'auto';
         if (!opts.skipLoad) {
@@ -98,6 +125,8 @@
             } catch (e) {}
             return;
         }
+        if (isNearViewport(v)) applyPoster(v);
+        if (motionPaused) return;
         if (v.dataset.lazyActivated === '1') {
             // Ya activado: si está visible y pausado (p. ej. tras cambiar de pestaña), reanudar
             if (v.paused) tryPlay(v);
@@ -108,19 +137,83 @@
 
     function collect() {
         return Array.prototype.slice.call(
-            document.querySelectorAll('video[autoplay][muted], video.proyecto-card-video')
+            document.querySelectorAll('video[muted]')
         );
+    }
+
+    function setAutoplayBlocked(blocked) {
+        if (autoplayBlocked === blocked) return;
+        autoplayBlocked = blocked;
+        renderToggle();
+    }
+
+    /** Dentro de un gesto iOS sí permite play(), también en modo de bajo consumo. */
+    function resumeBlocked() {
+        if (!autoplayBlocked || motionPaused) return;
+        setAutoplayBlocked(false);
+        collect().filter(isNearViewport).forEach(tryActivate);
+    }
+
+    function isStopped() {
+        return motionPaused || autoplayBlocked;
+    }
+
+    function motionLabel() {
+        return isStopped() ? window.GEO_TEXTOS.videosReproducir : window.GEO_TEXTOS.videosPausar;
+    }
+
+    function renderToggle() {
+        if (!toggleBtn) return;
+        toggleBtn.setAttribute('aria-pressed', isStopped() ? 'true' : 'false');
+        toggleBtn.setAttribute('aria-label', motionLabel());
+        toggleBtn.title = motionLabel();
+        toggleBtn.innerHTML = isStopped()
+            ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'
+            : '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+    }
+
+    function setMotionPaused(paused) {
+        motionPaused = paused;
+        renderToggle();
+        if (paused) {
+            collect().forEach(function (v) { try { v.pause(); } catch (e) {} });
+        } else {
+            collect().forEach(function (v) {
+                if (isEagerPriorityVideo(v)) activateVideo(v, { skipLoad: false });
+                else tryActivate(v);
+            });
+        }
+    }
+
+    function createToggle() {
+        toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'motion-toggle';
+        toggleBtn.addEventListener('click', function () {
+            if (autoplayBlocked && !motionPaused) resumeBlocked();
+            else setMotionPaused(!motionPaused);
+        });
+        document.body.appendChild(toggleBtn);
+        renderToggle();
     }
 
     function init() {
         var videos = collect();
         if (!videos.length) return;
+        createToggle();
+        ['touchend', 'click', 'keydown'].forEach(function (type) {
+            document.addEventListener(type, function (e) {
+                // El botón de movimiento atiende su propio clic
+                if (toggleBtn.contains(e.target)) return;
+                resumeBlocked();
+            }, { passive: true });
+        });
 
         var lazyList = [];
         videos.forEach(function (v) {
             prepareForAutoplay(v);
             if (isEagerPriorityVideo(v)) {
-                v.preload = 'auto';
+                if (!motionPaused) v.preload = 'auto';
                 activateVideo(v, { skipLoad: true });
             } else {
                 v.preload = 'none';
@@ -131,6 +224,7 @@
         function onIntersect(entries) {
             entries.forEach(function (entry) {
                 if (entry.isIntersecting) tryActivate(entry.target);
+                else if (!entry.target.paused) entry.target.pause();
             });
         }
 
@@ -145,8 +239,14 @@
 
         lazyList.forEach(function (v) {
             tryActivate(v);
-            if (io && v.dataset.lazyActivated !== '1') io.observe(v);
         });
+
+        // Observar todos (también los prioritarios) para pausarlos al salir de pantalla
+        if (io) {
+            videos.forEach(function (v) {
+                io.observe(v);
+            });
+        }
 
         if (!io) {
             lazyList.forEach(function (v) {
@@ -158,7 +258,7 @@
         document.addEventListener('visibilitychange', function () {
             if (document.hidden) return;
             collect().forEach(function (v) {
-                if (!isEffectivelyHidden(v) && v.paused) tryPlay(v);
+                if (v.dataset.lazyActivated === '1' && isNearViewport(v) && !isEffectivelyHidden(v) && v.paused) tryPlay(v);
             });
         });
     }
@@ -170,12 +270,12 @@
     window.geoLazyVideosRefresh = function (root) {
         var scope = root && root.querySelectorAll ? root : document;
         var list = scope.querySelectorAll
-            ? scope.querySelectorAll('video[autoplay][muted], video.proyecto-card-video')
+            ? scope.querySelectorAll('video[muted]')
             : collect();
         Array.prototype.forEach.call(list, function (v) {
             tryActivate(v);
             // Si ya estaba activado y ahora es visible, forzar play
-            if (!isEffectivelyHidden(v) && v.dataset.lazyActivated === '1') {
+            if (!isEffectivelyHidden(v) && isNearViewport(v) && v.dataset.lazyActivated === '1') {
                 tryPlay(v);
             }
         });

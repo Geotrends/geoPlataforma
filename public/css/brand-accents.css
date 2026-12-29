@@ -1,0 +1,114 @@
+/* Geotrends — acentos de marca (se carga al final de index.css para ordenar la cascada heredada).
+   Mobile-first: estilos base para móvil; @media (min-width) para escritorio. */
+
+/* Footer: velo Verde Bosque sobre el video (sin degradado de negro) */
+.footer-overlay {
+  background: rgba(58, 81, 59, 0.9);
+}
+.footer-proyectos .footer-overlay,
+.footer-proyectos .footer-bg-fallback {
+  background: var(--gt-verde-bosque);
+}
+.footer a:hover,
+.footer a:focus-visible {
+  color: var(--gt-lime);
+}
+
+/* Banner de cookies: siempre sobre fondo oscuro */
+.cookie-banner a {
+  color: var(--gt-lime);
+  text-decoration: underline;
+}
+
+/* Enlaces de texto sobre oscuro: Tech Lime subrayado (Spatial Blue no alcanza 4,5:1) */
+.contacto-page a:not([class]),
+.contacto-email-link,
+.about-page p a {
+  color: var(--gt-enlace);
+  text-decoration: underline;
+}
+
+/* Footer: siempre sobre fondo oscuro (Verde Bosque; Tierra oscuro en el tema claro) */
+html:not([data-theme="dark"]) .footer,
+html:not([data-theme="dark"]) .footer :is(.footer-overlay, .footer-bg-fallback) {
+  background: var(--gt-tierra-oscuro) !important;
+}
+html .footer a {
+  color: var(--gt-claro);
+}
+html .footer a:hover,
+html .footer a:focus-visible {
+  color: var(--gt-lime);
+}
+
+/* Navbar: cristal oscuro en el tema oscuro y blanco en el claro (tokens --gt-navbar-* de brand.css) */
+.navbar .nav-container {
+  --gt-texto: var(--gt-navbar-texto);
+  --gt-acento: var(--gt-navbar-activo);
+}
+html:not([data-theme="dark"]) .navbar .nav-container,
+html:not([data-theme="dark"]) .navbar.scrolled .nav-container,
+html:not([data-theme="dark"]) .navbar.scrolled.section-image .nav-container,
+html:not([data-theme="dark"]) .navbar.scrolled.section-dark .nav-container {
+  background: var(--gt-navbar) !important;
+}
+html:not([data-theme="dark"]) .navbar .nav-dropdown-menu,
+html:not([data-theme="dark"]) .navbar.nav-mobile-open .nav-links {
+  background: var(--gt-superficie) !important;
+}
+html:not([data-theme="dark"]) .navbar .nav-links > li > a,
+html:not([data-theme="dark"]) .navbar .nav-links > li > .nav-dropdown-toggle {
+  color: var(--gt-navbar-texto);
+}
+
+/* ---- Navbar unificado (todas las páginas, ambos temas) ----
+   Las páginas de Contacto, Nosotros, Blog, Servicios, etc. traían reglas propias (franja blanca, bordes, sombras).
+   Aquí se anulan: en todo el sitio es la misma píldora. */
+html body .navbar,
+html body .navbar.scrolled,
+html body .navbar.scrolled.section-image,
+html body .navbar.scrolled.section-dark {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html body .navbar .nav-container,
+html body .navbar.scrolled .nav-container {
+  background: var(--gt-navbar) !important;
+  border: 1px solid var(--gt-navbar-borde) !important;
+  border-radius: 50px !important;
+  box-shadow: var(--gt-navbar-sombra) !important;
+}
+/* Nosotros lleva un video detrás: en oscuro la píldora va casi opaca */
+html[data-theme="dark"] body.page-about .navbar .nav-container {
+  background: var(--gt-navbar) !important;
+  border: 1px solid var(--gt-grid-gray) !important;
+}
+html body .navbar .nav-hamburger-bar,
+html body .navbar.scrolled .nav-hamburger-bar {
+  background: var(--gt-navbar-texto) !important;
+}
+html body .navbar .nav-theme-btn,
+html body .navbar.scrolled .nav-theme-btn {
+  color: var(--gt-navbar-texto) !important;
+  background: transparent !important;
+  border: 1px solid var(--gt-borde) !important;
+}
+html body .navbar .nav-theme-btn:hover,
+html body .navbar.scrolled .nav-theme-btn:hover {
+  background: var(--gt-acento-hover-bg) !important;
+}
+@media (min-width: 901px) {
+  html body .navbar .nav-links > li > a,
+  html body .navbar.scrolled .nav-links > li > a,
+  html body .navbar .nav-links > li > .nav-dropdown-toggle,
+  html body .navbar.scrolled .nav-links > li > .nav-dropdown-toggle {
+    color: var(--gt-navbar-texto) !important;
+  }
+  html body .navbar .nav-links > li > a.active,
+  html body .navbar .nav-links > li > a[aria-current="page"] {
+    color: var(--gt-navbar-activo) !important;
+  }
+}

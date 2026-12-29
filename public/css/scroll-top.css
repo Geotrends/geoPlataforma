@@ -5,10 +5,10 @@
     right: 2rem;
     width: 50px;
     height: 50px;
-    background: rgba(49, 49, 49, 0.85);
+    background: rgb(var(--gt-oscuro-rgb) / max(0.85, var(--gt-opaco)));
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgb(var(--gt-velo-rgb) / 0.1);
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -18,7 +18,7 @@
     opacity: 0;
     visibility: hidden;
     transform: translateY(20px);
-    transition: all 0.3s ease;
+    transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
@@ -29,7 +29,7 @@
 }
 
 .scroll-top-btn:hover {
-    background: rgba(49, 49, 49, 0.95);
+    background: rgb(var(--gt-oscuro-rgb) / max(0.95, var(--gt-opaco)));
     transform: translateY(-3px);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
 }
@@ -41,7 +41,7 @@
 .scroll-top-btn svg {
     width: 24px;
     height: 24px;
-    stroke: #fff;
+    stroke: var(--gt-claro);
     fill: none;
     transition: transform 0.2s ease;
 }
@@ -52,18 +52,18 @@
 
 /* Modo claro */
 html:not([data-theme="dark"]) .scroll-top-btn {
-    background: rgba(255, 255, 255, 0.9);
-    border: 1px solid rgba(0, 0, 0, 0.1);
+    background: rgb(var(--gt-velo-rgb) / max(0.9, var(--gt-opaco)));
+    border: 1px solid var(--gt-borde);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 html:not([data-theme="dark"]) .scroll-top-btn:hover {
-    background: rgba(255, 255, 255, 0.95);
+    background: rgb(var(--gt-velo-rgb) / max(0.95, var(--gt-opaco)));
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
 }
 
 html:not([data-theme="dark"]) .scroll-top-btn svg {
-    stroke: #313131;
+    stroke: var(--gt-gris-profundo);
     fill: none;
 }
 
@@ -79,5 +79,75 @@ html:not([data-theme="dark"]) .scroll-top-btn svg {
     .scroll-top-btn svg {
         width: 20px;
         height: 20px;
+    }
+}
+
+/* Botón flotante de WhatsApp: abajo a la derecha; el de volver arriba se apila encima */
+.whatsapp-flotante {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--gt-verde-bosque);
+    color: var(--gt-claro);
+    border: 1px solid rgb(var(--gt-claro-rgb) / 0.35);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    z-index: 999;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.whatsapp-flotante svg {
+    width: 28px;
+    height: 28px;
+    fill: currentColor;
+}
+
+.whatsapp-flotante:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+
+.whatsapp-flotante:focus-visible {
+    outline: 3px solid var(--gt-lime);
+    outline-offset: 3px;
+}
+
+[data-theme="dark"] .whatsapp-flotante {
+    background: var(--gt-lime);
+    color: var(--gt-gris-profundo);
+    border-color: rgba(60, 60, 59, 0.35);
+}
+
+/* Con el botón de WhatsApp abajo, el de volver arriba sube un lugar */
+body:has(.whatsapp-flotante) .scroll-top-btn {
+    bottom: calc(2rem + 52px + 12px);
+}
+
+@media (max-width: 768px) {
+    .whatsapp-flotante {
+        bottom: 1.5rem;
+        right: 1.5rem;
+        width: 46px;
+        height: 46px;
+    }
+
+    .whatsapp-flotante svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    body:has(.whatsapp-flotante) .scroll-top-btn {
+        bottom: calc(1.5rem + 46px + 10px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .whatsapp-flotante {
+        transition: none;
     }
 }

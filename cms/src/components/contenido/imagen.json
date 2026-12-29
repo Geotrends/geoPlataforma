@@ -1,0 +1,10 @@
+{
+  "collectionName": "componentes_contenido_imagenes",
+  "info": { "displayName": "Imagen", "icon": "picture", "description": "Imagen con texto alternativo y pie opcional" },
+  "options": {},
+  "attributes": {
+    "imagen": { "type": "media", "multiple": false, "required": true, "allowedTypes": ["images"] },
+    "alternativo": { "type": "string", "required": true, "maxLength": 160 },
+    "pie": { "type": "string", "maxLength": 200 }
+  }
+}

@@ -1,4 +1,5 @@
 /* Index Home - importa estilos por sección (carpeta home) */
+@import url('brand.css');
 @import url('home/base.css');
 @import url('navbar/navbar.css');
 @import url('theme.css');
@@ -7,9 +8,12 @@
 @import url('home/wind.css');
 @import url('home/tech.css');
 @import url('home/process.css');
+@import url('home/projects.css');
 @import url('home/dashboard.css');
 @import url('home/faq.css');
 @import url('home/join-team.css');
 @import url('home/footer.css');
 @import url('scroll-top.css');
 @import url('responsive.css');
+@import url('brand-accents.css');
+@import url('brand-light.css');

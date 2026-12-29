@@ -1,8 +1,8 @@
-/* Footer - fondo con animación del hero + blur */
+/* Footer - fondo con el vídeo del hero */
 .footer {
     position: relative;
     width: 100%;
-    color: rgba(255, 255, 255, 0.9);
+    color: rgb(var(--gt-velo-rgb) / max(0.9, var(--gt-opaco)));
     overflow: hidden;
     border-top: none;
     box-shadow: none;
@@ -12,7 +12,7 @@
     display: none;
 }
 
-/* Contenedor del fondo (misma animación que el hero, con blur) */
+/* Contenedor del fondo (misma animación que el hero) */
 .footer-bg {
     position: absolute;
     inset: 0;
@@ -28,53 +28,8 @@
     position: absolute;
     inset: 0;
     z-index: 0;
-    background-image:
-        linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.6) 50%, rgba(0, 0, 0, 0.8) 100%),
-        url('https://images.unsplash.com/photo-1514565131-fce0801e5785?w=1920&q=80');
-    background-size: cover;
-    background-position: center;
+    background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.6) 50%, rgba(0, 0, 0, 0.8) 100%);
     pointer-events: none;
-}
-
-/* Contenedor del video de fondo */
-.footer-video-container {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-/* Video de fondo con blur más fuerte que en el hero */
-.footer-video-bg {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 100vw;
-    height: 100vh;
-    min-width: 100%;
-    min-height: 100%;
-    transform: translate(-50%, -50%);
-    object-fit: cover;
-    pointer-events: none;
-    filter: blur(12px);
-    -webkit-filter: blur(12px);
-}
-
-@media (min-aspect-ratio: 16/9) {
-    .footer-video-bg {
-        width: 100vw;
-        height: calc(100vw * 9 / 16);
-    }
-}
-
-@media (max-aspect-ratio: 16/9) {
-    .footer-video-bg {
-        width: calc(100vh * 16 / 9);
-        height: 100vh;
-    }
 }
 
 /* Video hero en footer (sustituye animación Luma) */
@@ -145,7 +100,7 @@
 .footer-col-title {
     font-size: 0.8rem;
     font-weight: 700;
-    color: rgba(255, 255, 255, 0.95);
+    color: rgb(var(--gt-velo-rgb) / max(0.95, var(--gt-opaco)));
     margin-top: 0.75rem;
     margin-bottom: 0.25rem;
     text-transform: uppercase;
@@ -164,17 +119,17 @@
 }
 
 .footer-logo-img {
-    height: 56px;
-    width: auto;
-    max-width: 320px;
+    width: 200px; /* mínimo del manual: 177 px para logotipo + tagline */
+    height: auto;
+    max-width: 100%;
+    max-height: 100px;
     object-fit: contain;
     display: block;
-    filter: brightness(0) invert(1);
 }
 
 .footer-desc {
     font-size: 0.75rem;
-    color: rgba(255, 255, 255, 0.85);
+    color: rgb(var(--gt-velo-rgb) / max(0.85, var(--gt-opaco)));
     line-height: 1.35;
     margin-bottom: 0.375rem;
 }
@@ -189,8 +144,8 @@
     height: 40px;
     border-radius: 50%;
     background: transparent;
-    border: 2px solid rgba(255, 255, 255, 0.4);
-    color: rgba(255, 255, 255, 0.95);
+    border: 2px solid rgb(var(--gt-velo-rgb) / 0.4);
+    color: rgb(var(--gt-velo-rgb) / max(0.95, var(--gt-opaco)));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -198,9 +153,9 @@
 }
 
 .footer-social-link:hover {
-    background: rgba(255, 255, 255, 0.2);
-    color: #fff;
-    border-color: rgba(255, 255, 255, 0.6);
+    background: rgb(var(--gt-velo-rgb) / 0.2);
+    color: var(--gt-claro);
+    border-color: rgb(var(--gt-velo-rgb) / 0.6);
 }
 
 .footer-links {
@@ -214,33 +169,33 @@
 }
 
 .footer-links a {
-    color: rgba(255, 255, 255, 0.85);
+    color: rgb(var(--gt-velo-rgb) / max(0.85, var(--gt-opaco)));
     text-decoration: none;
     font-size: 0.75rem;
     transition: color 0.2s ease;
 }
 
 .footer-links a:hover {
-    color: rgba(255, 255, 255, 0.95);
+    color: rgb(var(--gt-velo-rgb) / max(0.95, var(--gt-opaco)));
 }
 
 .footer-hours {
     font-size: 0.85rem;
-    color: rgba(255, 255, 255, 0.9);
+    color: rgb(var(--gt-velo-rgb) / max(0.9, var(--gt-opaco)));
     margin-bottom: 0.25rem;
     line-height: 1.35;
 }
 
 .footer-hours-text {
     font-size: 0.75rem;
-    color: rgba(255, 255, 255, 0.75);
+    color: rgb(var(--gt-claro-rgb) / max(0.82, var(--gt-opaco)));
     margin-bottom: 0.75rem;
     line-height: 1.35;
 }
 
 .footer-address {
     font-size: 0.85rem;
-    color: rgba(255, 255, 255, 0.9);
+    color: rgb(var(--gt-velo-rgb) / max(0.9, var(--gt-opaco)));
     line-height: 1.4;
     margin: 0 0 0.5rem 0;
 }
@@ -249,14 +204,14 @@
     display: inline-block;
     font-size: 0.75rem;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.9);
+    color: rgb(var(--gt-velo-rgb) / max(0.9, var(--gt-opaco)));
     text-decoration: none;
     margin-bottom: 0.75rem;
     transition: color 0.2s ease, transform 0.2s ease;
 }
 
 .footer-map-link:hover {
-    color: rgba(255, 255, 255, 0.98);
+    color: rgb(var(--gt-velo-rgb) / max(0.98, var(--gt-opaco)));
     text-decoration: underline;
 }
 
@@ -266,28 +221,28 @@
     gap: 0.4rem;
     padding: 0.5rem 1rem;
     background: transparent;
-    color: rgba(255, 255, 255, 0.95);
+    color: rgb(var(--gt-velo-rgb) / max(0.95, var(--gt-opaco)));
     font-size: 0.8rem;
     font-weight: 600;
     text-decoration: none;
     border-radius: 9999px;
-    border: 1.5px solid rgba(255, 255, 255, 0.5);
+    border: 1.5px solid rgb(var(--gt-velo-rgb) / 0.5);
     transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
 }
 
 .footer-call:hover {
-    background: rgba(255, 255, 255, 0.15);
-    border-color: rgba(255, 255, 255, 0.6);
+    background: rgb(var(--gt-velo-rgb) / 0.15);
+    border-color: rgb(var(--gt-velo-rgb) / 0.6);
     transform: scale(1.03);
 }
 
 .footer-copy {
     font-size: 0.7rem;
-    color: rgba(255, 255, 255, 0.75);
+    color: rgb(var(--gt-claro-rgb) / max(0.82, var(--gt-opaco)));
     margin: 0;
     padding-top: 0.375rem;
     text-align: center;
-    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    border-top: 1px solid rgb(var(--gt-velo-rgb) / 0.15);
 }
 
 @media (max-width: 900px) {
@@ -301,10 +256,6 @@
         padding: 0 1.5rem 0.375rem;
     }
     
-    .footer-logo-img {
-        height: 50px;
-        max-width: 300px;
-    }
 }
 
 @media (max-width: 600px) {
@@ -318,19 +269,15 @@
         padding: 0 1.5rem 0.25rem;
     }
     
-    .footer-logo-img {
-        height: 46px;
-        max-width: 280px;
-    }
 }
 
 /* Footer gris oscuro para páginas de proyectos */
 .footer-proyectos .footer-overlay {
-    background: rgba(45, 45, 45, 0.95);
+    background: rgb(var(--gt-oscuro-rgb) / 0.95);
 }
 
 .footer-proyectos .footer-bg-fallback {
-    background: rgba(45, 45, 45, 0.95);
+    background: rgb(var(--gt-oscuro-rgb) / max(0.95, var(--gt-opaco)));
 }
 
 /* Ocultar animación Luma en páginas de proyectos */
@@ -338,11 +285,58 @@
     display: none;
 }
 
-.footer-proyectos .footer-video-container {
-    display: none;
-}
-
 /* Mostrar video del hero en la página de nosotros */
 .page-about .footer-proyectos .footer-luma-wrap {
     display: block !important;
+}
+/* ===== Footer compacto: una sola fila en escritorio, 2 columnas en móvil ===== */
+.footer-columns {
+    grid-template-columns: 1.5fr 1.35fr 1fr 1fr 1fr 1fr;
+    gap: 1rem 1.25rem;
+    align-items: start;
+    padding: 0.75rem 0 0.5rem;
+}
+.footer-col-title {
+    margin-top: 0;
+}
+.footer-col-brand .footer-desc {
+    margin-bottom: 0.5rem;
+}
+.footer-col .footer-links {
+    columns: 2;
+    column-gap: 1rem;
+}
+.footer-col .footer-links li {
+    break-inside: avoid;
+}
+.footer-col-brand .footer-desc,
+.footer-hours-text {
+    text-align: left;
+}
+.footer-call {
+    margin-top: 0.25rem;
+}
+@media (max-width: 1100px) {
+    .footer-columns {
+        grid-template-columns: 1fr 1fr 1fr;
+    }
+    .footer-col-brand {
+        grid-column: span 2;
+    }
+}
+@media (max-width: 700px) {
+    .footer-columns {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.875rem 1rem;
+    }
+    .footer-col-brand,
+    .footer-columns > .footer-col:nth-child(2) {
+        grid-column: 1 / -1;
+    }
+}
+.footer-address,
+.footer-hours,
+.footer-col p {
+    text-align: left;
+    hyphens: manual;
 }

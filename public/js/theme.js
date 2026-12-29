@@ -1,43 +1,36 @@
-(function() {
-  // Siempre activar tema oscuro
-  function applyDarkTheme() {
-    var html = document.documentElement;
-    html.setAttribute('data-theme', 'dark');
-    
-    // Actualizar logo si es necesario
-    var LOGO_DARK = '../img_video/home/isologo-02.webp';
-    document.querySelectorAll('.logo-img, .footer-logo-img').forEach(function(img) {
-      if (img.src !== undefined) img.src = LOGO_DARK;
+/* Tema: oscuro por defecto, claro opcional (se recuerda en localStorage).
+   Se carga síncrono en <head> para fijar data-theme antes del primer pintado (sin parpadeo ni script inline). */
+(function () {
+  var KEY = 'gt-theme';
+  var root = document.documentElement;
+  function read() {
+    try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; }
+  }
+  function apply(t) { root.setAttribute('data-theme', t); }
+  apply(read());
+
+  var SUN = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  var MOON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var actions = document.querySelector('.nav-actions');
+    if (!actions) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'nav-theme-btn';
+    function paint() {
+      var light = root.getAttribute('data-theme') === 'light';
+      btn.innerHTML = light ? MOON : SUN;
+      btn.setAttribute('aria-pressed', light ? 'true' : 'false');
+      btn.setAttribute('aria-label', light ? window.GEO_TEXTOS.temaOscuro : window.GEO_TEXTOS.temaClaro);
+    }
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      apply(next);
+      try { localStorage.setItem(KEY, next); } catch (e) { /* sin almacenamiento: solo esta visita */ }
+      paint();
     });
-
-    // Icono de pestaña: misma marca que el hero, pero en PNG cuadrado 256×256 (logo.webp es muy ancho y se veía “aplastado”)
-    var FAVICON_HERO = '/img_video/home/logo-geo.png?v=4';
-    var favicon = document.querySelector('link[rel="icon"]');
-    if (!favicon) {
-      favicon = document.createElement('link');
-      favicon.setAttribute('rel', 'icon');
-      document.head.appendChild(favicon);
-    }
-    favicon.setAttribute('type', 'image/png');
-    favicon.setAttribute('sizes', 'any');
-    favicon.setAttribute('href', FAVICON_HERO);
-
-    var apple = document.querySelector('link[rel="apple-touch-icon"]');
-    if (!apple) {
-      apple = document.createElement('link');
-      apple.setAttribute('rel', 'apple-touch-icon');
-      document.head.appendChild(apple);
-    }
-    apple.setAttribute('href', FAVICON_HERO);
-  }
-
-  function init() {
-    applyDarkTheme();
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+    paint();
+    actions.insertBefore(btn, actions.firstChild);
+  });
 })();

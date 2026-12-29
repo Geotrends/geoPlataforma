@@ -4,7 +4,7 @@
     padding: 4rem 2rem 4rem;
     min-height: 70vh;
     overflow: hidden;
-    background: #FAFAFA;
+    background: var(--gt-claro);
     margin-bottom: 0;
 }
 
@@ -61,7 +61,7 @@
 .tech-section-title {
     font-size: clamp(1.75rem, 3.2vw, 2.5rem);
     font-weight: 700;
-    color: #313131;
+    color: var(--gt-gris-profundo);
     margin-bottom: 2.5rem;
     line-height: 1.25;
     letter-spacing: -0.02em;
@@ -80,11 +80,11 @@
 .tech-card {
     position: relative;
     padding: 2rem 1.25rem 1.5rem;
-    background: rgba(255, 255, 255, 0.65);
+    background: rgb(var(--gt-velo-rgb) / max(0.65, var(--gt-opaco)));
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.5);
+    border: 1px solid rgb(var(--gt-velo-rgb) / 0.5);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -118,7 +118,7 @@
 }
 
 .tech-card:hover {
-    background: rgba(255, 255, 255, 0.8);
+    background: rgb(var(--gt-velo-rgb) / max(0.8, var(--gt-opaco)));
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
     transform: translateY(-4px);
 }
@@ -136,6 +136,15 @@
 .tech-oval-wrap {
     animation: tech-icon-bounce 2.2s ease-in-out infinite;
 }
+/* Pausada fuera de pantalla: inicio.js pone .is-visible a la sección cuando entra en el viewport */
+.tech-section:not(.is-visible) .tech-oval-wrap {
+    animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+    .tech-oval-wrap {
+        animation: none;
+    }
+}
 @keyframes tech-icon-bounce {
     0%, 100% { transform: translateY(0) scale(1); }
     25% { transform: translateY(-8px) scale(1.05); }
@@ -150,7 +159,7 @@
     margin: 0 auto 1.25rem;
     border-radius: 12px;
     overflow: hidden;
-    border: 2px solid rgba(255, 255, 255, 0.6);
+    border: 2px solid rgb(var(--gt-velo-rgb) / 0.6);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
     flex-shrink: 0;
 }
@@ -159,12 +168,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(255, 255, 255, 0.4);
+    background: rgb(var(--gt-velo-rgb) / 0.4);
 }
 .tech-icon {
     width: 48px;
     height: 48px;
-    color: #313131;
+    color: var(--gt-gris-profundo);
     flex-shrink: 0;
 }
 .tech-icon-wrap .tech-icon[src] {
@@ -182,7 +191,7 @@
 .tech-card-title {
     font-size: 1.1rem;
     font-weight: 700;
-    color: #313131;
+    color: var(--gt-gris-profundo);
     margin-top: 0;
     margin-bottom: 0.5rem;
     line-height: 1.7;
@@ -195,7 +204,7 @@
 .tech-card-desc {
     font-size: 1.1rem;
     line-height: 1.7;
-    color: rgba(49, 49, 49, 0.88);
+    color: var(--gt-gris-profundo);
     margin: 0 0 1rem;
     flex: 1;
     text-align: center;
@@ -207,19 +216,19 @@
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: rgba(0, 0, 0, 0.08);
-    border: 2px solid rgba(0, 0, 0, 0.3);
+    background: var(--gt-claro);
+    border: 2px solid var(--gt-borde);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #313131;
+    color: var(--gt-gris-profundo);
     text-decoration: none;
     transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
 
 .tech-card-btn:hover {
-    background: rgba(0, 0, 0, 0.12);
-    border-color: rgba(0, 0, 0, 0.5);
+    background: rgb(var(--gt-oscuro-rgb) / 0.12);
+    border-color: var(--gt-borde);
     transform: translateX(4px);
 }
 
@@ -238,7 +247,7 @@
     max-height: none;
     min-height: 280px;
     z-index: 10;
-    background: rgba(255, 255, 255, 0.95);
+    background: rgb(var(--gt-velo-rgb) / max(0.95, var(--gt-opaco)));
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border: none;
@@ -308,7 +317,7 @@
     aspect-ratio: 16 / 9;
     border-radius: 12px;
     overflow: hidden;
-    background: rgba(0, 0, 0, 0.06);
+    background: var(--gt-claro);
     flex-shrink: 0;
 }
 .tech-panel-carousel-placeholder {
@@ -332,7 +341,7 @@
     height: 40px;
     border: none;
     background: transparent;
-    color: #313131;
+    color: var(--gt-gris-profundo);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -346,8 +355,8 @@
     transition: transform 0.3s ease;
 }
 .tech-panel-close:hover {
-    background: rgba(0, 0, 0, 0.06);
-    color: #313131;
+    background: rgb(var(--gt-oscuro-rgb) / 0.12);
+    color: var(--gt-gris-profundo);
 }
 .tech-panel-close svg {
     width: 24px;
@@ -371,7 +380,7 @@
 .tech-panel-title {
     font-size: 1.35rem;
     font-weight: 700;
-    color: #313131;
+    color: var(--gt-gris-profundo);
     margin: 0 0 0.25rem;
     line-height: 1.3;
     text-align: center;
@@ -380,7 +389,7 @@
     font-size: 0.8rem;
     font-weight: 600;
     letter-spacing: 0.05em;
-    color: #313131;
+    color: var(--gt-gris-profundo);
     margin: 0;
     text-align: center;
 }
@@ -397,23 +406,23 @@
 
 /* ========== Modo oscuro: fondo oscuro y detalles blancos ========== */
 [data-theme="dark"] .tech-section {
-    background: #313131;
+    background: var(--gt-gris-profundo);
 }
 
 [data-theme="dark"] .tech-section-title {
-    color: #fff;
+    color: var(--gt-blanco);
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 
 [data-theme="dark"] .tech-card {
-    background: #313131;
+    background: var(--gt-gris-profundo);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     border-color: transparent;
 }
 
 [data-theme="dark"] .tech-card:hover {
-    background: #313131;
+    background: var(--gt-gris-profundo);
     box-shadow: none;
 }
 
@@ -428,7 +437,7 @@
 }
 
 [data-theme="dark"] .tech-icon {
-    color: #fff;
+    color: var(--gt-blanco);
 }
 
 [data-theme="dark"] .tech-icon-wrap .tech-icon[src] {
@@ -446,7 +455,7 @@
 [data-theme="dark"] .tech-card-btn {
     background: rgba(255, 255, 255, 0.12);
     border-color: rgba(255, 255, 255, 0.5);
-    color: #fff;
+    color: var(--gt-blanco);
 }
 
 [data-theme="dark"] .tech-card-btn:hover {
@@ -455,18 +464,18 @@
 }
 
 [data-theme="dark"] .tech-panel {
-    background: #313131;
+    background: var(--gt-gris-profundo);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     box-shadow: none;
 }
 
 [data-theme="dark"] .tech-panel-title {
-    color: #fff;
+    color: var(--gt-blanco);
 }
 
 [data-theme="dark"] .tech-panel-label {
-    color: rgba(255, 255, 255, 0.7);
+    color: rgba(246, 246, 246, 0.82);
 }
 
 [data-theme="dark"] .tech-panel-uso {
@@ -479,12 +488,12 @@
 
 [data-theme="dark"] .tech-panel-close {
     background: rgba(255, 255, 255, 0.1);
-    color: #fff;
+    color: var(--gt-blanco);
 }
 
 [data-theme="dark"] .tech-panel-close:hover {
     background: rgba(255, 255, 255, 0.18);
-    color: #fff;
+    color: var(--gt-blanco);
 }
 
 /* Transiciones removidas para fondo blanco */

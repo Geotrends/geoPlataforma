@@ -1,14 +1,14 @@
 /* Nosotros (about) - fondo con blur, layout glassmorphism (azul / morado / rojo) */
 :root {
-  --about-ink: #313131;
-  --about-muted: rgba(49, 49, 49, 0.72);
-  --about-border: #E4E4E4;
-  --about-accent: #313131;
-  --about-accent-light: #313131;
+  --about-ink: var(--gt-oscuro);
+  --about-muted: rgb(var(--gt-oscuro-rgb) / 0.72);
+  --about-border: var(--gt-borde);
+  --about-accent: var(--gt-oscuro);
+  --about-accent-light: var(--gt-oscuro);
   --about-glass: rgba(248, 250, 252, 0.95);
-  --about-glass-border: rgba(49, 49, 49, 0.08);
+  --about-glass-border: rgb(var(--gt-oscuro-rgb) / 0.08);
   --about-glass-dark: rgba(30, 41, 59, 0.75);
-  --about-glass-dark-border: rgba(255, 255, 255, 0.1);
+  --about-glass-dark-border: rgb(var(--gt-velo-rgb) / 0.1);
 }
 
 /* Los estilos del navbar ahora están en navbar.css y se aplican globalmente */
@@ -31,11 +31,10 @@
 }
 .page-about .navbar .logo,
 .page-about .navbar.scrolled .logo {
-  color: #fff !important;
+  color: var(--gt-claro) !important;
 }
 .page-about .navbar .logo-img,
 .page-about .navbar.scrolled .logo-img {
-  filter: brightness(0) invert(1) !important;
   height: 48px !important;
   width: auto !important;
   max-width: 240px !important;
@@ -45,34 +44,30 @@
 .page-about .navbar .nav-dropdown-toggle,
 .page-about .navbar.scrolled .nav-links a,
 .page-about .navbar.scrolled .nav-dropdown-toggle {
-  color: #fff !important;
+  color: var(--gt-claro) !important;
   font-size: 1.1rem !important;
   font-weight: 500 !important;
 }
 .page-about .navbar .nav-dropdown-menu,
 .page-about .navbar.scrolled .nav-dropdown-menu {
-  background: #313131 !important;
+  background: var(--gt-oscuro) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgb(var(--gt-velo-rgb) / 0.1) !important;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3) !important;
 }
 .page-about .navbar .nav-dropdown-menu a,
 .page-about .navbar.scrolled .nav-dropdown-menu a {
-  color: #fff !important;
+  color: var(--gt-claro) !important;
   font-size: 0.9rem !important;
 }
 .page-about .navbar .nav-dropdown-menu a:hover,
 .page-about .navbar.scrolled .nav-dropdown-menu a:hover {
-  background: rgba(255, 255, 255, 0.1) !important;
+  background: rgb(var(--gt-velo-rgb) / 0.1) !important;
 }
 */
 
 /* Icono de hamburguesa blanco en página Nosotros */
-body.page-about .navbar .nav-hamburger-bar,
-body.page-about .navbar.scrolled .nav-hamburger-bar {
-  background: #fff !important;
-}
 
 /* Navbar pill transparente: el video se ve a través (video incluye el navbar) */
 body.page-about .navbar,
@@ -82,14 +77,6 @@ body.page-about .navbar.scrolled {
   left: 0;
   right: 0;
   background: transparent !important;
-}
-body.page-about .navbar .nav-container,
-body.page-about .navbar.scrolled .nav-container {
-  background: rgba(0, 0, 0, 0.2) !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border-radius: 50px !important;
-  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .about-page {
@@ -245,10 +232,10 @@ html body.page-about {
     scroll-snap-align: start;
     border-radius: 16px;
     overflow: hidden;
-    background: rgba(255, 255, 255, 0.12);
+    background: rgb(var(--gt-velo-rgb) / 0.12);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid rgb(var(--gt-velo-rgb) / 0.2);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
     display: flex;
     flex-direction: column;
@@ -267,7 +254,7 @@ html body.page-about {
     background-size: cover;
     background-position: center center;
     background-repeat: no-repeat;
-    background-color: #d3d3d3;
+    background-color: var(--gt-grid-gray);
     z-index: 1;
     image-rendering: -webkit-optimize-contrast;
     image-rendering: crisp-edges;
@@ -303,13 +290,13 @@ html body.page-about {
   .about-equipo-carousel-mobile .about-equipo-card-name {
     font-size: 1.1rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--gt-claro);
     margin: 0;
   }
   .about-equipo-carousel-mobile .about-equipo-card-title {
     font-size: 0.85rem;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.95);
+    color: rgb(var(--gt-velo-rgb) / max(0.95, var(--gt-opaco)));
     margin: 0;
   }
   .about-equipo-carousel-mobile .about-equipo-card-body .about-equipo-card-linkedin {
@@ -320,17 +307,17 @@ html body.page-about {
     height: 40px;
     margin-top: 0.5rem;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.25);
-    color: #fff;
+    background: rgb(var(--gt-velo-rgb) / 0.25);
+    color: var(--gt-claro);
   }
   .about-equipo-carousel-mobile .carousel-btn {
     flex-shrink: 0;
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    background: rgba(255, 255, 255, 0.12);
-    color: #fff;
+    border: 1px solid rgb(var(--gt-velo-rgb) / 0.35);
+    background: rgb(var(--gt-velo-rgb) / 0.12);
+    color: var(--gt-claro);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -361,7 +348,7 @@ html body.page-about {
   text-align: center;
   margin: 2rem 0 0;
   text-transform: lowercase;
-  color: #fff;
+  color: var(--gt-claro);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 .about-hero-title::first-letter {
@@ -415,11 +402,11 @@ html body.page-about {
 
 /* Tarjetas: blur y tonalidad como Proyectos (glass, capa difusa sobre el video) */
 .about-card {
-  background: rgba(15, 20, 28, 0.5);
+  background: rgb(var(--gt-oscuro-rgb) / 0.5);
   backdrop-filter: blur(40px);
   -webkit-backdrop-filter: blur(40px);
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgb(var(--gt-velo-rgb) / 0.1);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 }
 
@@ -429,7 +416,7 @@ html body.page-about {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #fff;
+  color: var(--gt-claro);
   margin: 0 0 0.85rem;
   line-height: 1.2;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.6);
@@ -444,7 +431,7 @@ html body.page-about {
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  scrollbar-color: rgb(var(--gt-velo-rgb) / 0.25) transparent;
 }
 
 /* Solo permitir scroll en sidebar si es necesario, no en contenedores principales */
@@ -468,7 +455,7 @@ body.page-about main {
 }
 
 .about-sidebar-recon::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgb(var(--gt-velo-rgb) / 0.25);
   border-radius: 3px;
 }
 
@@ -490,7 +477,7 @@ body.page-about main {
 }
 
 .about-recon-cards::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgb(var(--gt-velo-rgb) / 0.25);
   border-radius: 3px;
 }
 
@@ -519,9 +506,8 @@ body.page-about main {
 .about-sidebar-clientes .about-clientes-logo-img {
   max-width: 120px;
   max-height: 56px;
-  filter: brightness(0) invert(1); /* Convertir logos a blanco */
-  -webkit-filter: brightness(0) invert(1);
   opacity: 0.9;
+  filter: brightness(0) invert(1);
 }
 
 /* Logo de Envigado en sidebar también mantiene su color original */
@@ -532,7 +518,7 @@ body.page-about main {
 }
 
 .about-recon-logo {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgb(var(--gt-velo-rgb) / 0.08);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-radius: 12px;
@@ -558,13 +544,12 @@ body.page-about main {
   max-height: 64px;
   object-fit: contain;
   display: block;
-  filter: brightness(0) invert(1); /* Convertir reconocimientos a blanco */
-  -webkit-filter: brightness(0) invert(1);
   opacity: 0.9; /* Ligeramente transparente para mejor integración */
+  filter: brightness(0) invert(1);
 }
 
 .about-recon-card {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgb(var(--gt-velo-rgb) / 0.08);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-radius: 12px;
@@ -597,66 +582,66 @@ body.page-about main {
 }
 
 .about-recon-card-green .about-recon-card-icon {
-  background: rgba(255, 255, 255, 0.15);
-  color: #F4F0EF;
+  background: rgb(var(--gt-velo-rgb) / 0.15);
+  color: var(--gt-beige);
 }
 
 .about-recon-card-green .about-recon-card-title {
-  color: #fff;
+  color: var(--gt-claro);
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 
 .about-recon-card-green .about-recon-card-btn {
-  color: #F4F0EF;
+  color: var(--gt-beige);
   border-color: rgba(57, 81, 59, 0.6);
 }
 
 .about-recon-card-green .about-recon-card-btn:hover {
   background: rgba(57, 81, 59, 0.15);
-  border-color: #F4F0EF;
-  color: #F4F0EF;
+  border-color: var(--gt-beige);
+  color: var(--gt-beige);
 }
 
 .about-recon-card-purple .about-recon-card-btn {
-  color: #313131;
+  color: var(--gt-gris-profundo);
   border-color: rgba(57, 81, 59, 0.6);
 }
 
 .about-recon-card-purple .about-recon-card-icon {
-  background: rgba(255, 255, 255, 0.15);
-  color: #313131;
+  background: rgb(var(--gt-velo-rgb) / 0.15);
+  color: var(--gt-gris-profundo);
 }
 
 .about-recon-card-purple .about-recon-card-title {
-  color: #fff;
+  color: var(--gt-claro);
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 
 .about-recon-card-purple .about-recon-card-btn:hover {
   background: rgba(57, 81, 59, 0.15);
-  border-color: #313131;
-  color: #313131;
+  border-color: var(--gt-oscuro);
+  color: var(--gt-gris-profundo);
 }
 
 .about-recon-card-orange .about-recon-card-btn {
-  color: #313131;
+  color: var(--gt-gris-profundo);
   border-color: rgba(57, 81, 59, 0.6);
 }
 
 .about-recon-card-orange .about-recon-card-icon {
-  background: rgba(255, 255, 255, 0.15);
-  color: #313131;
+  background: rgb(var(--gt-velo-rgb) / 0.15);
+  color: var(--gt-gris-profundo);
 }
 
 .about-recon-card-orange .about-recon-card-title {
-  color: #fff;
+  color: var(--gt-claro);
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 
 .about-recon-card-orange .about-recon-card-btn:hover {
   background: rgba(57, 81, 59, 0.15);
-  border-color: #313131;
-  color: #313131;
+  border-color: var(--gt-oscuro);
+  color: var(--gt-gris-profundo);
 }
 
 .about-recon-card-title {
@@ -664,14 +649,14 @@ body.page-about main {
   font-weight: 700;
   margin: 0;
   line-height: 1.3;
-  color: #fff;
+  color: var(--gt-claro);
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 
 .about-recon-card-desc {
   font-size: 0.85rem;
   line-height: 1.55;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgb(var(--gt-velo-rgb) / max(0.85, var(--gt-opaco)));
   margin: 0;
 }
 
@@ -693,7 +678,7 @@ body.page-about main {
   font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: 0.05em;
-  color: #fff;
+  color: var(--gt-claro);
   margin: 0 0 0.75rem;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.6);
   text-align: center;
@@ -755,9 +740,8 @@ body.page-about main {
 
 /* Logos de clientes en blanco (Reconocimientos y clientes) */
 .about-recon-clientes-seccion .about-clientes-logo-img {
-  filter: brightness(0) invert(1);
-  -webkit-filter: brightness(0) invert(1);
   opacity: 0.9;
+  filter: brightness(0) invert(1);
 }
 
 /* Logos que se ven pequeños: forzar tamaño más grande (U. Antioquia, MUSEED, CCR) */
@@ -817,11 +801,11 @@ body:has(#about-panel[data-tab-active="reconocimientos-clientes"]) .about-center
 }
 
 .about-main-card {
-  background: rgba(15, 20, 28, 0.55);
+  background: rgb(var(--gt-oscuro-rgb) / max(0.55, var(--gt-opaco)));
   backdrop-filter: blur(40px);
   -webkit-backdrop-filter: blur(40px);
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgb(var(--gt-velo-rgb) / 0.1);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
   padding: 1.75rem 2rem;
   overflow: visible; /* Sin scroll interno */
@@ -836,7 +820,7 @@ body:has(#about-panel[data-tab-active="reconocimientos-clientes"]) .about-center
   overflow-y: hidden;
   padding-bottom: 0.5rem; /* Espacio para la scrollbar */
   scrollbar-width: thin; /* Firefox */
-  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+  scrollbar-color: rgb(var(--gt-velo-rgb) / 0.3) transparent;
   -webkit-overflow-scrolling: touch; /* Scroll suave en iOS */
 }
 
@@ -851,22 +835,22 @@ body:has(#about-panel[data-tab-active="reconocimientos-clientes"]) .about-center
 }
 
 .about-tabs::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.3);
+  background: rgb(var(--gt-velo-rgb) / 0.3);
   border-radius: 10px;
   transition: background 0.2s ease;
 }
 
 .about-tabs::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.5);
+  background: rgb(var(--gt-velo-rgb) / 0.5);
 }
 
 /* Tabs: mismo estilo glass, sin borde verde, sombreado */
 .about-tab {
   padding: 0.55rem 1.25rem;
   border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.06);
-  color: #fff;
+  border: 1px solid rgb(var(--gt-velo-rgb) / 0.2);
+  background: rgb(var(--gt-velo-rgb) / 0.06);
+  color: var(--gt-claro);
   font-size: 0.9rem;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -878,16 +862,16 @@ body:has(#about-panel[data-tab-active="reconocimientos-clientes"]) .about-center
   white-space: nowrap; /* No permitir que el texto se divida */
 }
 .about-tab:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.3);
-  color: #fff;
+  background: rgb(var(--gt-velo-rgb) / 0.12);
+  border-color: rgb(var(--gt-velo-rgb) / 0.3);
+  color: var(--gt-claro);
   transform: translateY(-2px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }
 .about-tab.active {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 255, 255, 0.25);
-  color: #fff;
+  background: rgb(var(--gt-velo-rgb) / 0.15);
+  border-color: rgb(var(--gt-velo-rgb) / 0.25);
+  color: var(--gt-claro);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.6);
 }
@@ -923,7 +907,7 @@ a.about-tab.about-tab--link {
   line-height: 1.25;
   text-align: center;
   text-transform: lowercase;
-  color: #fff;
+  color: var(--gt-claro);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 .about-panel-title::first-letter {
@@ -933,7 +917,7 @@ a.about-tab.about-tab--link {
 /* Mismo tamaño de párrafo que sección startUp (geotrends) en inicio */
 .about-panel-body {
   margin: 0;
-  color: rgba(255, 255, 255, 0.92);
+  color: rgb(var(--gt-velo-rgb) / max(0.92, var(--gt-opaco)));
   line-height: 1.7;
   font-size: 1.1rem;
   overflow: visible; /* Sin scroll interno */
@@ -1023,7 +1007,7 @@ a.about-tab.about-tab--link {
   margin-top: 1.5rem;
   border-radius: 12px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgb(var(--gt-velo-rgb) / 0.08);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: none;
@@ -1052,7 +1036,7 @@ a.about-tab.about-tab--link {
 }
 .about-proposito-video-wrap {
   width: 100%;
-  border: 2px solid rgba(255, 255, 255, 0.25);
+  border: 2px solid rgb(var(--gt-velo-rgb) / 0.25);
   border-radius: 16px;
   overflow: hidden;
   background: rgba(0, 0, 0, 0.4);
@@ -1075,18 +1059,18 @@ a.about-tab.about-tab--link {
   flex-shrink: 0;
 }
 .about-proposito-video-icon-bg {
-  fill: #ff0000;
+  fill: var(--gt-terracota);
 }
 .about-proposito-video-text {
   font-size: 1.1rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--gt-claro);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 .about-proposito-video-title {
   font-size: 0.95rem;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgb(var(--gt-velo-rgb) / 0.85);
   text-align: center;
   line-height: 1.4;
   max-width: 500px;
@@ -1135,9 +1119,9 @@ a.about-tab.about-tab--link {
 
 /* Botón Equipo activo: mismo estilo que tab activo (glass + sombra) */
 .about-equipo-trigger[aria-expanded="true"] {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 255, 255, 0.25);
-  color: #fff;
+  background: rgb(var(--gt-velo-rgb) / 0.15);
+  border-color: rgb(var(--gt-velo-rgb) / 0.25);
+  color: var(--gt-claro);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }
 
@@ -1171,19 +1155,19 @@ a.about-tab.about-tab--link {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: rgba(255, 255, 255, 0.12);
-  color: #1a1a1a;
+  border: 1px solid rgb(var(--gt-velo-rgb) / 0.35);
+  background: rgb(var(--gt-velo-rgb) / 0.12);
+  color: var(--gt-gris-profundo);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .about-equipo-carousel-wrap .carousel-btn:hover {
-  background: rgba(255, 255, 255, 0.22);
-  border-color: rgba(255, 255, 255, 0.5);
+  background: rgb(var(--gt-velo-rgb) / 0.22);
+  border-color: rgb(var(--gt-velo-rgb) / 0.5);
   transform: scale(1.06);
 }
 
@@ -1220,7 +1204,7 @@ a.about-tab.about-tab--link {
   scroll-snap-align: start;
   border-radius: 16px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.5);
+  background: rgb(var(--gt-velo-rgb) / 0.5);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
   transition: box-shadow 0.25s ease, transform 0.25s ease;
   display: flex;
@@ -1241,7 +1225,7 @@ a.about-tab.about-tab--link {
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
-  background-color: #d3d3d3;
+  background-color: var(--gt-grid-gray);
   image-rendering: -webkit-optimize-contrast;
   image-rendering: crisp-edges;
   image-rendering: auto;
@@ -1265,14 +1249,14 @@ a.about-tab.about-tab--link {
   font-weight: 700;
   line-height: 1.3;
   letter-spacing: -0.02em;
-  color: #1a1a1a;
+  color: var(--gt-gris-profundo);
 }
 
 .about-equipo-card-title {
   font-size: 0.85rem;
   font-weight: 600;
   line-height: 1.3;
-  color: var(--geo-military-green, #313131);
+  color: var(--gt-acento, var(--gt-gris-profundo));
 }
 
 .about-equipo-card-qualification {
@@ -1291,7 +1275,7 @@ a.about-tab.about-tab--link {
   margin-top: 0.4rem;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.18);
-  color: #fff;
+  color: var(--gt-claro);
   text-decoration: none;
   transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
   flex-shrink: 0;
@@ -1300,7 +1284,7 @@ a.about-tab.about-tab--link {
 
 .about-equipo-card-linkedin:hover {
   background: rgba(0, 0, 0, 0.3);
-  color: #fff;
+  color: var(--gt-claro);
   transform: scale(1.08);
 }
 
@@ -1393,7 +1377,7 @@ a.about-tab.about-tab--link {
   line-height: 1.25;
   text-align: center;
   text-transform: lowercase;
-  color: #fff;
+  color: var(--gt-claro);
   margin: 2rem 0 0.75rem; /* Mismo margin que .about-panel-title */
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
@@ -1405,7 +1389,7 @@ a.about-tab.about-tab--link {
 .about-equipo-meet-subtitle {
   font-size: 1.1rem;
   line-height: 1.7;
-  color: rgba(255, 255, 255, 0.92);
+  color: rgb(var(--gt-velo-rgb) / max(0.92, var(--gt-opaco)));
   margin: 0;
   max-width: 100%;
   text-align: center;
@@ -1434,7 +1418,7 @@ a.about-tab.about-tab--link {
   gap: 1px;
   margin: 0 auto;
   width: fit-content;
-  max-width: min(calc(3 * 220px + 2 * 1px + 5.5rem), 100% - 1rem);
+  max-width: min(calc(4 * 220px + 3 * 1px + 5.5rem), 100% - 1rem);
   padding: 1.75rem;
   box-sizing: border-box;
 }
@@ -1449,17 +1433,24 @@ a.about-tab.about-tab--link {
 
 /* Por defecto: Col1 Viviana largo / Jonathan chico | Col2 Isabella chico / Andrés largo | Col3 Mauricio largo / Manuel chico | Col4 Diego chico / Isabela largo */
 /* Ancho igual (220px). Alargado 333px, ovalado 154px. En cada columna el par comparte el espacio: si uno crece el otro se achica. */
-.about-equipo-meet-grid--dynamic .about-equipo-col--1 .about-equipo-oval--1 .about-equipo-oval-inner { width: 220px; height: 333px; }
-.about-equipo-meet-grid--dynamic .about-equipo-col--1 .about-equipo-oval--5 .about-equipo-oval-inner { width: 220px; height: 154px; }
 
-.about-equipo-meet-grid--dynamic .about-equipo-col--2 .about-equipo-oval--2 .about-equipo-oval-inner { width: 220px; height: 154px; }
-.about-equipo-meet-grid--dynamic .about-equipo-col--2 .about-equipo-oval--6 .about-equipo-oval-inner { width: 220px; height: 333px; }
 
-.about-equipo-meet-grid--dynamic .about-equipo-col--3 .about-equipo-oval--3 .about-equipo-oval-inner { width: 220px; height: 333px; }
-.about-equipo-meet-grid--dynamic .about-equipo-col--3 .about-equipo-oval--7 .about-equipo-oval-inner { width: 220px; height: 154px; }
 
-.about-equipo-meet-grid--dynamic .about-equipo-col--4 .about-equipo-oval--4 .about-equipo-oval-inner { width: 220px; height: 154px; }
-.about-equipo-meet-grid--dynamic .about-equipo-col--4 .about-equipo-oval--8 .about-equipo-oval-inner { width: 220px; height: 333px; }
+
+/* Tamaños generales para cualquier cantidad: el par de cada columna alterna grande y pequeña. */
+.about-equipo-meet-grid--dynamic { flex-wrap: wrap; row-gap: 1.5rem; }
+.about-equipo-meet-grid--dynamic .about-equipo-oval-inner { width: 220px; height: 154px; }
+.about-equipo-meet-grid--dynamic .about-equipo-col:nth-child(odd) .about-equipo-oval:first-child .about-equipo-oval-inner,
+.about-equipo-meet-grid--dynamic .about-equipo-col:nth-child(even) .about-equipo-oval:last-child .about-equipo-oval-inner { height: 333px; }
+/* Integrante sin pareja (cantidad impar): un óvalo de la altura de la columna completa (333 + 154), sin intercambio al pasar el cursor */
+.about-equipo-meet-grid--dynamic .about-equipo-col .about-equipo-oval:only-child .about-equipo-oval-inner { height: 487px !important; }
+/* Intercambio al pasar el cursor: la grande se achica y la pequeña se agranda */
+.about-equipo-meet-grid--dynamic .about-equipo-col:has(.about-equipo-oval:not(:only-child):hover) .about-equipo-oval .about-equipo-oval-inner { height: 154px; }
+.about-equipo-meet-grid--dynamic .about-equipo-col:has(.about-equipo-oval:not(:only-child):hover) .about-equipo-oval:hover .about-equipo-oval-inner { height: 333px; }
+.about-equipo-meet-grid--dynamic .about-equipo-col:nth-child(odd):has(.about-equipo-oval:first-child:hover) .about-equipo-oval:first-child .about-equipo-oval-inner,
+.about-equipo-meet-grid--dynamic .about-equipo-col:nth-child(even):has(.about-equipo-oval:last-child:hover) .about-equipo-oval:last-child .about-equipo-oval-inner { height: 154px; }
+.about-equipo-meet-grid--dynamic .about-equipo-col:nth-child(odd):has(.about-equipo-oval:first-child:hover) .about-equipo-oval:last-child .about-equipo-oval-inner,
+.about-equipo-meet-grid--dynamic .about-equipo-col:nth-child(even):has(.about-equipo-oval:last-child:hover) .about-equipo-oval:first-child .about-equipo-oval-inner { height: 333px; }
 
 .about-equipo-meet-grid--dynamic .about-equipo-oval-inner {
   flex-shrink: 0;
@@ -1479,25 +1470,9 @@ a.about-tab.about-tab--link {
 }
 
 /* Intercambio: al hover sobre la grande se achica al mismo tamaño que las chicas (220×154). La otra pequeña se agranda (220×333). */
-.about-equipo-meet-grid--dynamic .about-equipo-oval--1:hover .about-equipo-oval-inner { width: 220px !important; height: 154px !important; }
-.about-equipo-meet-grid--dynamic:has(.about-equipo-oval--1:hover) .about-equipo-oval--5 .about-equipo-oval-inner { width: 220px; height: 333px; }
-.about-equipo-meet-grid--dynamic .about-equipo-oval--5:hover .about-equipo-oval-inner { width: 220px; height: 333px; }
-.about-equipo-meet-grid--dynamic:has(.about-equipo-oval--5:hover) .about-equipo-oval--1 .about-equipo-oval-inner { width: 220px !important; height: 154px !important; }
 
-.about-equipo-meet-grid--dynamic .about-equipo-oval--2:hover .about-equipo-oval-inner { width: 220px; height: 333px; }
-.about-equipo-meet-grid--dynamic:has(.about-equipo-oval--2:hover) .about-equipo-oval--6 .about-equipo-oval-inner { width: 220px !important; height: 154px !important; }
-.about-equipo-meet-grid--dynamic .about-equipo-oval--6:hover .about-equipo-oval-inner { width: 220px !important; height: 154px !important; }
-.about-equipo-meet-grid--dynamic:has(.about-equipo-oval--6:hover) .about-equipo-oval--2 .about-equipo-oval-inner { width: 220px; height: 333px; }
 
-.about-equipo-meet-grid--dynamic .about-equipo-oval--3:hover .about-equipo-oval-inner { width: 220px !important; height: 154px !important; }
-.about-equipo-meet-grid--dynamic:has(.about-equipo-oval--3:hover) .about-equipo-oval--7 .about-equipo-oval-inner { width: 220px; height: 333px; }
-.about-equipo-meet-grid--dynamic .about-equipo-oval--7:hover .about-equipo-oval-inner { width: 220px; height: 333px; }
-.about-equipo-meet-grid--dynamic:has(.about-equipo-oval--7:hover) .about-equipo-oval--3 .about-equipo-oval-inner { width: 220px !important; height: 154px !important; }
 
-.about-equipo-meet-grid--dynamic .about-equipo-oval--4:hover .about-equipo-oval-inner { width: 220px; height: 333px; }
-.about-equipo-meet-grid--dynamic:has(.about-equipo-oval--4:hover) .about-equipo-oval--8 .about-equipo-oval-inner { width: 220px !important; height: 154px !important; }
-.about-equipo-meet-grid--dynamic .about-equipo-oval--8:hover .about-equipo-oval-inner { width: 220px !important; height: 154px !important; }
-.about-equipo-meet-grid--dynamic:has(.about-equipo-oval--8:hover) .about-equipo-oval--4 .about-equipo-oval-inner { width: 220px; height: 333px; }
 
 .about-equipo-meet-grid--dynamic .about-equipo-oval:hover {
   z-index: 3;
@@ -1554,7 +1529,7 @@ a.about-tab.about-tab--link {
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
-  background-color: #d3d3d3;
+  background-color: var(--gt-grid-gray);
   z-index: 1;
   image-rendering: -webkit-optimize-contrast;
   image-rendering: crisp-edges;
@@ -1577,13 +1552,13 @@ a.about-tab.about-tab--link {
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: transparent;
-  -webkit-text-stroke: 2px #fff;
-  text-stroke: 2px #fff;
+  -webkit-text-stroke: 2px var(--gt-claro);
+  text-stroke: 2px var(--gt-claro);
   z-index: 2;
   opacity: 0;
   animation: about-letter-appear 0.6s cubic-bezier(0.34, 1.2, 0.64, 1) forwards;
   pointer-events: none;
-  text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+  text-shadow: 0 0 20px rgb(var(--gt-velo-rgb) / 0.3);
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
@@ -1630,7 +1605,7 @@ a.about-tab.about-tab--link {
   width: clamp(4rem, 10vw, 7rem);
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.3));
+  filter: drop-shadow(0 0 20px rgb(var(--gt-velo-rgb) / 0.3));
   z-index: 2;
   opacity: 0;
   animation: about-letter-appear 0.6s cubic-bezier(0.34, 1.2, 0.64, 1) forwards;
@@ -1650,14 +1625,14 @@ a.about-tab.about-tab--link {
 }
 
 /* Colores de fondo detrás de la foto (visible en bordes) */
-.about-equipo-oval--1 .about-equipo-oval-inner { background: #9ca3af; }
-.about-equipo-oval--2 .about-equipo-oval-inner { background: #fde047; }
-.about-equipo-oval--3 .about-equipo-oval-inner { background: #2dd4bf; }
-.about-equipo-oval--4 .about-equipo-oval-inner { background: #7c3aed; }
-.about-equipo-oval--5 .about-equipo-oval-inner { background: #c4b5fd; }
-.about-equipo-oval--6 .about-equipo-oval-inner { background: #86efac; }
-.about-equipo-oval--7 .about-equipo-oval-inner { background: #94a3b8; }
-.about-equipo-oval--8 .about-equipo-oval-inner { background: #facc15; }
+.about-equipo-oval--1 .about-equipo-oval-inner { background: var(--gt-grid-gray); }
+.about-equipo-oval--2 .about-equipo-oval-inner { background: var(--gt-beige); }
+.about-equipo-oval--3 .about-equipo-oval-inner { background: var(--gt-spatial-blue); }
+.about-equipo-oval--4 .about-equipo-oval-inner { background: var(--gt-verde-bosque); }
+.about-equipo-oval--5 .about-equipo-oval-inner { background: var(--gt-grid-gray); }
+.about-equipo-oval--6 .about-equipo-oval-inner { background: var(--gt-lime); }
+.about-equipo-oval--7 .about-equipo-oval-inner { background: var(--gt-tierra); }
+.about-equipo-oval--8 .about-equipo-oval-inner { background: var(--gt-terracota); }
 
 /* Info al hacer hover */
 .about-equipo-oval-info {
@@ -1667,7 +1642,7 @@ a.about-tab.about-tab--link {
   right: 0;
   padding: 1.5rem 0.5rem 0.6rem;
   background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
-  color: #fff;
+  color: var(--gt-claro);
   opacity: 0;
   transition: opacity 0.3s ease;
   display: flex;
@@ -1709,13 +1684,13 @@ a.about-tab.about-tab--link {
   height: 28px;
   margin-top: 0.35rem;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.25);
-  color: #fff;
+  background: rgb(var(--gt-velo-rgb) / 0.25);
+  color: var(--gt-claro);
   transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .about-equipo-oval-linkedin:hover {
-  background: rgba(255, 255, 255, 0.4);
+  background: rgb(var(--gt-velo-rgb) / 0.4);
   transform: scale(1.1);
 }
 
@@ -1752,38 +1727,14 @@ a.about-tab.about-tab--link {
   }
 
   /* Móvil: columnas con mismo ancho 140px; alargado 213, ovalado 100. Par comparte espacio en cada columna. */
-  .about-equipo-meet-grid--dynamic .about-equipo-col--1 .about-equipo-oval--1 .about-equipo-oval-inner { width: 140px; height: 213px; }
-  .about-equipo-meet-grid--dynamic .about-equipo-col--1 .about-equipo-oval--5 .about-equipo-oval-inner { width: 140px; height: 100px; }
 
-  .about-equipo-meet-grid--dynamic .about-equipo-col--2 .about-equipo-oval--2 .about-equipo-oval-inner { width: 140px; height: 100px; }
-  .about-equipo-meet-grid--dynamic .about-equipo-col--2 .about-equipo-oval--6 .about-equipo-oval-inner { width: 140px; height: 213px; }
 
-  .about-equipo-meet-grid--dynamic .about-equipo-col--3 .about-equipo-oval--3 .about-equipo-oval-inner { width: 140px; height: 213px; }
-  .about-equipo-meet-grid--dynamic .about-equipo-col--3 .about-equipo-oval--7 .about-equipo-oval-inner { width: 140px; height: 100px; }
 
-  .about-equipo-meet-grid--dynamic .about-equipo-col--4 .about-equipo-oval--4 .about-equipo-oval-inner { width: 140px; height: 100px; }
-  .about-equipo-meet-grid--dynamic .about-equipo-col--4 .about-equipo-oval--8 .about-equipo-oval-inner { width: 140px; height: 213px; }
 
   /* Móvil: al hover la grande se achica a 100px (igual que las chicas). !important para que quede exactamente igual. */
-  .about-equipo-meet-grid--dynamic .about-equipo-oval--1:hover .about-equipo-oval-inner { width: 140px !important; height: 100px !important; }
-  .about-equipo-meet-grid--dynamic:has(.about-equipo-oval--1:hover) .about-equipo-oval--5 .about-equipo-oval-inner { width: 140px; height: 213px; }
-  .about-equipo-meet-grid--dynamic .about-equipo-oval--5:hover .about-equipo-oval-inner { width: 140px; height: 213px; }
-  .about-equipo-meet-grid--dynamic:has(.about-equipo-oval--5:hover) .about-equipo-oval--1 .about-equipo-oval-inner { width: 140px !important; height: 100px !important; }
 
-  .about-equipo-meet-grid--dynamic .about-equipo-oval--2:hover .about-equipo-oval-inner { width: 140px; height: 213px; }
-  .about-equipo-meet-grid--dynamic:has(.about-equipo-oval--2:hover) .about-equipo-oval--6 .about-equipo-oval-inner { width: 140px !important; height: 100px !important; }
-  .about-equipo-meet-grid--dynamic .about-equipo-oval--6:hover .about-equipo-oval-inner { width: 140px !important; height: 100px !important; }
-  .about-equipo-meet-grid--dynamic:has(.about-equipo-oval--6:hover) .about-equipo-oval--2 .about-equipo-oval-inner { width: 140px; height: 213px; }
 
-  .about-equipo-meet-grid--dynamic .about-equipo-oval--3:hover .about-equipo-oval-inner { width: 140px !important; height: 100px !important; }
-  .about-equipo-meet-grid--dynamic:has(.about-equipo-oval--3:hover) .about-equipo-oval--7 .about-equipo-oval-inner { width: 140px; height: 213px; }
-  .about-equipo-meet-grid--dynamic .about-equipo-oval--7:hover .about-equipo-oval-inner { width: 140px; height: 213px; }
-  .about-equipo-meet-grid--dynamic:has(.about-equipo-oval--7:hover) .about-equipo-oval--3 .about-equipo-oval-inner { width: 140px !important; height: 100px !important; }
 
-  .about-equipo-meet-grid--dynamic .about-equipo-oval--4:hover .about-equipo-oval-inner { width: 140px; height: 213px; }
-  .about-equipo-meet-grid--dynamic:has(.about-equipo-oval--4:hover) .about-equipo-oval--8 .about-equipo-oval-inner { width: 140px !important; height: 100px !important; }
-  .about-equipo-meet-grid--dynamic .about-equipo-oval--8:hover .about-equipo-oval-inner { width: 140px !important; height: 100px !important; }
-  .about-equipo-meet-grid--dynamic:has(.about-equipo-oval--8:hover) .about-equipo-oval--4 .about-equipo-oval-inner { width: 140px; height: 213px; }
 
   .about-equipo-oval-inner {
     width: 100px;
@@ -1842,7 +1793,7 @@ a.about-tab.about-tab--link {
   align-items: center;
   gap: 1rem;
   padding: 1.15rem 1.25rem;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgb(var(--gt-velo-rgb) / 0.08);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-radius: 9999px;
@@ -1864,14 +1815,14 @@ a.about-tab.about-tab--link {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: #313131;
-  color: #fff;
+  background: var(--gt-oscuro);
+  color: var(--gt-claro);
 }
 .about-valores-card-innovation .about-valores-card-circle,
 .about-valores-card-rigor .about-valores-card-circle,
 .about-valores-card-territorio .about-valores-card-circle {
-  background: #313131;
-  color: #F4F0EF;
+  background: var(--gt-oscuro);
+  color: var(--gt-beige);
 }
 
 .about-valores-card-circle svg {
@@ -1899,7 +1850,7 @@ a.about-tab.about-tab--link {
   display: block;
   font-size: 1.2rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--gt-claro);
   margin: 0;
   line-height: 1.3;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.6);
@@ -1908,7 +1859,7 @@ a.about-tab.about-tab--link {
 /* Mismo tamaño de párrafo que el resto de la página (1.1rem) */
 .about-valores-card-sub {
   font-size: 1.1rem;
-  color: rgba(255, 255, 255, 0.92);
+  color: rgb(var(--gt-velo-rgb) / max(0.92, var(--gt-opaco)));
   line-height: 1.7;
   text-align: justify;
 }
@@ -1921,13 +1872,13 @@ a.about-tab.about-tab--link {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgb(var(--gt-velo-rgb) / max(0.9, var(--gt-opaco)));
   transition: background 0.2s ease, color 0.2s ease;
 }
 
 .about-valores-card-arrow:hover {
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
+  background: rgb(var(--gt-velo-rgb) / 0.2);
+  color: var(--gt-claro);
 }
 
 .about-valores-card-arrow svg {
@@ -1948,7 +1899,7 @@ a.about-tab.about-tab--link {
 .about-clientes-title {
   font-size: 0.95rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--gt-claro);
   margin: 0;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.6);
 }
@@ -1957,7 +1908,7 @@ a.about-tab.about-tab--link {
 .about-clientes-carousel-wrap {
   overflow: hidden;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgb(var(--gt-velo-rgb) / 0.08);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: none;
@@ -1977,7 +1928,7 @@ a.about-tab.about-tab--link {
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+  scrollbar-color: rgb(var(--gt-velo-rgb) / 0.3) transparent;
 }
 
 .about-clientes-logos::-webkit-scrollbar {
@@ -1989,7 +1940,7 @@ a.about-tab.about-tab--link {
 }
 
 .about-clientes-logos::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.3);
+  background: rgb(var(--gt-velo-rgb) / 0.3);
   border-radius: 3px;
 }
 
@@ -2009,9 +1960,8 @@ a.about-tab.about-tab--link {
   height: auto;
   object-fit: contain;
   display: block;
-  filter: brightness(0) invert(1); /* Convertir logos a blanco */
-  -webkit-filter: brightness(0) invert(1);
   opacity: 0.9; /* Ligeramente transparente para mejor integración */
+  filter: brightness(0) invert(1);
 }
 
 /* Logo de Envigado mantiene su color original */
@@ -2035,15 +1985,15 @@ a.about-tab.about-tab--link {
   padding: 0;
   border: none;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+  background: rgb(var(--gt-velo-rgb) / 0.15);
+  color: var(--gt-claro);
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease;
 }
 
 .about-clientes-icon-btn:hover {
-  background: rgba(255, 255, 255, 0.25);
-  color: #fff;
+  background: rgb(var(--gt-velo-rgb) / 0.25);
+  color: var(--gt-claro);
 }
 
 .about-clientes-icon-btn svg {
@@ -2065,7 +2015,7 @@ a.about-tab.about-tab--link {
   align-items: center;
   gap: 0.75rem;
   padding: 0.9rem 1rem;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgb(var(--gt-velo-rgb) / 0.08);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-radius: 12px;
@@ -2086,8 +2036,8 @@ a.about-tab.about-tab--link {
   width: 48px;
   height: 48px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+  background: rgb(var(--gt-velo-rgb) / 0.15);
+  color: var(--gt-claro);
 }
 .about-clientes-icon svg {
   width: 24px;
@@ -2095,15 +2045,15 @@ a.about-tab.about-tab--link {
 }
 .about-clientes-icon-publico {
   background: rgba(57, 81, 59, 0.4);
-  color: #F4F0EF;
+  color: var(--gt-beige);
 }
 .about-clientes-icon-privado {
   background: rgba(57, 81, 59, 0.4);
-  color: #F4F0EF;
+  color: var(--gt-beige);
 }
 .about-clientes-icon-academia {
   background: rgba(124, 58, 237, 0.4);
-  color: #313131;
+  color: var(--gt-gris-profundo);
 }
 
 .about-clientes-info {
@@ -2118,13 +2068,13 @@ a.about-tab.about-tab--link {
   display: block;
   font-size: 0.9rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--gt-claro);
   line-height: 1.25;
 }
 
 .about-clientes-status {
   font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgb(var(--gt-velo-rgb) / max(0.85, var(--gt-opaco)));
   line-height: 1.4;
 }
 
@@ -2196,7 +2146,7 @@ a.about-tab.about-tab--link {
   .about-valores-card-rigor .about-valores-card-circle,
   .about-valores-card-territorio .about-valores-card-circle {
     background: transparent;
-    color: #fff;
+    color: var(--gt-claro);
   }
 
   .about-valores-card-circle .about-valores-card-icon-img {
@@ -2377,10 +2327,10 @@ a.about-tab.about-tab--link {
     scroll-snap-align: start;
     border-radius: 16px;
     overflow: hidden;
-    background: rgba(255, 255, 255, 0.12);
+    background: rgb(var(--gt-velo-rgb) / 0.12);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid rgb(var(--gt-velo-rgb) / 0.2);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
     transition: box-shadow 0.25s ease, transform 0.25s ease;
     position: relative;
@@ -2402,7 +2352,7 @@ a.about-tab.about-tab--link {
     height: 100%;
     background-size: cover;
     background-position: center;
-    background-color: #d3d3d3;
+    background-color: var(--gt-grid-gray);
     z-index: 1;
   }
   
@@ -2438,7 +2388,7 @@ a.about-tab.about-tab--link {
     font-weight: 700;
     line-height: 1.3;
     letter-spacing: -0.02em;
-    color: #fff;
+    color: var(--gt-claro);
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8), 0 1px 3px rgba(0, 0, 0, 0.9);
     margin: 0;
   }
@@ -2447,7 +2397,7 @@ a.about-tab.about-tab--link {
     font-size: 0.85rem;
     font-weight: 600;
     line-height: 1.3;
-    color: rgba(255, 255, 255, 0.95);
+    color: rgb(var(--gt-velo-rgb) / max(0.95, var(--gt-opaco)));
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
     margin: 0;
   }
@@ -2460,16 +2410,16 @@ a.about-tab.about-tab--link {
     height: 40px;
     margin-top: 0.5rem;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.25);
-    color: #fff;
+    background: rgb(var(--gt-velo-rgb) / 0.25);
+    color: var(--gt-claro);
     text-decoration: none;
     transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
     flex-shrink: 0;
   }
   
   .about-equipo-carousel-mobile .about-equipo-card-body .about-equipo-card-linkedin:hover {
-    background: rgba(255, 255, 255, 0.4);
-    color: #fff;
+    background: rgb(var(--gt-velo-rgb) / 0.4);
+    color: var(--gt-claro);
     transform: scale(1.1);
   }
   
@@ -2484,21 +2434,21 @@ a.about-tab.about-tab--link {
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    background: rgba(255, 255, 255, 0.12);
-    color: #fff;
+    border: 1px solid rgb(var(--gt-velo-rgb) / 0.35);
+    background: rgb(var(--gt-velo-rgb) / 0.12);
+    color: var(--gt-claro);
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
   }
   
   .about-equipo-carousel-mobile .carousel-btn:hover {
-    background: rgba(255, 255, 255, 0.22);
-    border-color: rgba(255, 255, 255, 0.5);
+    background: rgb(var(--gt-velo-rgb) / 0.22);
+    border-color: rgb(var(--gt-velo-rgb) / 0.5);
     transform: scale(1.06);
   }
   
@@ -2546,7 +2496,7 @@ a.about-tab.about-tab--link {
 .about-equipo-detalle-wrap {
   margin-top: 4rem;
   padding-top: 3rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid rgb(var(--gt-velo-rgb) / 0.1);
   display: none;
 }
 
@@ -2568,7 +2518,7 @@ a.about-tab.about-tab--link {
   line-height: 1.25;
   text-align: center;
   text-transform: lowercase;
-  color: #fff;
+  color: var(--gt-claro);
   margin: 2rem 0 0.75rem; /* Mismo margin que .about-panel-title */
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
@@ -2580,7 +2530,7 @@ a.about-tab.about-tab--link {
 .about-equipo-detalle-subtitle {
   font-size: 1.1rem;
   line-height: 1.7;
-  color: rgba(255, 255, 255, 0.92);
+  color: rgb(var(--gt-velo-rgb) / max(0.92, var(--gt-opaco)));
   margin: 0.5rem 0 0;
   text-align: center;
   max-width: 520px;
@@ -2599,11 +2549,11 @@ a.about-tab.about-tab--link {
 
 /* Card con estilo glassmorphism - altura uniforme para todas */
 .about-equipo-detalle-card {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgb(var(--gt-velo-rgb) / 0.08);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgb(var(--gt-velo-rgb) / 0.12);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
   padding: 2rem 1.75rem;
   text-align: center;
@@ -2628,10 +2578,10 @@ a.about-tab.about-tab--link {
   background-size: 150% 150%;
   background-position: center center;
   background-repeat: no-repeat;
-  background-color: #d3d3d3;
+  background-color: var(--gt-grid-gray);
   margin: 0 auto 1.25rem;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  border: 3px solid rgba(255, 255, 255, 0.15);
+  border: 3px solid rgb(var(--gt-velo-rgb) / 0.15);
   image-rendering: -webkit-optimize-contrast;
   image-rendering: crisp-edges;
   image-rendering: auto;
@@ -2645,7 +2595,7 @@ a.about-tab.about-tab--link {
 .about-equipo-detalle-name {
   font-size: 1.2rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--gt-claro);
   margin: 0 0 0.5rem;
   line-height: 1.3;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.6);
@@ -2655,7 +2605,7 @@ a.about-tab.about-tab--link {
 .about-equipo-detalle-cargo {
   font-size: 0.95rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgb(var(--gt-velo-rgb) / max(0.85, var(--gt-opaco)));
   margin: 0 0 1.25rem;
   line-height: 1.4;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
@@ -2678,7 +2628,7 @@ a.about-tab.about-tab--link {
 .about-equipo-detalle-funciones li {
   font-size: 1.1rem; /* Mismo tamaño que los párrafos */
   line-height: 1.7; /* Mismo line-height que los párrafos */
-  color: rgba(255, 255, 255, 0.9);
+  color: rgb(var(--gt-velo-rgb) / max(0.9, var(--gt-opaco)));
   padding-left: 1.5rem;
   position: relative;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
@@ -2688,7 +2638,7 @@ a.about-tab.about-tab--link {
   content: '•';
   position: absolute;
   left: 0;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgb(var(--gt-claro-rgb) / 0.82);
   font-size: 1.2rem;
   line-height: 1.2;
 }
@@ -2702,16 +2652,16 @@ a.about-tab.about-tab--link {
   height: 40px;
   margin-top: 1.25rem;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+  background: rgb(var(--gt-velo-rgb) / 0.15);
+  color: var(--gt-claro);
   text-decoration: none;
   transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
   flex-shrink: 0;
 }
 
 .about-equipo-detalle-linkedin:hover {
-  background: rgba(255, 255, 255, 0.3);
-  color: #fff;
+  background: rgb(var(--gt-velo-rgb) / 0.3);
+  color: var(--gt-claro);
   transform: scale(1.1);
 }
 
@@ -2883,14 +2833,235 @@ a.about-tab.about-tab--link {
 /* Footer en Nosotros: fondo gris oscuro sólido (sin video) */
 body.page-about .footer,
 body.page-about .footer-proyectos {
-  background: #1f2329 !important;
+  background: var(--gt-oscuro) !important;
 }
 body.page-about .footer .footer-bg,
 body.page-about .footer .footer-bg-fallback,
-body.page-about .footer .footer-video-container,
 body.page-about .footer .footer-luma-wrap {
   display: none !important;
 }
 body.page-about .footer .footer-overlay {
   display: none !important;
+}
+
+
+/* Subtítulos de contenido bajo el h1 (antes <h3> sueltos, que saltaban el nivel de encabezado) */
+.about-subheading {
+    font-size: 1.17em;
+    font-weight: 700;
+    margin: 2rem 0 1rem;
+}
+
+
+/* =====================================================================
+   NOSOTROS · Homogeneidad, fluidez e impacto (brandbook)
+   Tres bandas con el mismo lenguaje (panel · equipo · detalle), títulos
+   unificados con acento Lime, tabs sticky, movimiento sutil.
+   ===================================================================== */
+html body.page-about .about-main-card {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+html body.page-about .about-card :is(h1, h2, h3, p, li, span, strong, a, button) { text-shadow: none !important; }
+
+/* Tabs: barra sticky tipo píldora, centrada */
+html body.page-about .about-tabs {
+  position: sticky;
+  top: 6.5rem;
+  z-index: 20;
+  align-self: center;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0.4rem;
+  gap: 0.25rem;
+  border-radius: 9999px;
+  background: rgba(35, 43, 35, 0.82);
+  border: 1px solid rgba(185, 211, 108, 0.22);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+html body.page-about .about-tab {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  padding: 0.6rem 1.35rem;
+  transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+html body.page-about .about-tab:hover { background: rgb(var(--gt-velo-rgb) / 0.1); transform: none; box-shadow: none; }
+html body.page-about .about-tab.active {
+  background: var(--gt-lime);
+  color: var(--gt-gris-profundo);
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgba(185, 211, 108, 0.35);
+}
+html body.page-about a.about-tab--link { color: var(--gt-lime); }
+html body.page-about a.about-tab--link:hover { background: rgba(185, 211, 108, 0.16); }
+
+/* Bandas: mismo contenedor para las tres secciones */
+html body.page-about .about-panel,
+html body.page-about .about-equipo-grid-wrap,
+html body.page-about .about-equipo-detalle-wrap {
+  position: relative;
+  margin: 0;
+  padding: 3rem 2rem;
+  border-radius: 28px;
+  border: 1px solid rgba(185, 211, 108, 0.16);
+  background: rgba(32, 40, 32, 0.62);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+  overflow: hidden !important;
+}
+html body.page-about .about-equipo-detalle-wrap { border-top: 1px solid rgba(185, 211, 108, 0.16); }
+/* Ondas acústicas decorativas, ancladas a una esquina distinta por banda */
+html body.page-about .about-panel::before,
+html body.page-about .about-equipo-grid-wrap::before,
+html body.page-about .about-equipo-detalle-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/img_video/brand/ondas-04.webp") center / cover no-repeat;
+  opacity: 0.09;
+  pointer-events: none;
+  animation: about-waves 26s ease-in-out infinite alternate;
+}
+html body.page-about .about-equipo-grid-wrap::before { background-position: 20% 40%; animation-duration: 32s; }
+html body.page-about .about-equipo-detalle-wrap::before { background-position: 80% 60%; animation-duration: 38s; }
+html body.page-about .about-panel > *,
+html body.page-about .about-equipo-grid-wrap > *,
+html body.page-about .about-equipo-detalle-wrap > * { position: relative; }
+@keyframes about-waves {
+  from { transform: scale(1.05) translateX(-1.5%); }
+  to   { transform: scale(1.12) translateX(1.5%); }
+}
+
+/* Títulos de sección unificados */
+html body.page-about .about-panel-title,
+html body.page-about .about-equipo-meet-title,
+html body.page-about .about-equipo-detalle-title {
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-align: center;
+  margin: 0 0 1rem;
+  color: var(--gt-claro);
+}
+html body.page-about .about-panel-title::after,
+html body.page-about .about-equipo-meet-title::after,
+html body.page-about .about-equipo-detalle-title::after {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 4px;
+  margin: 0.9rem auto 0;
+  border-radius: 4px;
+  background: var(--gt-lime);
+}
+html body.page-about .about-equipo-meet-header,
+html body.page-about .about-equipo-detalle-header { margin-bottom: 2.25rem; }
+html body.page-about .about-equipo-meet-subtitle,
+html body.page-about .about-equipo-detalle-subtitle {
+  max-width: 44rem;
+  margin: 0 auto;
+  text-align: center;
+  font-size: 1.1rem;
+  line-height: 1.7;
+  hyphens: none;
+  color: rgb(var(--gt-claro-rgb) / max(0.88, var(--gt-opaco)));
+}
+
+/* Texto del panel: columna legible, párrafo inicial destacado */
+html body.page-about .about-panel-body {
+  max-width: 62rem;
+  margin: 0 auto;
+}
+html body.page-about .about-panel-body p {
+  font-size: 1.12rem;
+  line-height: 1.8;
+}
+html body.page-about .about-panel-body .microflown-card-text {
+  text-align: left; /* tarjeta angosta */
+  hyphens: manual;
+}
+
+/* Detalle del equipo: 3 por fila, última fila centrada, hover con acento */
+html body.page-about .about-equipo-detalle-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+}
+html body.page-about .about-equipo-detalle-card {
+  flex: 0 1 calc((100% - 3rem) / 3);
+  min-width: 17rem;
+  min-height: 0;
+  height: auto;
+  background: rgb(var(--gt-claro-rgb) / 0.06);
+  border: 1px solid rgb(var(--gt-velo-rgb) / 0.1);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: transform 0.35s cubic-bezier(.2,.8,.2,1), border-color 0.3s ease, background 0.3s ease, box-shadow 0.35s ease;
+}
+html body.page-about .about-equipo-detalle-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(185, 211, 108, 0.6);
+  background: rgb(var(--gt-claro-rgb) / 0.09);
+  box-shadow: 8px 8px 0 rgba(58, 81, 59, 0.9);
+}
+html body.page-about .about-equipo-detalle-photo { border: 3px solid var(--gt-lime); transition: transform 0.4s ease; }
+html body.page-about .about-equipo-detalle-card:hover .about-equipo-detalle-photo { transform: scale(1.06) rotate(-2deg); }
+html body.page-about .about-equipo-detalle-cargo { color: var(--gt-lime); }
+html body.page-about .about-equipo-detalle-linkedin { transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease; }
+html body.page-about .about-equipo-detalle-linkedin:hover { background: var(--gt-lime); color: var(--gt-gris-profundo); transform: scale(1.1); }
+
+/* Equipo (óvalos): flotación suave, desfasada por columna */
+@media (prefers-reduced-motion: no-preference) {
+  html body.page-about .about-equipo-meet-grid--dynamic .about-equipo-col { animation: about-float 7s ease-in-out infinite; }
+  html body.page-about .about-equipo-meet-grid--dynamic .about-equipo-col--2 { animation-delay: -1.8s; animation-duration: 8s; }
+  html body.page-about .about-equipo-meet-grid--dynamic .about-equipo-col--3 { animation-delay: -3.6s; }
+  html body.page-about .about-equipo-meet-grid--dynamic .about-equipo-col--4 { animation-delay: -5.2s; animation-duration: 9s; }
+  html body.page-about .about-equipo-meet-grid--dynamic:hover .about-equipo-col { animation-play-state: paused; }
+}
+@keyframes about-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+html body.page-about .about-equipo-oval-photo { transition: transform 0.6s cubic-bezier(.2,.8,.2,1); }
+html body.page-about .about-equipo-oval:hover .about-equipo-oval-photo { transform: scale(1.06); }
+
+/* Barra de progreso de lectura (creada por nosotros.js) */
+.about-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 3px;
+  z-index: 1200;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: var(--gt-lime);
+  pointer-events: none;
+}
+
+/* Revelado al entrar en vista (stagger por --i) */
+@media (prefers-reduced-motion: no-preference) {
+  .about-reveal { opacity: 0; transform: translateY(28px) scale(0.985); transition: opacity 0.7s ease, transform 0.8s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--i, 0) * 70ms); }
+  .about-reveal.is-in { opacity: 1; transform: none; }
+}
+
+@media (max-width: 1000px) {
+  html body.page-about .about-equipo-detalle-card { flex-basis: calc((100% - 1.5rem) / 2); }
+}
+@media (max-width: 700px) {
+  html body.page-about .about-panel,
+  html body.page-about .about-equipo-grid-wrap,
+  html body.page-about .about-equipo-detalle-wrap { padding: 2rem 1.1rem; border-radius: 22px; }
+  html body.page-about .about-tabs { top: 5.5rem; border-radius: 22px; justify-content: flex-start; }
+  html body.page-about .about-equipo-detalle-card { flex-basis: 100%; min-width: 0; }
+  html body.page-about .about-panel-body p { font-size: 1.02rem; }
 }

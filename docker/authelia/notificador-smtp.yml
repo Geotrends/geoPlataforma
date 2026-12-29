@@ -1,0 +1,6 @@
+# Producción: correo por Amazon SES (SMTP). La clave llega por la variable AUTHELIA_NOTIFIER_SMTP_PASSWORD.
+notifier:
+  smtp:
+    address: 'submission://{{ env "ACCESO_SMTP_SERVIDOR" }}:587'
+    username: '{{ env "ACCESO_SMTP_USUARIO" }}'
+    sender: 'Geotrends <{{ env "ACCESO_SMTP_REMITENTE" }}>'

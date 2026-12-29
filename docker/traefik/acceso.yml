@@ -1,0 +1,32 @@
+# Todo lo que va al CMS pasa antes por Authelia. Dokploy usa Traefik, así que en producción es la misma regla.
+http:
+  routers:
+    cms:
+      rule: 'Host(`{{ env "ACCESO_CMS_HOST" }}`)'
+      entryPoints: [web]
+      middlewares: [authelia, secreto-cms]
+      service: cms
+      tls: {}
+    acceso:
+      rule: 'Host(`{{ env "ACCESO_HOST" }}`)'
+      entryPoints: [web]
+      service: authelia
+      tls: {}
+  middlewares:
+    authelia:
+      forwardAuth:
+        address: http://authelia:9091/api/authz/forward-auth
+        # Traefik borra las que mande el navegador y pone las de Authelia
+        authResponseHeaders: [Remote-User, Remote-Groups, Remote-Email, Remote-Name]
+    # Prueba ante Strapi de que la petición pasó por aquí
+    secreto-cms:
+      headers:
+        customRequestHeaders:
+          X-Acceso-Secreto: '{{ env "ACCESO_CMS_SECRETO" }}'
+  services:
+    cms:
+      loadBalancer:
+        servers: [{ url: 'http://cms:1337' }]
+    authelia:
+      loadBalancer:
+        servers: [{ url: 'http://authelia:9091' }]

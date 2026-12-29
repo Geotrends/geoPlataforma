@@ -1,0 +1,9 @@
+{
+  "collectionName": "componentes_contenido_textos",
+  "info": { "displayName": "Texto", "icon": "file", "description": "Subtítulo opcional y párrafos" },
+  "options": {},
+  "attributes": {
+    "titulo": { "type": "string", "maxLength": 120 },
+    "texto": { "type": "blocks", "required": true }
+  }
+}

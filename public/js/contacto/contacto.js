@@ -27,58 +27,58 @@
     const submitBtn = form.querySelector('.contacto-submit');
     const mensajeBox = form.querySelector('.contacto-form-mensaje');
 
-    /** Idioma detectado por el atributo lang del <html>; ES por defecto. */
-    const lang = (document.documentElement.getAttribute('lang') || 'es').toLowerCase().startsWith('en') ? 'en' : 'es';
+    const t = window.GEO_TEXTOS;
 
-    const i18n = {
-        es: {
-            sending: 'Enviando…',
-            send: 'Enviar mensaje',
-            success: '¡Mensaje enviado! Te responderemos lo antes posible.',
-            errorGeneric: 'No pudimos enviar el mensaje. Por favor intenta de nuevo o escríbenos a info@geotrends.co.',
-            errorNetwork: 'No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.',
-            errorMissingKey: 'El formulario aún no está configurado. Contacta al administrador.',
-            invalidEmail: 'Por favor ingresa un correo electrónico válido.',
-            requiredFields: 'Por favor completa los campos obligatorios.',
-        },
-        en: {
-            sending: 'Sending…',
-            send: 'Send message',
-            success: 'Message sent! We will get back to you as soon as possible.',
-            errorGeneric: 'We could not send your message. Please try again or email us at info@geotrends.co.',
-            errorNetwork: 'No connection to the server. Check your internet and try again.',
-            errorMissingKey: 'The form is not configured yet. Please contact the administrator.',
-            invalidEmail: 'Please enter a valid email address.',
-            requiredFields: 'Please fill in the required fields.',
-        },
-    };
-
-    const t = i18n[lang];
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function showMessage(type, text) {
         if (!mensajeBox) {
             alert(text);
             return;
         }
-        mensajeBox.textContent = text;
+        // La región aria-live ya está en el DOM (no usa hidden): al cambiar el texto se anuncia
         mensajeBox.classList.remove('contacto-form-mensaje-success', 'contacto-form-mensaje-error');
         mensajeBox.classList.add(type === 'success' ? 'contacto-form-mensaje-success' : 'contacto-form-mensaje-error');
-        mensajeBox.hidden = false;
-        mensajeBox.setAttribute('role', type === 'success' ? 'status' : 'alert');
-        mensajeBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        mensajeBox.textContent = text;
+        mensajeBox.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
     }
 
     function hideMessage() {
         if (!mensajeBox) return;
-        mensajeBox.hidden = true;
         mensajeBox.textContent = '';
         mensajeBox.classList.remove('contacto-form-mensaje-success', 'contacto-form-mensaje-error');
+    }
+
+    /** Muestra el error junto al campo y lo enlaza con aria-describedby / aria-invalid. */
+    function setFieldError(name, text) {
+        const input = form.elements[name];
+        const err = document.getElementById('contacto-' + name + '-error');
+        if (!input || !err) return;
+        err.textContent = text;
+        err.hidden = false;
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-describedby', err.id);
+    }
+
+    function clearFieldErrors() {
+        ['nombre', 'email'].forEach(function (name) {
+            const input = form.elements[name];
+            const err = document.getElementById('contacto-' + name + '-error');
+            if (input) {
+                input.removeAttribute('aria-invalid');
+                input.removeAttribute('aria-describedby');
+            }
+            if (err) {
+                err.textContent = '';
+                err.hidden = true;
+            }
+        });
     }
 
     function setLoading(isLoading) {
         if (!submitBtn) return;
         submitBtn.disabled = isLoading;
-        submitBtn.textContent = isLoading ? t.sending : t.send;
+        submitBtn.textContent = isLoading ? t.contactoEnviando : t.contactoEnviar;
         submitBtn.setAttribute('aria-busy', isLoading ? 'true' : 'false');
     }
 
@@ -93,7 +93,7 @@
 
         if (!WEB3FORMS_ACCESS_KEY || WEB3FORMS_ACCESS_KEY === 'TU_ACCESS_KEY_DE_WEB3FORMS') {
             console.error('[contacto] Falta configurar WEB3FORMS_ACCESS_KEY en contacto.js');
-            showMessage('error', t.errorMissingKey);
+            showMessage('error', t.contactoSinConfigurar);
             return;
         }
 
@@ -101,12 +101,23 @@
         const email = (form.elements['email']?.value || '').trim();
         const mensaje = (form.elements['mensaje']?.value || '').trim();
 
-        if (!nombre || !email) {
-            showMessage('error', t.requiredFields);
-            return;
+        clearFieldErrors();
+        let firstInvalid = null;
+        if (!nombre) {
+            setFieldError('nombre', t.contactoFaltaNombre);
+            firstInvalid = firstInvalid || form.elements['nombre'];
         }
-        if (!isValidEmail(email)) {
-            showMessage('error', t.invalidEmail);
+        if (!email) {
+            setFieldError('email', t.contactoFaltaCorreo);
+            firstInvalid = firstInvalid || form.elements['email'];
+        } else if (!isValidEmail(email)) {
+            setFieldError('email', t.contactoCorreoInvalido);
+            firstInvalid = firstInvalid || form.elements['email'];
+        }
+        if (firstInvalid) {
+            // Resumen en la región aria-live y foco al primer campo con error
+            showMessage('error', t.contactoRevisa);
+            firstInvalid.focus({ preventScroll: false });
             return;
         }
 
@@ -117,16 +128,12 @@
 
         const formData = new FormData(form);
         formData.set('access_key', WEB3FORMS_ACCESS_KEY);
-        formData.set('subject', lang === 'en'
-            ? `New contact form message — ${nombre}`
-            : `Nuevo mensaje del formulario de contacto — ${nombre}`);
-        formData.set('from_name', 'GeoPlataforma · Web');
+        formData.set('subject', `${t.contactoAsunto} — ${nombre}`);
+        formData.set('from_name', 'Geotrends · Web');
         formData.set('replyto', email);
         // Mensaje vacío opcional → ponemos placeholder para que no quede en blanco
         if (!mensaje) {
-            formData.set('mensaje', lang === 'en'
-                ? '(No message provided)'
-                : '(El usuario no escribió mensaje)');
+            formData.set('mensaje', t.contactoSinMensaje);
         }
 
         setLoading(true);
@@ -138,15 +145,15 @@
             const data = await response.json().catch(() => ({}));
 
             if (response.ok && data && data.success) {
-                showMessage('success', t.success);
+                showMessage('success', t.contactoExito);
                 form.reset();
             } else {
                 console.error('[contacto] Web3Forms error:', data);
-                showMessage('error', t.errorGeneric);
+                showMessage('error', t.contactoError);
             }
         } catch (err) {
             console.error('[contacto] Network error:', err);
-            showMessage('error', t.errorNetwork);
+            showMessage('error', t.contactoSinConexion);
         } finally {
             setLoading(false);
         }

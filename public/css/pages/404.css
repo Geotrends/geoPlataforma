@@ -1,0 +1,73 @@
+/* Página 404 (ES y EN). Rutas absolutas: CloudFront la sirve desde cualquier URL */
+.error-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    background: var(--gt-superficie);
+    color: var(--gt-texto);
+}
+
+.error-page-logo img {
+    height: 36px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+.error-page-code {
+    margin: 0;
+    font-size: clamp(4rem, 14vw, 8rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    color: var(--gt-texto);
+}
+
+.error-page-title {
+    margin: 0;
+    font-size: clamp(1.4rem, 3.5vw, 2rem);
+    font-weight: 700;
+}
+
+.error-page-text {
+    margin: 0;
+    max-width: 34rem;
+    line-height: 1.6;
+}
+
+.error-page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+.error-page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.65rem 1.4rem;
+    border: 1px solid var(--gt-grid-gray);
+    border-radius: 999px;
+    color: var(--gt-texto);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.error-page-btn--primary {
+    border-color: var(--gt-texto);
+    background: var(--gt-texto);
+    color: var(--gt-superficie);
+}
+
+.error-page-btn:hover {
+    background: var(--gt-acento);
+    color: var(--gt-sobre-acento);
+}

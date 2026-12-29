@@ -1,0 +1,75 @@
+# Puerta de entrada al CMS: contraseña más código de Google Authenticator (u otra app TOTP).
+# Las claves llegan por variables de entorno. Las personas están en users.yml, fuera de git, y se gestionan desde la
+# pantalla «Personas» de Strapi.
+# Tema oscuro con el logo de Geotrends (Authelia solo ofrece claro, oscuro y gris; no admite colores propios)
+theme: dark
+default_2fa_method: totp
+
+server:
+  address: tcp://:9091
+  # logo.png y favicon.ico de la pantalla de acceso
+  asset_path: /config/assets
+
+log:
+  level: info
+
+totp:
+  issuer: Geotrends CMS
+
+authentication_backend:
+  refresh_interval: 1m
+  # Cada quien pone, cambia y recupera su contraseña (por correo); Authelia la guarda cifrada en users.yml
+  password_change:
+    disable: false
+  password_reset:
+    disable: false
+  file:
+    path: /users/users.yml
+    watch: true
+    # Se entra con el correo
+    search:
+      email: true
+
+identity_validation:
+  # Enlace para poner la contraseña: también es la invitación, por eso dura un día
+  reset_password:
+    jwt_lifespan: 1 day
+  # Quien ya registró su teléfono lo necesita para cambiar la contraseña o el teléfono: el correo solo no basta
+  elevated_session:
+    require_second_factor: true
+    skip_second_factor: true
+
+password_policy:
+  zxcvbn:
+    enabled: true
+    min_score: 3
+
+access_control:
+  default_policy: deny
+  rules:
+    - domain:
+        - '{{ env "ACCESO_CMS_HOST" }}'
+        - '{{ env "ACCESO_PREVIEW_HOST" }}'
+      policy: two_factor
+
+session:
+  cookies:
+    - domain: '{{ env "ACCESO_DOMINIO" }}'
+      authelia_url: 'https://{{ env "ACCESO_HOST" }}{{ env "ACCESO_PUERTO" }}'
+      default_redirection_url: 'https://{{ env "ACCESO_CMS_HOST" }}{{ env "ACCESO_PUERTO" }}/admin'
+      inactivity: 1h
+      expiration: 12h
+      remember_me: -1
+
+# Tres intentos fallidos en dos minutos bloquean al usuario diez minutos.
+regulation:
+  max_retries: 3
+  find_time: 2m
+  ban_time: 10m
+
+storage:
+  local:
+    path: /data/db.sqlite3
+
+# El notificador (cómo llegan los códigos de registro y de restablecer contraseña) va en otro archivo:
+# notificador-archivo.yml (desarrollo) o notificador-smtp.yml (producción, Amazon SES).

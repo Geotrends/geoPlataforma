@@ -17,41 +17,25 @@
     var lang = (document.documentElement.lang || '').toLowerCase();
     if (lang.indexOf('en') === 0) return true;
     var path = window.location.pathname || '';
-    if (path === '/en' || path.indexOf('/en/') === 0) return true;
+    if (path === '/en' || path.indexOf('/en/') === 0 || path.indexOf('/preview/en/') === 0) return true;
     if (path.indexOf('/html/en/') !== -1) return true;
     return false;
   }
 
+  function esc(texto) {
+    return String(texto).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
   function getBannerMarkup() {
     var en = isEnglishPage();
-    var policyHref = en ? '/en/politicas-privacidad' : '/politicas-privacidad';
-    if (en) {
-      return (
-        '<div id="cookie-banner" class="cookie-banner" role="dialog" aria-label="Cookie notice" aria-modal="true" hidden>' +
-        '  <div class="cookie-banner-backdrop" aria-hidden="true"></div>' +
-        '  <div class="cookie-banner-dialog">' +
-        '    <div class="cookie-banner-header">' +
-        '      <span class="cookie-banner-icon" aria-hidden="true">' +
-        '        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="28" height="28">' +
-        '          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.5 6c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zm4.5 4c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zm-6 2c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5S6.5 16.33 6.5 15.5 7.17 14 8 14zm3 4c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zm.5-14c-.28 0-.5.22-.5.5V5h-.5c-.28 0-.5.22-.5.5s.22.5.5.5h.5v.5c0 .28.22.5.5.5s.5-.22.5-.5V6h.5c.28 0 .5-.22.5-.5s-.22-.5-.5-.5H12V4.5c0-.28-.22-.5-.5-.5z"/>' +
-        '        </svg>' +
-        '      </span>' +
-        '      <h2 class="cookie-banner-title">Cookie notice</h2>' +
-        '    </div>' +
-        '    <p class="cookie-banner-text">' +
-        '      This site uses technical cookies and, where applicable, analytics cookies for the proper operation of services and usage measurement. Details are in our ' +
-        '      <a href="' + policyHref + '" class="cookie-banner-link">privacy and cookie policy</a>.' +
-        '    </p>' +
-        '    <div class="cookie-banner-actions">' +
-        '      <button type="button" class="cookie-banner-btn cookie-banner-btn-accept" id="cookie-banner-accept" aria-label="Accept cookies">Accept</button>' +
-        '      <button type="button" class="cookie-banner-btn cookie-banner-btn-reject" id="cookie-banner-reject" aria-label="Decline cookies">Decline</button>' +
-        '    </div>' +
-        '  </div>' +
-        '</div>'
-      );
-    }
+    // En la vista previa del CMS el sitio cuelga de /preview
+    var prefijo = /^\/preview(\/|$)/.test(window.location.pathname || '') ? '/preview' : '';
+    var policyHref = prefijo + (en ? '/en/politicas-privacidad' : '/politicas-privacidad');
+    var t = window.GEO_TEXTOS;
     return (
-      '<div id="cookie-banner" class="cookie-banner" role="dialog" aria-label="Aviso de cookies" aria-modal="true" hidden>' +
+      '<div id="cookie-banner" class="cookie-banner" role="dialog" aria-label="' + esc(t.cookiesEtiqueta) + '" aria-modal="true" hidden>' +
       '  <div class="cookie-banner-backdrop" aria-hidden="true"></div>' +
       '  <div class="cookie-banner-dialog">' +
       '    <div class="cookie-banner-header">' +
@@ -60,15 +44,15 @@
       '          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.5 6c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zm4.5 4c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zm-6 2c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5S6.5 16.33 6.5 15.5 7.17 14 8 14zm3 4c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zm.5-14c-.28 0-.5.22-.5.5V5h-.5c-.28 0-.5.22-.5.5s.22.5.5.5h.5v.5c0 .28.22.5.5.5s.5-.22.5-.5V6h.5c.28 0 .5-.22.5-.5s-.22-.5-.5-.5H12V4.5c0-.28-.22-.5-.5-.5z"/>' +
       '        </svg>' +
       '      </span>' +
-      '      <h2 class="cookie-banner-title">Aviso sobre cookies</h2>' +
+      '      <h2 class="cookie-banner-title">' + esc(t.cookiesTitulo) + '</h2>' +
       '    </div>' +
       '    <p class="cookie-banner-text">' +
-      '      Este sitio utiliza cookies técnicas y, en su caso, de análisis, para el correcto funcionamiento de los servicios y la medición de uso. Los detalles se encuentran en nuestra ' +
-      '      <a href="' + policyHref + '" class="cookie-banner-link">política de privacidad y cookies</a>.' +
+      '      ' + esc(t.cookiesTexto) + ' ' +
+      '      <a href="' + policyHref + '" class="cookie-banner-link">' + esc(t.cookiesEnlace) + '</a>.' +
       '    </p>' +
       '    <div class="cookie-banner-actions">' +
-      '      <button type="button" class="cookie-banner-btn cookie-banner-btn-accept" id="cookie-banner-accept" aria-label="Aceptar cookies">Aceptar</button>' +
-      '      <button type="button" class="cookie-banner-btn cookie-banner-btn-reject" id="cookie-banner-reject" aria-label="Rechazar cookies">Rechazar</button>' +
+      '      <button type="button" class="cookie-banner-btn cookie-banner-btn-accept" id="cookie-banner-accept">' + esc(t.cookiesAceptar) + '</button>' +
+      '      <button type="button" class="cookie-banner-btn cookie-banner-btn-reject" id="cookie-banner-reject">' + esc(t.cookiesRechazar) + '</button>' +
       '    </div>' +
       '  </div>' +
       '</div>'
@@ -83,7 +67,7 @@
 
       window.dataLayer = window.dataLayer || [];
       function gtag() {
-        // eslint-disable-next-line prefer-rest-params
+         
         window.dataLayer.push(arguments);
       }
       window.gtag = window.gtag || gtag;
@@ -129,6 +113,28 @@
     if (banner) {
       banner.setAttribute('aria-hidden', 'true');
       banner.hidden = true;
+      document.removeEventListener('keydown', trapFocus, true);
+    }
+  }
+
+  /** El aviso cubre toda la pantalla (aria-modal): el foco se queda dentro hasta decidir. */
+  function trapFocus(e) {
+    if (e.key !== 'Tab') return;
+    var banner = document.getElementById(BANNER_ID);
+    if (!banner || banner.hidden) return;
+    var list = banner.querySelectorAll('a[href], button:not([disabled])');
+    if (!list.length) return;
+    var first = list[0];
+    var last = list[list.length - 1];
+    if (!banner.contains(document.activeElement)) {
+      e.preventDefault();
+      first.focus();
+    } else if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
     }
   }
 
@@ -137,6 +143,9 @@
     if (banner) {
       banner.removeAttribute('aria-hidden');
       banner.hidden = false;
+      document.addEventListener('keydown', trapFocus, true);
+      var accept = banner.querySelector('#cookie-banner-accept');
+      if (accept) setTimeout(function () { accept.focus(); }, 50);
     }
   }
 

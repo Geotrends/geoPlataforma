@@ -27,6 +27,9 @@
         if (window.location.protocol === 'file:') return;
 
         var path = window.location.pathname || '/';
+        // La vista previa del CMS cuelga de /preview: se quita para calcular y se vuelve a poner en los enlaces
+        var prefijo = /^\/preview(\/|$)/.test(path) ? '/preview' : '';
+        if (prefijo) path = path.slice(prefijo.length) || '/';
         if (path.length > 1 && path.lastIndexOf('/') === path.length - 1) {
             path = path.slice(0, -1);
         }
@@ -61,6 +64,15 @@
                 enPath = '/en' + path + suffix;
             }
         }
+
+        if (prefijo) {
+            // Enlaces que empiezan en «/» (logo en inglés, políticas…) deben quedarse dentro de la vista previa
+            document.querySelectorAll('a[href^="/"]:not([href^="//"]):not([href^="/preview"])').forEach(function (a) {
+                if (!a.classList.contains('nav-lang-option')) a.setAttribute('href', prefijo + a.getAttribute('href'));
+            });
+        }
+        esPath = prefijo + esPath;
+        enPath = prefijo + enPath;
 
         document.querySelectorAll('a.nav-lang-option[lang]').forEach(function (a) {
             var lang = a.getAttribute('lang');
