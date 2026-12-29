@@ -101,10 +101,13 @@ export const PaginaPersonas = () => {
                   <Typography variant="delta" tag="h2">
                     Mi acceso
                   </Typography>
-                  <Typography textColor="neutral600">Cambia tu contraseña o el teléfono que genera tus códigos.</Typography>
+                  <Typography textColor="neutral600">
+                    Para entrar se usa la contraseña y un código de seis números que genera una aplicación del teléfono (Google
+                    Authenticator, Microsoft Authenticator u otra parecida). Aquí cambias la contraseña o el teléfono.
+                  </Typography>
                 </Box>
                 <Button variant="secondary" onClick={() => window.open(datos.cuenta, '_blank', 'noopener')}>
-                  Cambiar mi contraseña
+                  Cambiar contraseña o teléfono
                 </Button>
               </Flex>
             </Box>
@@ -119,7 +122,8 @@ export const PaginaPersonas = () => {
                         Invitar a alguien
                       </Typography>
                       <Typography textColor="neutral600">
-                        Le llega un correo con un enlace para poner su propia contraseña. Vence en 24 horas.
+                        Le llega un correo con un enlace para poner su propia contraseña. Vence en 24 horas. Antes de abrirlo, pídele
+                        que instale en su teléfono una aplicación de códigos: la primera vez que entre tendrá que escanear un código QR.
                       </Typography>
                     </Box>
                     <Flex gap={4} alignItems="flex-end" wrap="wrap">
