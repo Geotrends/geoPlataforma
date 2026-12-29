@@ -4,7 +4,7 @@ Lista para quien valide la política antes de activar la analítica. Es una guí
 
 ## 1. Lo más urgente
 
-1. **El formulario de contacto no pide autorización.** Recoge nombre, correo, teléfono y mensaje sin casilla ni enlace a la política junto al botón. En Colombia la autorización debe ser previa, expresa e informada (Ley 1581 de 2012). Ya ocurre hoy, con o sin analítica.
+1. **Validar el texto de la casilla del formulario de contacto.** Desde `v3/autorizacion-contacto` es obligatoria, empieza sin marcar y enlaza a la política. Dice: «Autorizo a Geotrends a tratar mis datos personales para responder mi consulta, según su política de privacidad». El correo que llega a Geotrends incluye el texto aceptado. Se edita en el CMS, en Contacto. En Colombia la autorización debe ser previa, expresa e informada (Ley 1581 de 2012).
 2. **La política actual es genérica.** No identifica a la empresa como responsable, no explica los derechos del titular ni cómo ejercerlos, y no tiene fecha de vigencia.
 3. **La política no nombra a los terceros** que ya reciben datos (sección 2).
 
@@ -40,7 +40,7 @@ Además, por la analítica:
 
 ## 4. Preguntas para el abogado
 
-1. ¿La casilla del formulario debe ir sin marcar y con enlace a la política? ¿Qué prueba de la autorización hay que guardar?
+1. ¿Es suficiente el texto de la casilla del formulario? ¿Basta como prueba el correo recibido, con su fecha y el texto aceptado, y cuánto tiempo hay que guardarlo?
 2. ¿El aviso actual (Aceptar / Rechazar) basta para la analítica, o hay que separar finalidades?
 3. Los datos se guardan en AWS, en Estados Unidos, y pasan por Google y Web3Forms. ¿Es transferencia o transmisión internacional? ¿Qué contratos o autorizaciones hacen falta?
 4. ¿Geotrends debe registrar sus bases en el Registro Nacional de Bases de Datos de la SIC? Depende de los activos de la empresa.
@@ -57,7 +57,7 @@ Además, por la analítica:
 
 ## 6. Orden
 
-1. Validar y publicar la política, y añadir la autorización al formulario.
+1. Validar y publicar la política, junto con el texto de la casilla del formulario.
 2. Actualizar el texto del aviso de cookies.
 3. Solo entonces, activar la analítica nueva.
 

@@ -87,6 +87,7 @@ test('el formulario registra que se envió, nunca lo que se escribió', async ({
     await page.goto(`${SITIO}/contacto`);
     await page.locator('#contacto-nombre').fill('Ana Secreta');
     await page.locator('#contacto-email').fill('ana@example.com');
+    await page.locator('#contacto-autorizacion').check();
     await page.locator('.contacto-submit').click();
     await expect.poll(() => elementos(enviados)).toContainEqual('Formulario enviado: Formulario de contacto');
     expect(JSON.stringify(enviados)).not.toMatch(/Secreta|ana@example/);

@@ -375,6 +375,40 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
   resize: vertical;
 }
 
+.contacto-autorizacion {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--gt-texto);
+}
+
+.contacto-autorizacion a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.contacto-casilla {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--gt-acento);
+  cursor: pointer;
+}
+
+.contacto-casilla:focus-visible {
+  outline: 2px solid var(--gt-acento);
+  outline-offset: 2px;
+}
+
+.contacto-casilla[aria-invalid="true"] {
+  outline: 2px solid var(--gt-terracota);
+  outline-offset: 2px;
+}
+
 .contacto-submit {
   padding: 0.9rem 1.75rem;
   margin-top: 1rem;
@@ -452,7 +486,8 @@ html:not([data-theme="dark"]) body.page-contacto .contacto-hero {
   animation: none;
 }
 
-.contacto-field-error {
+.contacto-form .contacto-field-error {
+  text-align: left;
   margin-top: 0.35rem;
   padding-left: 0.5rem;
   border-left: 3px solid var(--gt-terracota);
