@@ -45,9 +45,11 @@ const Tablero = ({ datos, periodo }: { datos: Resumen; periodo: Periodo }) => {
   const enTabla = [...datos.serie].reverse();
   return (
     <Flex direction="column" alignItems="stretch" gap={5}>
-      <Typography variant="pi" textColor="neutral600">
-        Los porcentajes comparan con {anterior}.
-      </Typography>
+      {CIFRAS.some(({ clave }) => datos.cifras[clave].anterior > 0) && (
+        <Typography variant="pi" textColor="neutral600">
+          Los porcentajes comparan con {anterior}.
+        </Typography>
+      )}
       <Grid.Root gap={5}>
         {CIFRAS.map(({ clave, nombre, detalle }) => (
           <Grid.Item key={clave} col={3} s={6} xs={12} alignItems="stretch" direction="column">

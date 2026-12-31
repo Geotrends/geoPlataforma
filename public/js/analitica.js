@@ -15,6 +15,13 @@
     let cargado = false;
     let enEspera = []; // lo que pasa mientras carga el script
 
+    /** «/nosotros», «/nosotros.html» y «/nosotros/» son la misma página; «/index.html» es el inicio. */
+    const rutaLimpia = () =>
+        location.pathname
+            .replace(/\.html$/, '')
+            .replace(/(^|\/)index$/, '$1')
+            .replace(/(.)\/$/, '$1') || '/';
+
     /** Solo la ruta y las etiquetas de campaña: el resto de la dirección puede llevar datos personales. */
     const direccionLimpia = () => {
         const campana = new URLSearchParams();
@@ -22,7 +29,7 @@
             if (/^utm_/.test(clave)) campana.set(clave, valor);
         });
         const consulta = campana.toString();
-        return location.pathname + (consulta ? '?' + consulta : '');
+        return rutaLimpia() + (consulta ? '?' + consulta : '');
     };
 
     const sinConsulta = (direccion) => direccion.split(/[?#]/)[0];
@@ -124,8 +131,6 @@
     const elementoDelClic = (destino) =>
         destino.closest(PULSABLE) || destino.closest('img') || destino.closest(TARJETA);
 
-    const ruta = () => location.pathname.replace(/\.html$/, '');
-
     // En la fase de captura: hay componentes del sitio que detienen el clic
     document.addEventListener(
         'click',
@@ -133,7 +138,7 @@
             if (!activa || !(e.target instanceof Element) || e.target.closest('#cookie-banner')) return;
             const elemento = elementoDelClic(e.target);
             if (!elemento) return;
-            registrar(tipoDe(elemento), [nombreDe(elemento), seccionDe(elemento), ruta()].join(' · '));
+            registrar(tipoDe(elemento), [nombreDe(elemento), seccionDe(elemento), rutaLimpia()].join(' · '));
         },
         true
     );
