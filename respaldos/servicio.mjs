@@ -378,8 +378,9 @@ export const crearServicio = (cfg, { s3 = null, pedir = fetch, construir = const
         const autorizado = iguales(req.headers.authorization ?? '', `Bearer ${cfg.secreto}`);
         if (!autorizado) return responder(401, { error: 'No autorizado' });
         if (req.method === 'GET' && url.pathname === '/estado')
-            return leerCache().then((cache) =>
-                responder(200, { fase: estado.fase, pendiente: estado.pendiente, ultimo: estado.ultimo, cache })
+            // «sitio» es la versión en línea: con su fecha, el CMS sabe qué cambios faltan por salir
+            return Promise.all([leerCache(), versionDe(cfg.sitioDir)]).then(([cache, sitio]) =>
+                responder(200, { fase: estado.fase, pendiente: estado.pendiente, ultimo: estado.ultimo, cache, sitio })
             );
         if (req.method === 'POST' && ['/publicar', '/previa', '/cache'].includes(url.pathname)) {
             let texto = '';

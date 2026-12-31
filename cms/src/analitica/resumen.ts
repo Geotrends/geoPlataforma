@@ -11,6 +11,19 @@ const contactos = (eventos: Fila[]) =>
 
 const lista = (filas: Fila[]) => filas.filter((f) => f.x).map((f) => ({ nombre: f.x as string, valor: f.y }));
 
+/**
+ * Junta las formas de una misma dirección que quedaron en datos anteriores («/index.html», «/»). La suma de personas es
+ * aproximada: quien entró por las dos se cuenta dos veces.
+ */
+const porPagina = (filas: { nombre: string; valor: number }[]) => {
+  const suma = new Map<string, number>();
+  for (const { nombre, valor } of filas) {
+    const ruta = nombre.replace(/\.html$/i, '').replace(/(^|\/)index$/i, '$1').replace(/(.)\/$/, '$1') || '/';
+    suma.set(ruta, (suma.get(ruta) ?? 0) + valor);
+  }
+  return [...suma].map(([nombre, valor]) => ({ nombre, valor })).sort((a, b) => b.valor - a.valor);
+};
+
 /** Todo lo que muestra la pantalla «Analítica» para un periodo. */
 export const armarResumen = async (umami: Umami, periodo: Periodo) => {
   const { actual, anterior, unidad, fechas } = rangoDe(periodo);
@@ -62,7 +75,7 @@ export const armarResumen = async (umami: Umami, periodo: Periodo) => {
     serie: fechas.map((fecha) => ({ fecha, valor: visitantes.get(fecha) ?? 0 })),
     paises: lista(paises),
     ciudades: (ciudades as Fila[]).filter((c) => c.x).map((c) => ({ nombre: c.x, pais: c.country, valor: c.y })),
-    paginas: lista(paginas),
+    paginas: porPagina(lista(paginas)),
     procedencia: mayores(procedencia),
     clics: mayores(porTipo.flat()),
   };

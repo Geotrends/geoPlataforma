@@ -127,6 +127,7 @@ test('si el respaldo falla, no se construye nada y el motivo queda a la vista', 
     assert.match(s.estado.ultimo.mensaje, /el sitio no se publicó.*no se pudo conectar/);
     const estado = await (await llamar(base, '/estado')).json();
     assert.equal(estado.ultimo.paso, 'respaldo');
+    assert.ok('sitio' in estado, 'el CMS necesita la versión en línea para saber qué falta por salir');
     s.servidor.close();
 });
 

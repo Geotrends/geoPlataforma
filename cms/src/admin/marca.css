@@ -100,3 +100,39 @@ main a:not([class]) {
 html.dark main a:not([class]) {
   color: #b9d36c;
 }
+
+/* El menú principal trae solo iconos: cada uno lleva su nombre debajo */
+nav a[href='/admin'],
+nav a[href='/admin/content-manager'],
+nav a[href='/admin/plugins/upload'],
+nav a[href='/admin/analitica'],
+nav a[href='/admin/personas'],
+nav a[href='/admin/publicar-sitio'],
+nav a[href='/admin/settings'] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 5.4rem;
+  height: auto;
+  min-height: 4.4rem;
+  padding: 0.4rem 0;
+}
+nav a[href='/admin']::after,
+nav a[href='/admin/content-manager']::after,
+nav a[href='/admin/plugins/upload']::after,
+nav a[href='/admin/analitica']::after,
+nav a[href='/admin/personas']::after,
+nav a[href='/admin/publicar-sitio']::after,
+nav a[href='/admin/settings']::after {
+  font-size: 0.9rem;
+  line-height: 1.3;
+  margin-top: 0.2rem;
+}
+nav a[href='/admin']::after { content: 'Inicio'; }
+nav a[href='/admin/content-manager']::after { content: 'Contenido'; }
+nav a[href='/admin/plugins/upload']::after { content: 'Archivos'; }
+nav a[href='/admin/analitica']::after { content: 'Analítica'; }
+nav a[href='/admin/personas']::after { content: 'Personas'; }
+nav a[href='/admin/publicar-sitio']::after { content: 'Publicar'; }
+nav a[href='/admin/settings']::after { content: 'Ajustes'; }

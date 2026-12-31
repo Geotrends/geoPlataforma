@@ -6,10 +6,12 @@ import favicon from './marca/favicon-32.png';
 import isotipo from './marca/isotipo-verde.webp';
 import logo from './marca/logo-positivo.webp';
 import { PaginaAnalitica } from './analitica';
+import { PanelEnElSitio } from './en-el-sitio';
 import { PanelHistorial } from './historial';
 import { PaginaPersonas } from './personas';
 import { PaginaPublicar } from './publicar';
 import { tema } from './tema';
+import { traducciones } from './traducciones';
 
 // Strapi arranca en inglés. Cada persona puede cambiarlo en su perfil.
 if (!localStorage.getItem('strapi-admin-language')) localStorage.setItem('strapi-admin-language', 'es');
@@ -93,9 +95,17 @@ if (process.env.NODE_ENV === 'production') {
   document.head.appendChild(estilo);
 }
 
+/** Con un solo inicio de sesión, las personas se gestionan solo en «Personas»: se quita la otra entrada. */
+if (document.cookie.split('; ').includes('acceso_unico=1')) {
+  const estilo = document.createElement('style');
+  estilo.textContent = `a[href='/admin/settings/users'] { display: none !important; }`;
+  document.head.appendChild(estilo);
+}
+
 export default {
   config: {
     locales: ['es'],
+    translations: { es: traducciones },
     theme: tema,
     auth: { logo },
     menu: { logo: isotipo },
@@ -105,7 +115,7 @@ export default {
   },
   bootstrap(app: StrapiApp) {
     const { addEditViewSidePanel } = app.getPlugin('content-manager').apis as ContentManagerPlugin['config']['apis'];
-    addEditViewSidePanel([PanelHistorial]);
+    addEditViewSidePanel([PanelEnElSitio, PanelHistorial]);
     app.addMenuLink({
       to: '/publicar-sitio',
       icon: Rocket,

@@ -129,8 +129,9 @@ test('restaura secciones, imágenes y relaciones', async () => {
   });
 
   const { cambios } = await bien('GET', `/historial/version/${original.id}`);
-  assert.deepEqual(cambios.map((c) => c.campo).sort(), ['cuerpo', 'portada', 'relacionados']);
-  assert.match(cambios.find((c) => c.campo === 'cuerpo').version, /Hola/);
+  // Los campos se nombran como en el editor
+  assert.deepEqual(cambios.map((c) => c.campo).sort(), ['Artículos relacionados', 'Contenido del artículo', 'Imagen de portada']);
+  assert.match(cambios.find((c) => c.campo === 'Contenido del artículo').version, /Hola/);
 
   assert.deepEqual((await restaurar(original.id)).omitidos, []);
   const ahora = await leer(id);

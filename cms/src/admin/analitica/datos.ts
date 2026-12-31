@@ -43,7 +43,13 @@ export const nombreDePais = (codigo: string) => {
 /** «/en/trabaja-con-nosotros» → «Trabaja con nosotros (inglés)». */
 export const nombreDePagina = (ruta: string) => {
   const enIngles = /^\/en(\/|$)/.test(ruta);
-  const resto = ruta.replace(/^\/en(?=\/|$)/, '').replace(/^\/|\/$/g, '').replace(/-/g, ' ').replace(/\//g, ' › ');
+  const resto = ruta
+    .replace(/^\/en(?=\/|$)/, '')
+    .replace(/\.html$/i, '')
+    .replace(/(^|\/)index$/i, '')
+    .replace(/^\/|\/$/g, '')
+    .replace(/-/g, ' ')
+    .replace(/\//g, ' › ');
   const nombre = resto ? resto[0].toUpperCase() + resto.slice(1) : 'Inicio';
   return nombre + (enIngles ? ' (inglés)' : '');
 };
